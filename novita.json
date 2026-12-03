@@ -1,5 +1,14 @@
 [
   {
+    "id": "2026-12-03-grafici",
+    "titolo": "Dicembre 2026: grafici nuovi",
+    "righe": [
+      "Home: le scadenze, le lavorazioni e i lavori del mese hanno grafici che si muovono; in Officina i veicoli per stato, in Impianti i clienti divisi in tre.",
+      "Riepiloghi: barre e colonne nuove; in Nautica, in Porto e posti, il mezzo quadrante dei posti vostri liberi; in Officina le revisioni in arrivo e i veicoli per tipo; in Impianti i clienti con lavori aperti e per tipo.",
+      "I grafici prendono i colori della vostra azienda e funzionano anche senza internet, dopo la prima apertura."
+    ]
+  },
+  {
     "id": "2026-11-14-settori",
     "titolo": "Novembre 2026: non solo nautica",
     "righe": [

@@ -1633,6 +1633,45 @@ body { margin: 0; background: var(--body-bg) fixed var(--bg); }
           data: d.r.map(function (r) { return { value: Math.max(r[1], 0), itemStyle: { borderRadius: 6, color: r[3] || k.accent } }; }) }]
       };
     },
+    // O1 · Officina, riquadro Veicoli: ciambella dei veicoli per stato, al centro quelli in lavorazione (d = { it: [[nome, n, colore]…], big, small })
+    stati: function (d, k) {
+      var tot = d.it.reduce(function (s, x) { return s + x[1]; }, 0);
+      return {
+        animationDuration: 1000, tooltip: { trigger: 'item', confine: true }, legend: ecLeg(10),
+        graphic: [{ type: 'text', left: 'center', top: '24%', style: { text: String(d.big), fill: k.ink, font: '600 24px ' + k.head, textAlign: 'center' } },
+          { type: 'text', left: 'center', top: '43%', style: { text: d.small, fill: k.muted, font: '500 10px ' + k.body, textAlign: 'center' } }],
+        series: [{ type: 'pie', radius: ['56%', '76%'], center: ['50%', '38%'], label: { show: false }, emphasis: { scale: false },
+          itemStyle: { borderColor: k.card, borderWidth: tot ? 2 : 0, borderRadius: 4 },
+          data: tot ? d.it.map(function (x) { return { name: x[0], value: x[1], itemStyle: { color: k[x[2]] } }; }) : [{ name: 'Nessuno', value: 1, itemStyle: { color: k.track } }] }]
+      };
+    },
+    // I1 · Impianti, Riepiloghi: mezzo quadrante con il numero al centro (d = { n, tot, t })
+    quota: function (d, k) {
+      var pct = d.tot ? Math.round(d.n / d.tot * 100) : 0;
+      return {
+        animationDuration: 1100, animationEasing: 'cubicOut',
+        series: [{ type: 'gauge', startAngle: 180, endAngle: 0, center: ['50%', '72%'], radius: '105%', min: 0, max: 100,
+          progress: { show: true, width: 16, roundCap: true, itemStyle: { color: k.accent } }, axisLine: { roundCap: true, lineStyle: { width: 16, color: [[1, k.track]] } },
+          axisTick: { show: false }, splitLine: { show: false }, axisLabel: { show: false }, pointer: { show: false },
+          title: { offsetCenter: [0, '-2%'], color: k.muted, fontSize: 12, fontFamily: k.body },
+          detail: { valueAnimation: false, offsetCenter: [0, '-30%'], color: k.ink, fontSize: 30, fontFamily: k.head, formatter: function () { return String(d.n); } },
+          data: [{ value: pct, name: d.t }] }]
+      };
+    },
+    // I2 · Impianti, riquadro Clienti: una barra divisa in tre (d = { ap, vi, al, tot })
+    clienti3: function (d, k) {
+      var it = [['Lavori aperti', d.ap, k.soon], ['Scadenze vicine', d.vi, k.late], ['Altri', d.al, k.muted]].filter(function (x) { return x[1] > 0; });
+      return {
+        animationDuration: 1000, tooltip: { trigger: 'item', confine: true }, legend: ecLeg(10),
+        graphic: [{ type: 'text', left: 0, top: 0, style: { text: String(d.tot), fill: k.ink, font: '600 26px ' + k.head } },
+          { type: 'text', left: 0, top: 32, style: { text: 'clienti', fill: k.muted, font: '500 11px ' + k.body } }],
+        grid: { left: 0, right: 0, top: 54, bottom: 40 }, xAxis: { type: 'value', show: false, max: d.tot || 1 }, yAxis: { type: 'category', show: false, data: [''] },
+        series: (it.length ? it : [['Nessuno', 1, k.track]]).map(function (x, i, a) {
+          return { name: x[0], type: 'bar', stack: 'c', barWidth: 20, itemStyle: { color: x[2], borderColor: k.card, borderWidth: 1, borderRadius: a.length === 1 ? 5 : i === 0 ? [5, 0, 0, 5] : i === a.length - 1 ? [0, 5, 5, 0] : 0 },
+            label: { show: it.length > 0 && x[1] / (d.tot || 1) > .12, color: k.card, fontWeight: 700, fontSize: 10 }, data: [x[1]] };
+        })
+      };
+    },
     // 7A · Colonne dei Riepiloghi: colonne con il numero sopra (d = { l, v, t })
     colonne: function (d, k) {
       return {
@@ -2025,6 +2064,24 @@ body { margin: 0; background: var(--body-bg) fixed var(--bg); }
     var pct = (cur.n + lavOpen.length) ? cur.n / (cur.n + lavOpen.length) : 0;
     var st = {}; S.boats.forEach(function (b) { var k = b.stato || 'In rimessaggio'; st[k] = (st[k] || 0) + 1; });
 
+    // Officina (scelta di Torcio O1, 3/12/2026): veicoli per stato, con i nomi che mostra l'app (In deposito, Consegnato)
+    function veicoliStato() {
+      var dep = st['In rimessaggio'] || 0, lav = st['In lavorazione'] || 0, con = st['Consegnata'] || 0;
+      var prima = '<div class="stack"><div><b>' + dep + '</b><span>In rimessaggio</span></div><div><b>' + lav + '</b><span>In lavorazione</span></div><div><b>' + con + '</b><span>Consegnata</span></div></div>';
+      return ecBox('stati', { it: [[vocT('In rimessaggio'), dep, 'muted'], [vocT('In lavorazione'), lav, 'soon'], [vocT('Consegnata'), con, 'accent']], big: lav, small: 'in lavorazione' }, 200,
+        vocT(dep + ' in rimessaggio, ' + lav + ' in lavorazione, ' + con + ' consegnati'), prima);
+    }
+    // Impianti (scelta di Torcio I2, 3/12/2026): clienti in tre gruppi, ogni cliente conta una volta
+    function clientiTre() {
+      var ap = 0, vi = 0;
+      S.boats.forEach(function (b) {
+        if (S.lavori.some(function (l) { return l.barcaId === b.id && l.stato !== 'fatto' && l.fonte !== 'scheda' && !l.annullata; })) ap++;
+        else { var n = openScad(b.id)[0]; if (n && n.i.level !== 'ok') vi++; }
+      });
+      var tot = S.boats.length, prima = '<div class="stack"><div><b>' + tot + '</b><span>Clienti</span></div><div><b>' + ap + '</b><span>Con lavori aperti</span></div><div><b>' + vi + '</b><span>Con scadenze vicine</span></div></div>';
+      return ecBox('clienti3', { ap: ap, vi: vi, al: tot - ap - vi, tot: tot }, 120, tot + ' clienti: ' + ap + ' con lavori aperti, ' + vi + ' con scadenze vicine e nessun lavoro aperto, ' + (tot - ap - vi) + ' altri', prima);
+    }
+
     function breve() { return secH('In breve', 'tab', 'Vedi tutto', ' data-tab="scadenze"') + '<div class="tiles">' +
       '<button type="button" class="tile" data-act="tab" data-tab="scadenze"><span class="tile-h"><span class="t-late">' + I.alarm + '</span>Scadenze aperte</span>' +
       ecBox('scad', { late: late.length, soon: soon.length, ok: ok.length }, 150, late.length + ' scadute, ' + soon.length + ' entro 30 giorni, ' + ok.length + ' più avanti',
@@ -2037,7 +2094,7 @@ body { margin: 0; background: var(--body-bg) fixed var(--bg); }
       '<span class="cap">' + inCorso + ' in corso · ' + (lavOpen.length - inCorso) + ' da fare' + (nAtt ? ' · ' + nAtt + ' in attesa' : '') + '</span>' + weekChecks() + '<span class="cap">Lavori fatti negli ultimi 7 giorni</span></button>' +
 
       '<button type="button" class="tile" data-act="tab" data-tab="barche"><span class="tile-h"><span class="t-ok">' + I.boat + '</span>Barche</span>' +
-      (settore() === 'impianti' ? '<div class="stack"><div><b>' + S.boats.length + '</b><span>Clienti</span></div><div><b>' + S.boats.filter(function (b) { return S.lavori.some(function (l) { return l.barcaId === b.id && l.stato !== 'fatto' && l.fonte !== 'scheda' && !l.annullata; }); }).length + '</b><span>Con lavori aperti</span></div><div><b>' + S.boats.filter(function (b) { var n = openScad(b.id)[0]; return n && n.i.level !== 'ok'; }).length + '</b><span>Con scadenze vicine</span></div></div>'
+      (settore() === 'impianti' ? clientiTre() : settore() === 'officina' ? veicoliStato()
         : '<div class="stack"><div><b>' + (st['In rimessaggio'] || 0) + '</b><span>In rimessaggio</span></div><div><b>' + (st['In lavorazione'] || 0) + '</b><span>In lavorazione</span></div><div><b>' + (naut() ? (st['In acqua'] || 0) : (st['Consegnata'] || 0)) + '</b><span>' + (naut() ? 'In acqua' : 'Consegnata') + '</span></div></div>') +
       '<span class="cap">Totale ' + S.boats.length + (S.boats.length === 1 ? ' barca' : ' barche') + '</span></button>' +
 
@@ -8681,6 +8738,24 @@ body { margin: 0; background: var(--body-bg) fixed var(--bg); }
     B.push(rpTab('sentire', 'Da sentire', h));
     return B;
   }
+  // Officina (O2, O3) e Impianti (I1, I3): grafici scelti da Torcio il 3/12/2026, solo con i dati dell'azienda attiva
+  function riepSettore(ms) {
+    var SX = settore(), out = [], nuovo = function (b) { b.nuovo = '2026-12-03'; return b; };
+    function perTipo() { var c = {}; S.boats.forEach(function (b) { var x = b.tipo || 'Altro'; c[x] = (c[x] || 0) + 1; }); return Object.keys(c).sort(function (a, b) { return c[b] - c[a]; }).map(function (x) { return [x, c[x]]; }); }
+    if (SX === 'officina') {
+      var rev = ms.map(function (m) { return S.boats.filter(function (b) { return String(b.revisione || '').slice(0, 7) === m[0]; }).length; }); // «Prossima revisione» della scheda veicolo
+      out.push(nuovo(rpCols('Revisioni in arrivo', 'prossimi 6 mesi', ms, rev)));
+      out.push(nuovo(rpBars('Veicoli per tipo', S.boats.length + ' in tutto', perTipo().slice(0, 6).map(function (x) { return [x[0], x[1], String(x[1])]; }), 'Nessun veicolo')));
+    } else if (SX === 'impianti') {
+      var tot = S.boats.length, ap = S.boats.filter(function (b) { return S.lavori.some(function (l) { return l.barcaId === b.id && l.stato !== 'fatto' && l.fonte !== 'scheda' && !l.annullata; }); }).length;
+      out.push(nuovo(rpBlock('g_clienti_aperti', 'Clienti con lavori aperti', ['s', 'm', 'l'], 'm', '<div class="dash"><h3>Clienti <small>con lavori aperti</small></h3>' +
+        ecBox('quota', { n: ap, tot: tot, t: tot ? 'clienti con lavori aperti su ' + tot : 'nessun cliente' }, 200, ap + ' clienti con lavori aperti su ' + tot) + '</div>')));
+      var tp = perTipo();
+      out.push(nuovo(rpBlock('g_clienti_tipo', 'Clienti per tipo', ['s', 'm', 'l'], 'm', '<div class="dash"><h3>Clienti <small>per tipo</small></h3>' +
+        ecBox('stati', { it: tp.slice(0, 5).map(function (x, i) { return [x[0], x[1], ['accent', 'soon', 'vio', 'ok', 'muted'][i]]; }), big: tot, small: 'clienti' }, 200, tp.map(function (x) { return x[0] + ' ' + x[1]; }).join(', ') || 'Nessun cliente') + '</div>')));
+    }
+    return out;
+  }
   function riepScad() {
     var open = openScad(), late = open.filter(function (x) { return x.i.level === 'late'; }), soon = open.filter(function (x) { return x.i.level === 'soon'; });
     var d90 = open.filter(function (x) { var d = x.s.data ? daysUntil(x.s.data) : null; return d != null && d >= 0 && d <= 90; });
@@ -8691,6 +8766,7 @@ body { margin: 0; background: var(--body-bg) fixed var(--bg); }
     var B = [rpKpi('Scadute', String(late.length), late.length ? 'da sistemare subito' : 'nessuna', late.length ? 'late' : 'ok'), rpKpi('Entro 30 giorni', String(soon.length), soon.length ? 'da avvisare i clienti' : '', soon.length ? 'soon' : ''),
       rpKpi('Entro 90 giorni', String(d90.length), 'a data', ''), rpKpi('Fatte questo mese', String(fatte), '', fatte ? 'ok' : '')];
     B.push(rpCols('Scadenze per mese', 'prossimi 6 mesi', ms, byM), rpBars('Per tipo', 'prossimi 90 giorni', tr, 'Nessuna scadenza nei prossimi 90 giorni'));
+    B = B.concat(riepSettore(ms)); // Officina e Impianti: i grafici scelti da Torcio (3/12/2026)
     var h = secH('Da avvisare (' + (late.length + soon.length) + ')');
     var IMR = settore() === 'impianti';
     h += rpTable([['Cliente'], [IMR ? 'Indirizzo' : 'Barca'], ['Scadenza'], ['Data'], ['Stato'], ['Telefono']], late.concat(soon).map(function (x) {
@@ -8735,7 +8811,7 @@ body { margin: 0; background: var(--body-bg) fixed var(--bg); }
       rpKpi('Contratti in scadenza', String(ct.length), 'entro 60 giorni', ct.length ? 'soon' : '')];
     var ring = rpBlock('g_posti_anello', 'Posti vostri: occupati e liberi', ['s', 'm', 'l'], 'm', '<div class="dash"><h3>Posti vostri <small>occupati e liberi</small></h3>' +
       ecBox('porto', { occ: ps.occupato, lib: ps.libero }, 200, tot ? ps.occupato + ' posti vostri occupati e ' + ps.libero + ' liberi su ' + tot : 'Nessun posto vostro segnato') + '</div>');
-    ring.nuovo = '2026-12-02'; B.splice(4, 0, ring); // grafico ECharts (2/12/2026): compare anche a chi aveva già sistemato la pagina
+    ring.nuovo = '2026-12-03'; B.splice(4, 0, ring); // grafico ECharts (2/12/2026): compare anche a chi aveva già sistemato la pagina
     B.push(rpBars('Posti vostri occupati', 'per zona', zone.map(function (z) { return [z.zona, z.nostri ? z.occupati / z.nostri : 0, z.occupati + '/' + z.nostri]; }), 'Nessun posto vostro segnato sulla mappa del porto', true),
       rpCols('Vari e alaggi', 'prossimi 6 mesi', ms, byM));
     var h = secH('Contratti in scadenza (' + ct.length + ')');
@@ -12792,6 +12868,7 @@ body { margin: 0; background: var(--body-bg) fixed var(--bg); }
       'A|Se l’app dà un errore sul telefono di qualcuno, arriva a chi ha registrato l’azienda insieme agli avvisi su chi entra e cosa fa (e in «Mentre non c’eri»), con la sezione in cui è successo.',
       'Sul telefono conviene aggiungerla alla schermata Home: su iPhone da Safari › Condividi › «Aggiungi alla schermata Home», su Android da Chrome › tre puntini › «Installa app».'] },
     home: { t: 'Home', p: 'La pagina di riepilogo: cosa c’è da fare subito e com’è la giornata.', li: [
+      'Nei riquadri «In breve» i grafici arrivano un attimo dopo la Home: la ciambella delle scadenze (al centro le scadute), la barra delle lavorazioni (in corso, da fare, fatte nel mese), i lavori fatti negli ultimi 6 mesi con la riga tratteggiata della media e, in Officina, i veicoli per stato, in Impianti i clienti divisi in tre (con lavori aperti, con scadenze vicine, gli altri). Tocca il riquadro per aprire la sua pagina.',
       'In primo piano scorri le schede con le cose urgenti (giornata da confermare, vari di oggi, scadenze, ferie da approvare, batterie, ricambi da riordinare). Ognuna ha il suo tasto per farla subito.',
       'Compaiono anche il cronometro acceso, i lavori dati fuori in ritardo e, dopo il vento forte, il giro di controllo delle barche a terra.',
       'La campanella in alto a sinistra porta alle scadenze scadute e ne mostra il numero.',
@@ -12836,7 +12913,9 @@ body { margin: 0; background: var(--body-bg) fixed var(--bg); }
     riepiloghi: { t: 'Riepiloghi', p: 'I numeri del cantiere in quattro pagine, aggiornati in tempo reale. Su computer e tablet sono nel menù sotto Amministrazione, sul telefono in Altro › Riepiloghi.', li: [
       'Scadenze in arrivo: scadute, entro 30 e 90 giorni, quante per mese e per tipo, e i clienti da avvisare con il telefono. Tocca una riga per aprire la barca.',
       'Magazzino e consumi: articoli sotto scorta con quanto ordinare, i ricambi più usati del mese e gli articoli fermi da più di un anno.',
-      'Porto e posti: posti vostri occupati per zona, barche in acqua e a terra, vari e alaggi in arrivo, contratti in scadenza nei prossimi 60 giorni.',
+      'Porto e posti: quanto è pieno il porto (il mezzo quadrante con i posti vostri liberi), posti vostri occupati per zona, barche in acqua e a terra, vari e alaggi in arrivo, contratti in scadenza nei prossimi 60 giorni.',
+      'In Officina, in Scadenze in arrivo ci sono anche le revisioni dei prossimi 6 mesi e i veicoli per tipo; in Impianti i clienti con lavori aperti e i clienti per tipo.',
+      'I grafici si muovono quando apri la pagina; tocca una barra, una colonna o una fetta per vedere il numero. Le barre del porto hanno il loro binario grigio: si vede quanto manca al pieno.',
       'Rifiuti e ritiri: kg in deposito (e quanti pericolosi), costo stimato, rifiuti segnati per mese e ritiri della ditta.',
       'A|Clienti da sentire (si spegne in Aspetto › Sezioni): barche senza lavori né vari da 12 mesi, contratti del posto scaduti, scadenze passate da più di 30 giorni, con il telefono del cliente.',
       'A|Ognuno dei riepiloghi ha i suoi riquadri da sistemare come in Home: tieni premuto (o «⋯» sul computer) per grandezza, posizione o per toglierli.'] },
@@ -12851,6 +12930,7 @@ body { margin: 0; background: var(--body-bg) fixed var(--bg); }
       'Sotto ci sono le schede: Cruscotto, Motori, Attrezzatura, Lavori, Scadenze, Deposito, Foto e storia, Dati. Ognuna ha il suo + per aggiungere da qui.',
       'Il Cruscotto riassume la barca: tasti rapidi, «Da gestire» (scadenze vicine, batterie, attrezzatura da sistemare, lavori in ritardo, vari e alaggi dei prossimi 30 giorni), il programma dei lavori con i giorni al varo, lo stato della barca su 100, i prossimi tagliandi e i numeri. Tocca una voce per andare alla sua scheda.',
       'Nel Programma lavori compaiono i lavori da fare con «Inizio» ed «Entro il» (si scrivono nel lavoro) e quelli portati da una ditta esterna, con il giorno del varo: «In tempo» o «A rischio» se un lavoro finisce dopo il varo.',
+      'In Motori, «Storico delle ore» mostra le letture delle ore motore nel tempo, con l’ultima in evidenza e circa quante ore l’anno fa la barca; «Prossimi tagliandi» ha una barra per tagliando, colorata quando è vicino o scaduto.',
       'Lo stato della barca è la media di tagliandi, scadenze, lavori nei tempi, carica delle batterie e stato dell’attrezzatura (buono, da sistemare, da sostituire).',
       'A|«Sistema la scheda», in alto nel Cruscotto, sceglie l’ordine delle schede e dei riquadri e quali nascondere: vale per tutte le barche e per tutti i dipendenti. Il cliente nel portale vede Cruscotto, Motori, Attrezzatura, Scadenze, Deposito, Foto e storia e i lavori fatti.',
       'N|«Trasporto: passa?» controlla se la barca sul carrello passa dai portoni e dalla strada fino alla Marina.',
