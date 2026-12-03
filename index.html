@@ -8752,7 +8752,7 @@ body { margin: 0; background: var(--body-bg) fixed var(--bg); }
         ecBox('quota', { n: ap, tot: tot, t: tot ? 'clienti con lavori aperti su ' + tot : 'nessun cliente' }, 200, ap + ' clienti con lavori aperti su ' + tot) + '</div>')));
       var tp = perTipo();
       out.push(nuovo(rpBlock('g_clienti_tipo', 'Clienti per tipo', ['s', 'm', 'l'], 'm', '<div class="dash"><h3>Clienti <small>per tipo</small></h3>' +
-        ecBox('stati', { it: tp.slice(0, 5).map(function (x, i) { return [x[0], x[1], ['accent', 'soon', 'vio', 'ok', 'muted'][i]]; }), big: tot, small: 'clienti' }, 200, tp.map(function (x) { return x[0] + ' ' + x[1]; }).join(', ') || 'Nessun cliente') + '</div>')));
+        ecBox('stati', { it: (tp.length > 5 ? tp.slice(0, 4).concat([['Altri', tp.slice(4).reduce(function (s, x) { return s + x[1]; }, 0)]]) : tp).map(function (x, i) { return [x[0], x[1], ['accent', 'soon', 'vio', 'ok', 'muted'][i]]; }), big: tot, small: 'clienti' }, 200, tp.map(function (x) { return x[0] + ' ' + x[1]; }).join(', ') || 'Nessun cliente') + '</div>')));
     }
     return out;
   }
