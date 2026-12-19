@@ -291,10 +291,22 @@ mark{color:inherit;background:linear-gradient(var(--mk,rgba(255,200,61,.55)),var
 .go:hover .ic{transform:translateX(3px)}
 .extra{background:#fff;color:var(--notte);--mut:#4B536A}
 .grid8{display:grid;grid-template-columns:1fr;gap:0;border-top:1px solid #E6E2D8}
-.f8{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;padding:16px 0;border-bottom:1px solid #E6E2D8}
+.f8{align-content:start;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;padding:16px 0;border-bottom:1px solid #E6E2D8}
 .f8 .ic{grid-row:span 2;width:26px;height:26px;color:var(--blu);margin-top:2px}
 .f8 b{font-weight:700}
 .f8 span{color:var(--mut);font-size:.95rem}
+.pronto .cards{margin-top:8px}
+.card .lst{margin:2px 0 0;padding:0;list-style:none;display:grid;gap:6px;font-size:.93rem;color:var(--mut)}
+.card .lst li{display:flex;gap:8px;align-items:flex-start}
+.card .lst li::before{content:"";flex:none;width:7px;height:7px;margin-top:.55em;border-radius:50%;background:var(--blu)}
+.faq details{border-bottom:1px solid #E6E2D8}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 0;font-weight:700;font-size:1.02rem}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";flex:none;font:500 1.4rem/1 var(--mono);color:var(--blu)}
+.faq details[open] summary::after{content:"\2013"}
+.faq summary:focus-visible{outline:2px solid var(--blu);outline-offset:3px}
+.faq details p{margin:0 0 18px;max-width:40rem;color:var(--mut);font-size:.98rem}
+.faq .grid8{border-top:1px solid #E6E2D8}
 .more{display:inline-flex;align-items:center;gap:.45em;margin-top:28px;font-weight:700;color:var(--blu);text-decoration:none}
 .more:hover{text-decoration:underline;text-underline-offset:3px}
 .more:focus-visible{outline:2px solid var(--blu);outline-offset:3px}
@@ -472,6 +484,41 @@ mark{color:inherit;background:linear-gradient(var(--mk,rgba(255,200,61,.55)),var
       <h2 class="disp">Quello che oggi sta su fogli, lavagne e messaggi.</h2>
       <div class="grid8" data-extra></div>
       <a class="more" href="./presentazione.html">Guarda anche la presentazione con le foto dell’app<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+  </section>
+
+  <section class="after settori pronto" id="pronto">
+    <div class="wrap">
+      <div class="eyebrow dk">Già pronto</div>
+      <h2 class="disp">Le liste del tuo mestiere sono già scritte.</h2>
+      <p class="lead2">Una lista per ogni lavoro: la spunti dal telefono e non ti scordi niente.</p>
+      <div class="cards">
+        <article class="card"><span class="cic" data-ic="officina"></span><h3>Officina</h3><span class="who2">Arrivo del veicolo</span>
+          <ul class="lst"><li>Km e livello del carburante</li><li>Danni già presenti, con foto</li><li>Oggetti lasciati nel veicolo</li><li>Chiavi ricevute</li></ul>
+          <div class="tags"><span>Tagliando</span><span>Cambio gomme</span><span>Consegna al cliente</span></div></article>
+        <article class="card"><span class="cic" data-ic="impianti"></span><h3>Impianti e artigiani</h3><span class="who2">Manutenzione caldaia</span>
+          <ul class="lst"><li>Pulizia di bruciatore e scambiatore</li><li>Analisi dei fumi e tenuta del gas</li><li>Libretto di impianto compilato</li><li>Bollino</li></ul>
+          <div class="tags"><span>Condizionatore</span><span>Impianto elettrico</span><span>Fine lavoro dal cliente</span></div></article>
+        <article class="card"><span class="cic" data-ic="nautica"></span><h3>Nautica</h3><span class="who2">Verbale di presa in carico</span>
+          <ul class="lst"><li>Foto e danni all’alaggio e al varo</li><li>Ore dei motori e carburante</li><li>Chiavi e cosa resta a bordo</li><li>Da stampare</li></ul>
+          <div class="tags"><span>Giro dopo il vento</span><span>Roba del cliente in deposito</span><span>Revisioni da offrire</span></div></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="after extra faq" id="domande">
+    <div class="wrap">
+      <div class="eyebrow dk">Domande che ci fanno</div>
+      <h2 class="disp">Prima di provarlo, ti starai chiedendo questo.</h2>
+      <div class="grid8" style="display:block">
+        <details><summary>Devo installare qualcosa?</summary><p>No. Si apre dal telefono o dal computer. Se vuoi, sul telefono lo aggiungi alla schermata Home e si apre come un’app.</p></details>
+        <details><summary>E se in cantiere non c’è campo?</summary><p>Quello che salvi resta sul telefono, anche se chiudi l’app, e parte da solo appena torna la rete. In alto a destra vedi quante modifiche aspettano.</p></details>
+        <details><summary>Posso partire dal mio file Excel?</summary><p>Sì. Importi barche o veicoli, clienti e magazzino da un file Excel o CSV: scegli quale colonna è il nome, quale il telefono, guardi l’anteprima e aggiungi. I lavori e lo storico vecchi non si importano.</p></details>
+        <details><summary>I miei dipendenti lo useranno?</summary><p>Ognuno vede solo quello che gli serve: segna le ore, i ricambi e le foto dal telefono. In officina puoi usare un tablet condiviso: ognuno tocca il suo nome e scrive il suo PIN di 4 cifre.</p></details>
+        <details><summary>E le fatture?</summary><p>Kardan non fa le fatture: continui con il programma che usi già. Kardan tiene lavori, ore, scadenze, magazzino e rifiuti, e ti prepara gli Excel per il commercialista.</p></details>
+        <details><summary>Se smetto, i miei dati?</summary><p>Sono tuoi. Puoi scaricare la copia dei dati; l’elenco delle barche, il registro dei rifiuti e le ore del mese si scaricano anche in Excel.</p></details>
+        <details><summary>I rifiuti e il registro?</summary><p>Segni carichi e ritiri con il codice e il numero del formulario, e scarichi il registro in Excel. Il registro non lo invia Kardan: lo trasmetti tu, o chi lo fa per te.</p></details>
+      </div>
     </div>
   </section>
 
@@ -727,7 +774,11 @@ mark{color:inherit;background:linear-gradient(var(--mk,rgba(255,200,61,.55)),var
     ['users', 'La pagina dei clienti', 'Entrano col codice e vedono i lavori che li riguardano.'],
     ['sheet', 'Excel già pronti', 'Ore del mese per il commercialista e registro dei rifiuti.'],
     ['sun', 'Ferie e permessi', 'Segnati in un posto solo, senza fogli che girano.'],
-    ['cam', 'Legge le foto', 'Un ricambio, un rifiuto, l’etichetta di una batteria o una scadenza.']
+    ['cam', 'Legge le foto', 'Un ricambio, un rifiuto, l’etichetta di una batteria o una scadenza.'],
+    ['doc', 'Dalla foto al preventivo', 'Fotografi il foglio, anche scritto a mano: l’app compila le righe e tu controlli.'],
+    ['sheet', 'Parti dal tuo Excel', 'Importi barche o veicoli, clienti e magazzino da un file Excel o CSV.'],
+    ['cal', 'Le scadenze portano lavoro', 'Revisioni e manutenzioni in arrivo, con il messaggio pronto per il cliente.'],
+    ['wrench', 'Anche senza campo', 'Quello che salvi resta sul telefono e parte appena torna la rete.']
   ];
 
   var cur = 'nautica';
@@ -746,6 +797,7 @@ mark{color:inherit;background:linear-gradient(var(--mk,rgba(255,200,61,.55)),var
   var ex = document.querySelector('[data-extra]');
   if (ex) ex.innerHTML = EXTRA.map(function (x) { return '<div class="f8">' + ic(x[0]) + '<b>' + x[1] + '</b><span>' + x[2] + '</span></div>'; }).join('');
   renderText(); renderMocks();
+  q('[data-ic]').forEach(function (el) { el.innerHTML = ic(el.getAttribute('data-ic')); });
 
   var scenes = q('.scene'), anim = q('.scene[data-scene]'), after = document.querySelector('.after');
   var bar = document.querySelector('.prog i'), arms = document.getElementById('harms');
