@@ -3471,7 +3471,7 @@ body { margin: 0; background: var(--body-bg) fixed var(--bg); }
     var ks = (S.kit || []).slice().sort(byName);
     openSheet({ title: isNew ? 'Nuovo modello' : m.nome, submitLabel: 'Salva',
       body: field(lab('f-mon', 'Nome del modello'), inp('f-mon', m.nome, 'type="text" required maxlength="60" autocapitalize="sentences" placeholder="es. Tagliando entrobordo"')) +
-        '<button type="button" class="btn sec self-start" id="f-moF" style="margin-bottom:6px">✨ Leggi da un foglio (foto)</button><p class="cap" id="f-moAi" hidden style="margin:0 0 12px"></p>' +
+        (FOGLIO_FOTO ? '<button type="button" class="btn sec self-start" id="f-moF" style="margin-bottom:6px">✨ Leggi da un foglio (foto)</button><p class="cap" id="f-moAi" hidden style="margin:0 0 12px"></p>' : '') +
         '<div class="lbl">Lavorazioni e ore</div><div id="f-moR">' + (m.voci || []).map(moRiga).join('') + '</div>' +
         '<button type="button" class="link self-start" id="f-moA" style="margin:0 0 12px">＋ Aggiungi una lavorazione</button>' +
         '<p class="cap" style="margin:0 0 12px">Sotto ogni lavorazione vedi quante ore ci mettete di solito, dalle mansioni delle schede lavoro (sommate per barca). Se lo scritto è diverso, «usa» le prende.</p>' +
@@ -3485,8 +3485,8 @@ body { margin: 0; background: var(--body-bg) fixed var(--bg); }
         var box = f.querySelector('#f-moR');
         Array.prototype.forEach.call(box.querySelectorAll('.mo-r'), moHint);
         f.querySelector('#f-moA').addEventListener('click', function () { box.insertAdjacentHTML('beforeend', moRiga()); var l = box.querySelectorAll('.mo-t'); l[l.length - 1].focus(); });
-        f.querySelector('#f-moF').addEventListener('click', function () { moFromPhoto(f); });
-        f.querySelector('#f-moAi').addEventListener('click', function (e) { var b = e.target.closest('.mo-pick'); if (b && f._moFoglio) moFill(f, f._moFoglio[+b.getAttribute('data-i')]); });
+        if (f.querySelector('#f-moF')) f.querySelector('#f-moF').addEventListener('click', function () { moFromPhoto(f); });
+        if (f.querySelector('#f-moAi')) f.querySelector('#f-moAi').addEventListener('click', function (e) { var b = e.target.closest('.mo-pick'); if (b && f._moFoglio) moFill(f, f._moFoglio[+b.getAttribute('data-i')]); });
         var rb = f.querySelector('#f-moRc');
         f.querySelector('#f-moRa').addEventListener('click', function () { rb.insertAdjacentHTML('beforeend', moRic()); var l = rb.querySelectorAll('.mo-rq'); l[l.length - 1].focus(); });
         rb.addEventListener('click', function (e) { var x = e.target.closest('.mo-rx'); if (x) x.closest('.mo-rc').remove(); });
@@ -11090,6 +11090,8 @@ body { margin: 0; background: var(--body-bg) fixed var(--bg); }
      l'amministratore lo cambia in Altro › Aspetto dell'app. Per Officina e Impianti: le parole cambiano mentre si vedono («la barca» → «il veicolo» o
      «il cliente», «il cantiere» → «l'officina» o «l'azienda»), l'icona della barca diventa l'auto o le persone, le sezioni solo nautiche spariscono,
      la scheda ha i campi del settore e l'azienda nuova parte dal pacchetto del settore. Nautica non cambia in niente. */
+  // «Leggi da un foglio (foto)» (modelli di lavoro e kit ricambi): spento finché la chiave AI in cloud non è a posto e la lettura non è provata con un foglio vero (20/12/2026, scelta di Torcio). Per riaccenderlo: true.
+  var FOGLIO_FOTO = false;
   var SETT_IC = { nautica: I.boat, officina: svg('<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>'), impianti: I.users };
   var SETT_NOMI = { nautica: 'Nautica', officina: 'Officina', impianti: 'Impianti e artigiani' };
   // sezioni solo nautiche: negli altri settori spariscono (anche da Aspetto dell'app); il gestore può comunque darle «Sempre accesa»
@@ -13477,7 +13479,7 @@ body { margin: 0; background: var(--body-bg) fixed var(--bg); }
     var isNew = !k; k = k || { righe: [] }; KIT_FOGLIO = null;
     openSheet({ title: isNew ? 'Nuovo kit' : 'Kit', item: k,
       body: field(lab('f-kn', 'Nome del kit'), inp('f-kn', k.nome, 'type="text" required autocapitalize="sentences" placeholder="es. Tagliando Yamaha F150"')) +
-        '<button type="button" class="btn sec self-start" id="f-kF" data-act="kit-foto" style="margin-bottom:6px">✨ Leggi da un foglio (foto)</button><p class="cap" id="f-kAi" hidden style="margin:0 0 12px"></p>' +
+        (FOGLIO_FOTO ? '<button type="button" class="btn sec self-start" id="f-kF" data-act="kit-foto" style="margin-bottom:6px">✨ Leggi da un foglio (foto)</button><p class="cap" id="f-kAi" hidden style="margin:0 0 12px"></p>' : '') +
         rcBlock(k.righe, { lbl: 'Pezzi del kit', add: 'Aggiungi pezzo', more: 'Aggiungi un altro pezzo', noKit: true, hint: 'Scegli i pezzi dal magazzino e la quantità per un tagliando.' }) +
         field(lab('f-knote', 'Note (facoltative)'), '<textarea id="f-knote" placeholder="es. per i motori dal 2015 in poi">' + esc(k.note || '') + '</textarea>'),
       deleteLabel: 'Elimina il kit', deleteText: 'Elimini il kit ' + (k.nome || '') + '. Le mansioni già segnate non cambiano.',
