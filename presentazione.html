@@ -34,8 +34,10 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .scopri .tit { display: block; font-weight: 600; margin-bottom: 10px; }
 .btn .ic { width: 1.15em; height: 1.15em; vertical-align: -.22em; margin-right: 7px; }
 .shot { border-radius: 16px; border: 1px solid var(--line); box-shadow: 0 24px 60px rgba(0,0,0,.45); width: 100%; height: auto; display: block; }
-.duo { position: relative; }
-.duo .tel { position: absolute; width: 30%; right: -10px; bottom: -34px; border-radius: 22px; }
+.tre { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0; }
+.tre figure { margin: 0; }
+.tre .shot { border-radius: 14px; }
+.tre figcaption { text-align: center; color: var(--muted); font-size: .85rem; margin-top: 8px; }
 section { padding: 52px 0; border-top: 1px solid var(--line); }
 section > h2 { font-size: clamp(1.5rem, 3vw, 2rem); margin-bottom: 10px; }
 .lead { color: var(--muted); margin: 0 0 28px; max-width: 40em; }
@@ -58,8 +60,7 @@ footer { padding: 30px 0 44px; color: var(--muted); font-size: .9rem; border-top
   .hero, .split, .split.rev { grid-template-columns: 1fr; }
   .split.rev > :first-child { order: 2; }
   .grid, .steps { grid-template-columns: 1fr 1fr; }
-  .duo .tel { right: 0; bottom: -24px; }
-}
+  }
 @media (max-width: 560px) {
   body { font-size: 16px; }
   .wrap { padding: 0 16px; }
@@ -96,9 +97,10 @@ footer { padding: 30px 0 44px; color: var(--muted); font-size: .9rem; border-top
         </div>
       </div>
     </div>
-    <div class="duo">
-      <img class="shot" src="presentazione/home-computer.jpg" width="1280" height="800" alt="La Home sul computer: scadenze in primo piano e riepilogo dei lavori (esempio Nautica)">
-      <img class="shot tel" src="presentazione/home-telefono.jpg" width="390" height="844" alt="La Home sul telefono">
+    <div class="tre">
+      <figure><img class="shot" src="presentazione/settore-nautica.jpg" width="390" height="844" alt="La Home di una azienda nautica"><figcaption>Nautica</figcaption></figure>
+      <figure><img class="shot" src="presentazione/settore-officina.jpg" width="390" height="844" alt="La Home di un’officina"><figcaption>Officina</figcaption></figure>
+      <figure><img class="shot" src="presentazione/settore-impianti.jpg" width="390" height="844" alt="La Home di un’azienda di impianti"><figcaption>Impianti e artigiani</figcaption></figure>
     </div>
   </div>
 </div>
