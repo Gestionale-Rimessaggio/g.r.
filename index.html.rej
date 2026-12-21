@@ -1,0 +1,11 @@
+--- index.html
++++ index.html
+@@ -13491,7 +13539,7 @@
+         break;
+       case 'new-vari': variSheet(null, t.getAttribute('data-boat') || V.boatId, t.getAttribute('data-date')); break;
+       case 'edit-vari': x = S.vari.find(function (v) { return v.id === id; }); if (x && S.canWrite) variSheet(x); break;
+-      case 'done-vari': x = S.vari.find(function (v) { return v.id === id; }); if (x) markVariDone(x); break;
++      case 'done-vari': x = S.vari.find(function (v) { return v.id === id; }); if (x) { if (x.tipo === 'varo') variVaroSheet(x); else markVariDone(x); } break;
+       case 'vari-done': V.variDone = !V.variDone; render(); break;
+       case 'new-mag': magSheet(null); break;
+       case 'mag-shop': shopSheet(); break;
