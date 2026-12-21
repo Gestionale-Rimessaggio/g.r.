@@ -71,10 +71,12 @@
     pronto = new Promise(function (r) { libera = r; });
     function chiudi() {
       if (rilasciato) return; rilasciato = true;
-      libera(); o.classList.add('out'); removeEventListener('resize', fit);
+      libera(); o.classList.add('out'); removeEventListener('resize', fit); document.removeEventListener('keydown', tasto);
       setTimeout(function () { if (tl) tl.kill(); o.remove(); attivo = false; }, 600);
     }
     o.addEventListener('click', chiudi); // un tocco salta l'animazione
+    function tasto(e) { if (e.key === 'Enter' || e.key === 'Escape' || e.key === ' ') { e.preventDefault(); chiudi(); } } // anche da tastiera
+    document.addEventListener('keydown', tasto);
     if (rid) { setTimeout(chiudi, 1300); return; }
     var G = g(), q = function (c) { return o.querySelector(c); };
     var fb = document.getElementById('kav-fb'), B = { v: 0 }, setB = function () { fb.setAttribute('stdDeviation', B.v); };

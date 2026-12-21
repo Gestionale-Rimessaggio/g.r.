@@ -4,7 +4,7 @@
    Librerie nostre in lib/ (ECharts): la copia salvata; si scaricano solo la prima volta che servono. Una versione nuova = un nome di file nuovo.
    I dati non passano di qui: li gestisce Firebase. */
 var V = 'nm-v6'; // v4: librerie con l'impronta (integrity), le copie vecchie salvate senza vanno buttate; v5: anche Firebase; v6: avvio animato (GSAP e maschere dei loghi)
-var CORE = ['./', './index.html', './nm-fb.js', './prova.js', './config.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png', './trasloco.js', './kardan/logo.svg', './kardan/scritta-chiara.svg', './favicon.svg', './kardan/avvio/avvio.js', './kardan/avvio/k-word.png', './kardan/avvio/m-a.png', './kardan/avvio/m-c.png', './kardan/avvio/m-w.png'];
+var CORE = ['./', './index.html', './nm-fb.js', './prova.js', './config.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png', './trasloco.js', './kardan/logo.svg', './kardan/scritta-chiara.svg', './favicon.svg', './lib/gsap-3.12.5.min.js', './kardan/avvio/avvio.js', './kardan/avvio/k-word.png', './kardan/avvio/m-a.png', './kardan/avvio/m-c.png', './kardan/avvio/m-w.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(V).then(function (c) { return c.addAll(CORE); }).then(function () { return self.skipWaiting(); }));
 });
