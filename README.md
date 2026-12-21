@@ -4,3 +4,5 @@ Gestionale web per cantieri nautici, officine e impianti e artigiani: lavori, sc
 Al primo accesso l'amministratore sceglie nome dell'azienda, colori, loghi, luogo del meteo e sezioni (Altro › Aspetto dell'app).
 
 I dati stanno nel progetto Firebase indicato in `config.js`; le regole di sicurezza sono in `firestore.rules`.
+
+**Landing:** la pagina che presenta Kardan (in 4 scene, una per settore) è il file `scopri.html` di questo repository, online su https://kardan.web.app/scopri.html. La presentazione breve è `presentazione.html`.
