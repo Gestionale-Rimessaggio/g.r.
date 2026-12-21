@@ -29,7 +29,7 @@ Alla registrazione scegli il settore e cambiano nomi, schede, stampe e sezioni. 
 | Nautica | Officina | Impianti e artigiani |
 |---|---|---|
 | Rimessaggi, cantieri e officine nautiche | Auto, moto, camper, macchine agricole | Idraulici, elettricisti, edili, manutenzioni |
-| Barche, mappa del cantiere e porto | Veicoli, revisioni, tagliandi | Clienti, interventi, contratti |
+| Barche, mappa del cantiere e porto | Veicoli, revisioni, tagliandi | Clienti, interventi, scadenze |
 
 ## Quello che oggi sta su fogli, lavagne e messaggi
 
@@ -55,7 +55,7 @@ Una lista per ogni lavoro: la spunti dal telefono e non ti scordi niente.
 **Devo installare qualcosa?** No. Si apre dal telefono o dal computer; sul telefono lo puoi aggiungere alla schermata Home.
 **E se non c’è campo?** Quello che salvi resta sul telefono e parte da solo appena torna la rete.
 **E le fatture?** Kardan non fa le fatture: continui con il programma che usi già.
-**Se smetto, i miei dati?** Puoi scaricare una copia dei dati, anche a fine abbonamento.
+**E i miei dati?** Puoi scaricare una copia dei tuoi dati quando vuoi.
 
 Tutte le risposte sono nella [landing](https://kardan.web.app/scopri.html).
 
