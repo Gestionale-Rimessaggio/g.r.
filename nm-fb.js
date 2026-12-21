@@ -86,7 +86,7 @@
     '#nmfb .eye{position:absolute;right:3px;top:50%;transform:translateY(-50%);width:48px;height:44px;margin:0;padding:0;border:0;border-radius:10px;background:none;color:#b9bccb;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
     '#nmfb .eye svg{width:22px;height:22px}#nmfb .eye[aria-pressed="true"]{color:#8cc2ff}' +
     '#nmfb .btn[disabled]{opacity:.6}#nmfb .lnk{display:block;width:100%;margin-top:12px;background:none;border:0;color:#8cc2ff;font:inherit;padding:8px;cursor:pointer}' +
-    '#nmfb .cpy{position:fixed;right:12px;bottom:calc(8px + env(safe-area-inset-bottom));padding:6px 8px;font-size:12px;color:#8a94a6;text-decoration:none}#nmfb .cpy:hover{color:#b9bccb}' +
+    '#nmfb .cpy{display:block;width:max-content;margin:16px auto 0;padding:6px 8px;font-size:12px;color:#8a94a6;text-decoration:none}#nmfb .cpy:hover{color:#b9bccb}' +
     '#nmfb .err{color:#ff8a80;min-height:1.3em;margin-top:10px;font-size:.95rem}#nmfb .ok{color:#7fe0a0}#nmfb .card{background:#12114a;border:1px solid #33355a;border-radius:14px;padding:16px;margin-top:6px}' +
     '#nmfb .spin{width:34px;height:34px;border-radius:50%;border:3px solid #33355a;border-top-color:#2f8ff0;margin:30px auto;animation:nmspin 1s linear infinite}@keyframes nmspin{to{transform:rotate(360deg)}}' +
     /* pannelli (utenti, account) */
@@ -171,7 +171,8 @@
     '@media (min-width:1024px) and (min-height:500px){#nmpend{top:10px;right:190px;height:38px;padding:0 14px;gap:7px;font-size:16px}#nmpend svg{width:22px;height:22px}}' +
     '#nmtoast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 90px);transform:translateX(-50%);z-index:100000;background:#2b2c33;color:#fff;padding:10px 16px;border-radius:12px;font:15px/1.4 -apple-system,BlinkMacSystemFont,sans-serif;max-width:90vw;box-shadow:0 6px 20px rgba(0,0,0,.4)}';
   function ensureCss() { if (!$('#nmfb-css')) { var st = document.createElement('style'); st.id = 'nmfb-css'; st.textContent = CSS; document.head.appendChild(st); } }
-  function logoSrc() { var l = document.getElementById('logo-src'); return l ? l.getAttribute('src') : ''; }
+  function kLogo() { return !!(window.KAV && window.NM_MARCA && NM_MARCA.kardan && NM_MARCA.kardan()); } // si vede il marchio Kardan: solo la scritta «kardan», che nasce da una goccia liquida (kardan/avvio/avvio.js)
+  function logoSrc() { if (kLogo()) return KAV.base; var l = document.getElementById('logo-src'); return l ? l.getAttribute('src') : ''; }
   function nomeAz() { // nome dell'azienda (Altro › Aspetto); se non è stato scelto, quello dell'azienda (sul telefono del cliente l'aspetto non arriva)
     var n = window.NM_MARCA ? NM_MARCA.nome() : '';
     if (AZD && AZD.nome && (!n || (window.NM_MARCA && NM_MARCA.scelto && !NM_MARCA.scelto()))) return String(AZD.nome);
@@ -520,6 +521,7 @@
       '<button class="lnk" id="nm-goreg">Prima volta? Crea il tuo account</button><button class="lnk" id="nm-goreset">Password dimenticata</button>' +
       '<button class="btn" id="nm-prova" type="button" style="margin-top:22px;background:transparent;border:1px solid rgba(255,255,255,.35)">Prova senza registrarti</button><p class="nm-prova-n" style="font-size:13px;opacity:.75;margin-top:6px;text-align:center">Un’azienda di esempio da toccare e modificare: non si salva nulla e sparisce quando chiudi la finestra.</p>' +
       '<a class="cpy" href="./diritti.html" target="_blank" rel="noopener">© Torcio</a>');
+    if (kLogo()) KAV.forma(o);
     var f = $('#nm-login', o);
     f.addEventListener('submit', function (e) {
       e.preventDefault(); busy(f, true); $('#nm-err').textContent = '';
@@ -572,7 +574,7 @@
   function settHtml(st) {
     return '<div class="nmsett"><span class="tag">Che lavoro fate?</span>' + SETT_L.map(function (x) {
       var on = st.s === x[0];
-      return '<button type="button" class="sec" data-sett="' + x[0] + '" aria-pressed="' + on + '"><span class="ic ' + x[3] + '">' + settSvg(x[3]) + '</span><span class="tx"><b>' + x[1] + '</b><small>' + x[2] + '</small>' +
+      return '<button type="button" class="sec" data-sett="' + x[0] + '" aria-pressed="' + on + '">' + (st.emb && window.KAV ? '<span class="ic emb ' + x[3] + '">' + KAV.emblema(x[0]) + '</span>' : '<span class="ic ' + x[3] + '">' + settSvg(x[3]) + '</span>') + '<span class="tx"><b>' + x[1] + '</b><small>' + x[2] + '</small>' +
         (on ? '<span class="smenu">' + (st.gia && x[0] === 'nautica' ? 'Resta tutto come oggi' : x[4]) + '</span>' : '') + '</span><span class="sck">' + (on ? settSvg('ck', 3) : '') + '</span></button>';
     }).join('') +
       (st.s === 'impianti' && !st.prova ? '<div class="q"><h3>Come segnate i clienti?</h3><p>Si può cambiare quando vuoi.</p>' +
@@ -612,7 +614,7 @@
   // u: chi ha già l'account ma non ancora il profilo (registrazione interrotta, codice sbagliato): sceglie solo l'azienda
   function showRegister(modo, u, d, msg) {
     var az = modo === 'azienda'; d = d || {};
-    var ST = { s: settOk(d.settore) ? d.settore : '', c: d.clienti === 'mansione' ? 'mansione' : 'scheda' };
+    var ST = { s: settOk(d.settore) ? d.settore : '', c: d.clienti === 'mansione' ? 'mansione' : 'scheda', emb: true }; // emb: i 3 emblemi dei settori, solo qui
     function v(k) { return esc(d[k] || ''); }
     var o = overlay('<h2>' + (u ? 'Scegli la tua azienda' : 'Crea il tuo account') + '</h2>' +
       '<form id="nm-reg"><label class="opt"><input type="radio" name="nm-modo" value="codice"' + (az ? '' : ' checked') + '> Entro nella mia azienda con il suo codice</label>' +
@@ -631,6 +633,7 @@
       (az ? '<p style="font-size:.85rem;margin:12px 0 0">' + esc(PRIV) + '</p>' : '') +
       '<button class="btn" type="submit">' + (az ? 'Invia la richiesta' : u ? 'Entra nell’azienda' : 'Crea account') + '</button><div class="err" id="nm-err">' + esc(msg || '') + '</div></form>' +
       (u ? '<button class="lnk" id="nm-out">Esci</button>' : '<button class="lnk" id="nm-gologin">Ho già un account: accedi</button>') + COME);
+    if (kLogo()) KAV.forma(o, { piccolo: true, passo: .1, fermo: typeof modo === 'string' || !!u }); // dal cambio «codice/nuova azienda» (modo scritto) la schermata non si rifà da capo
     var f = $('#nm-reg', o);
     if (az) settBind(f, ST);
     function dati() {

@@ -138,6 +138,8 @@ window.NM_MARCA = (function () {
   };
 })();
 </script>
+<script src="lib/gsap-3.12.5.min.js"></script>
+<script src="kardan/avvio/avvio.js"></script>
 <script src="nm-fb.js"></script>
 <script>if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () { }); });</script>
 </head>
@@ -1175,6 +1177,7 @@ body { margin: 0; background: var(--body-bg) fixed var(--bg); }
 <div class="splash" id="splash" role="img" aria-label=""><img id="logo-src" alt=""></div>
 <img id="scritta-src" hidden alt="">
 <script>NM_MARCA.applica(); // i loghi scelti dall'azienda, già nella schermata d'avvio</script>
+<script>if (window.KAV && (window.__NM_DEMO || NM_MARCA.kardan())) KAV.avvio(); // avvio animato: marchio Kardan e Prova (le aziende con il loro logo restano com'erano)</script>
 <header class="top" id="top"></header>
 <div class="app"><main id="view"></main></div>
 <nav class="tabs" id="tabs" aria-label="Sezioni"></nav>
