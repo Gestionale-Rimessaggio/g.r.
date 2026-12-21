@@ -13012,7 +13012,7 @@ body { margin: 0; background: var(--body-bg) fixed var(--bg); }
       'In fondo, «Barca venduta: cambia proprietario» scrive il nuovo proprietario: lavori e storia restano alla barca, quello di prima resta nella storia. Chiede cosa fare del posto, delle scadenze aperte e (all’amministratore) del portale del cliente di prima.',
       'Se è accesa l’etichetta QR, «Etichetta QR» stampa l’adesivo da attaccare alla barca: inquadrato con il telefono apre questa scheda.',
       'A|In fondo, «Unisci con un’altra barca» serve quando la stessa barca è stata registrata due volte: scegli cosa tenere campo per campo e tutto passa sulla scheda che resta. Il doppione va nel cestino e da lì si può annullare l’unione.',
-      '«Verbale di presa in carico» (se acceso in Aspetto dell’app): all’alaggio e al varo foto, danni già presenti, ore di ogni motore e del generatore, carburante, chiavi e cosa resta a bordo. All’uscita vedi l’ingresso per confrontare; si stampa o si salva in PDF.'] },
+      '«Verbale di presa in carico» (se acceso in Aspetto dell’app): all’alaggio e al varo foto, danni già presenti, ore di ogni motore e del generatore, carburante, chiavi e cosa resta a bordo. All’uscita vedi l’ingresso per confrontare; il cliente può firmare col dito (facoltativo) e la firma compare nel PDF. Si stampa o si salva in PDF.'] },
     mappa: { t: 'Mappa del cantiere', p: 'Il piazzale e il capannone in scala, con le barche disegnate con le loro misure.', pL: 'La pianta del vostro cantiere in scala, con le barche disegnate con le loro misure.', li: [
       'Trascina una barca dove si trova davvero: la posizione si salva da sola e la vedono tutti.',
       'L’app segnala barche sovrapposte o fuori dal perimetro e mostra le distanze dalle vicine.',
@@ -13863,7 +13863,7 @@ body { margin: 0; background: var(--body-bg) fixed var(--bg); }
   }
   /* ---------- Verbale di presa in carico (idea 1, Aspetto dell’app › sezioni) ----------
      All'alaggio (ingresso) e al varo (uscita): foto, danni già presenti, ore motore e cosa resta a bordo, con data e chi l'ha fatto.
-     All'uscita si vede il verbale d'ingresso per confrontare. Raccolta «verbali». Niente firma (scelta di Torcio 1/11/2026). */
+     All'uscita si vede il verbale d'ingresso per confrontare. Raccolta «verbali». Firma del cliente FACOLTATIVA col dito (Torcio 21/12/2026; prima era «niente firma»). */
   var VB_BORDO = ['Tender', 'Fuoribordo', 'Cuscini', 'Tendalino', 'Telo di copertura', 'Ancora', 'Giubbotti e dotazioni', 'Chiavi', 'Batterie'];
   // Officina: il verbale di accettazione e riconsegna del veicolo, con i km al posto delle ore motore
   var VB_BORDO_OF = ['Ruota di scorta', 'Cric e attrezzi', 'Triangolo e giubbotto', 'Libretto e documenti', 'Chiavi', 'Seggiolino', 'Tappetini', 'Cavo di ricarica', 'Gomme in deposito'];
@@ -13923,9 +13923,11 @@ body { margin: 0; background: var(--body-bg) fixed var(--bg); }
       field(lab('f-vba', OFV ? 'Altro nel veicolo' : 'Altro a bordo'), inp('f-vba', v.bordoAltro, 'placeholder="' + (OFV ? 'es. catene da neve, portapacchi' : 'es. canna da pesca, radio portatile') + '"' + (puo ? '' : ' disabled'))) +
       field(lab('f-vbn', v.tipo === 'uscita' ? 'Danni o differenze rispetto all’ingresso' : 'Danni o graffi già presenti'), '<textarea id="f-vbn" placeholder="' + (OFV ? 'es. graffio sulla portiera posteriore destra, specchietto incrinato' : 'es. graffio a dritta a poppa, parabordo rotto') + '"' + (puo ? '' : ' disabled') + '>' + esc(v.danni || '') + '</textarea>') +
       field(lab('f-vbx', 'Note'), '<textarea id="f-vbx"' + (puo ? '' : ' disabled') + '>' + esc(v.note || '') + '</textarea>') +
+      (window.GT && puo ? '<div class="lbl">Firma del cliente (facoltativa)</div><div id="vb-firma" style="margin-bottom:12px"></div>' : (v.firma ? '<div class="lbl">Firma del cliente</div><img alt="Firma del cliente" src="' + esc(v.firma) + '" style="background:#f4f7fa;border-radius:12px;width:100%;max-width:320px;margin-bottom:12px">' : '')) +
       (puo ? photoBlock(v.foto).replace('Foto (facoltative)', OFV ? 'Foto: i quattro lati, gli interni, il cruscotto con i km e i danni' : 'Foto: i quattro lati, la coperta, il motore e i danni') : ((v.foto || []).length ? '<div class="lbl">Foto</div><div class="thumbs">' + v.foto.map(function (id) { return '<span class="thumb-w"><img class="thumb" alt="" src="' + esc(blobSrc(id)) + '" data-blob="' + esc(id) + '" data-act="photo" data-id="' + esc(id) + '"></span>'; }).join('') + '</div>' : '')) +
       (!isNew ? '<p class="cap" style="margin-top:8px">Fatto da ' + esc(nameOf(v.utente || v.creatoDa)) + ' il ' + esc(fmtDate(String(v.creato || '').slice(0, 10))) + '.</p><button type="button" class="btn sec self-start" data-act="vb-print" data-id="' + esc(v.id) + '">' + I.doc + 'Stampa o salva in PDF</button>' : '');
-    openSheet({ detta: DT_ES.verbale, title: isNew ? (v.tipo === 'uscita' ? 'Verbale di uscita' : 'Verbale di ingresso') : vbTit(v), menu: !puo, foto: v.foto || [], item: v,
+    var SIG = null;
+    openSheet({ onOpen: function () { var h = document.getElementById('vb-firma'); if (h && window.GT) SIG = GT.firma(h, v.firma || ''); }, detta: DT_ES.verbale, title: isNew ? (v.tipo === 'uscita' ? 'Verbale di uscita' : 'Verbale di ingresso') : vbTit(v), menu: !puo, foto: v.foto || [], item: v,
       deleteLabel: 'Elimina il verbale', onDelete: isNew || !puo ? null : async function () { if (await delSeq([S.db.collection('verbali').doc(v.id)])) { closeSheet(); toast('Verbale eliminato'); } },
       body: body,
       onSubmit: puo ? async function (f) {
@@ -13939,6 +13941,7 @@ body { margin: 0; background: var(--body-bg) fixed var(--bg); }
           carburante: val(f, 'f-vbc'), chiavi: kn, chiaviNote: val(f, 'f-vbkn'),
           bordo: Array.prototype.filter.call(f.querySelectorAll('.f-vbb'), function (c) { return c.checked; }).map(function (c) { return vbBordo()[+c.value]; }),
           bordoAltro: val(f, 'f-vba'), danni: val(f, 'f-vbn'), note: val(f, 'f-vbx'), foto: SHEET.foto.slice(), modificato: now };
+        if (SIG && SIG.changed()) { d.firma = SIG.data(); if (d.firma.length > 90000) { formErr('La firma è troppo pesante: cancellala e rifirma con un tratto più semplice.'); return false; } }
         if (OFV) { d.km = kmn; delete d.oreMotore; delete d.oreMotori; } // officina: i km al posto delle ore (le ore di un verbale vecchio restano)
         if (!d.foto.length && !d.danni && !d.bordo.length) { formErr('Aggiungi almeno le foto della barca.'); return false; }
         var ok;
@@ -13972,6 +13975,7 @@ body { margin: 0; background: var(--body-bg) fixed var(--bg); }
       '<h1>Verbale di ' + (v.tipo === 'uscita' ? (vbOf_() ? 'riconsegna' : 'uscita (varo)') : (vbOf_() ? 'accettazione' : 'presa in carico (alaggio)')) + '</h1><p>' + esc(NOME()) + ' · ' + esc(fmtDate(v.data)) + ' · fatto da ' + esc(nameOf(v.utente || v.creatoDa)) + '</p><table>' +
       r('Barca', [b.nome, b.modello, b.immatricolazione].filter(Boolean).join(' · ')) + r('Proprietario', [b.proprietario, b.telefono].filter(Boolean).join(' · ')) + r('Km', vbKmTxt(v)) + r('Ore', vbOreTxt(v)) + r('Carburante', vbCarbTxt(v)) + r('Chiavi consegnate', vbChiaviTxt(v)) +
       r(vbOf_() ? 'Nel veicolo' : 'A bordo', (v.bordo || []).concat(v.bordoAltro ? [v.bordoAltro] : []).join(', ') || '—') + r(v.tipo === 'uscita' ? 'Danni o differenze' : 'Danni già presenti', v.danni || 'nessuno') + r('Note', v.note) + '</table>' +
+      (v.firma ? '<p style="margin:0 0 1mm">Firma del cliente</p><img src="' + esc(v.firma) + '" alt="Firma del cliente" style="height:28mm;width:auto;border-bottom:1px solid #000;margin-bottom:5mm;break-inside:avoid">' : '') +
       (ids.length ? '<div class="fg">' + ids.map(function (id) { var s = blobSrc(id); return vuota.test(s) ? '' : '<img src="' + s + '" alt="">'; }).join('') + '</div>' : '') +
       '<p style="margin:6mm 0 0;text-align:right;font-size:8pt;color:#888">gestito con Kardan</p>' +
       '<script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script></body></html>'));
