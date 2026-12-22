@@ -12959,7 +12959,8 @@ body { margin: 0; background: var(--body-bg) fixed var(--bg); }
       'Gesti al tocco: per confermare un’azione importante (togliere, chiudere, segnare come fatta) trascina il cerchio fino in fondo; se lo lasci a metà non succede nulla. Sulla riga di una cosa da fare, scorri a destra per segnarla fatta.',
       'Sui numeri (ore, quantità, durata) trascina il numero a destra e a sinistra, oppure tieni premuto + o −: più tieni, più va veloce. Tira giù la pagina dall’alto per aggiornarla. In Programma e in Calendario scorri di lato per cambiare giorno o settimana.',
       'Dove vedi una maniglia a tre righe, trascinala per cambiare l’ordine. Nelle liste di controllo trascina dal quadratino per spuntare più voci insieme: se sbagli, tocca «Annulla». Nelle foto scorri di lato per vedere le altre, tira giù per chiudere; con due dita le ingrandisci. Anche i fogli si chiudono tirando giù la barra in alto, se non hai scritto niente. Dopo «Fatto» e «Rientrato» compare «Annulla» per qualche secondo.',
-      'Nell\u2019elenco principale tieni premuta una riga per aggiungere subito qualcosa per quella voce, oppure scorri la riga a destra per una nuova lavorazione. Tieni premuto il + in alto per aprire il menù «Aggiungi». Nessuno di questi gesti salva da solo: si apre sempre un foglio da controllare.',
+      'Nell\u2019elenco principale tieni premuta una riga per aggiungere subito qualcosa per quella voce, oppure scorri la riga a destra per una nuova lavorazione; scorri a sinistra per chiamare, se c\u2019è un numero di telefono. Tieni premuto il + in alto per aprire il menù «Aggiungi». Nessuno di questi gesti salva da solo: si apre sempre un foglio da controllare.',
+      'Altri gesti: tieni premuta una lavorazione o una scadenza per «Fatto…» o «Modifica». Su una scadenza scaduta da poco (fino a 7 giorni) scorri a sinistra per «Rimandare a domani»: compare «Annulla». Nella scheda scorri di lato tra le sezioni. In Lavori scorri di lato sui filtri. Nel Calendario allarga o stringi con due dita per passare tra Settimana e Mese. Nelle foto un doppio tocco ingrandisce e un altro tocco riporta com\u2019era.',
       'In Home e in Altro c’è la ricerca unica: scrivi una barca, un cliente, un articolo, un codice o un lavoro e l’app cerca dappertutto.',
       'Senza campo l’app si apre lo stesso con gli ultimi dati: quello che salvi parte appena torna la rete.',
       'In alto a destra il wifi barrato con un numero vuol dire: senza rete, tante modifiche ancora da inviare. La nuvola con la freccia vuol dire che le sta inviando, la spunta verde che sono arrivate. Toccalo per leggere la spiegazione.',
@@ -13344,11 +13345,41 @@ body { margin: 0; background: var(--body-bg) fixed var(--bg); }
     // scorri la riga a destra: Fatto (apre la stessa conferma col cerchio) — solo dove la pagina non scorre di lato
     var GT_FATTO = 'button.chk[data-act="done-scad"],button.chk[data-act="done-lav"]';
     GT.rowSwipe({ sel: '.row', ok: function (r) { return !!r.querySelector(GT_FATTO) && V.tab !== 'programma' && V.tab !== 'calendario' && V.tab !== 'scheda' && !document.body.classList.contains('locked') && !document.getElementById('lightbox'); }, onRight: function (r) { var b = r.querySelector(GT_FATTO); if (b) b.click(); } });
+    // scadenze: scorri a sinistra = «Rimanda a domani» (cerchio di conferma + Annulla). Solo scadenze delle barche, non fatte, con data di oggi o passata,
+    // non in ritardo per le ore motore e con la data vera passata da non più di 7 giorni (la data vera si ricorda in `rimandata`).
+    var gtRim = function (r) {
+      var b = r.querySelector('button.chk[data-act="done-scad"]'); if (!b || !S.canWrite || S.status !== 'ready') return null;
+      var s = S.scadenze.find(function (x) { return x.id === b.getAttribute('data-id'); });
+      if (!s || s.fatta || !s.data || s.data >= addDays(todayISO(), 1)) return null;
+      var i = scadInfo(s); if (i.oreLeft != null && i.oreLeft <= 0) return null;
+      return daysUntil(rimOrig(s)) >= -7 ? s : null;
+    };
+    GT.rowSwipe({ sel: '.row', dir: 'l', color: 'var(--soon,#FFB547)', ok: function (r) { return !!gtRim(r) && V.tab !== 'programma' && V.tab !== 'calendario' && V.tab !== 'scheda' && !document.body.classList.contains('locked') && !document.getElementById('lightbox'); }, onLeft: function (r) { var s = gtRim(r); if (s) rimandaSheet(s); } });
     // barche: tocco lungo = foglio «Aggiungi» con la barca; scorri a destra = nuova lavorazione con la barca; «+» tenuto premuto = «Aggiungi» generale. Nessun gesto salva.
     var gtBarca = function () { return S.canWrite && S.status === 'ready' && V.tab === 'barche' && !document.body.classList.contains('locked') && !document.getElementById('lightbox'); };
     GT.longPress({ sel: '#boat-list .row[data-act="open-boat"]', ok: gtBarca, onLong: function (r) { addMenu(null, r.getAttribute('data-id')); } });
     GT.rowSwipe({ sel: '#boat-list .row[data-act="open-boat"]', ok: gtBarca, onRight: function (r) { lavSheet(null, r.getAttribute('data-id')); } });
     GT.longPress({ sel: 'button.icon-btn[aria-label="Aggiungi"]', ok: function (b) { var a = b.getAttribute('data-act'); return a !== 'add-menu' && a !== 'new-entry' && V.tab !== 'scheda' && S.canWrite && S.status === 'ready' && !document.body.classList.contains('locked') && !document.getElementById('lightbox'); }, onLong: function () { addMenu(); } });
+    // --- 6 gesti in più (22/12). Nessuno scrive: aprono un foglio o cambiano solo la vista. ---
+    // 2) barca: scorri a sinistra = foglio «Chiama» (con numero, Copia e link tel:); solo se la barca ha un telefono vero
+    var gtTel = function (r) { var b = S.boats.find(function (x) { return x.id === r.getAttribute('data-id'); }); return b && lfTel(b.telefono).replace(/\D/g, '').length >= 5 ? b : null; };
+    GT.rowSwipe({ sel: '#boat-list .row[data-act="open-boat"]', dir: 'l', ok: function (r) { return gtBarca() && !!gtTel(r); }, onLeft: function (r) { chiamaSheet(gtTel(r)); } });
+    // 3) scheda barca: scorri di lato tra le sezioni, solo da uno spazio libero e senza scorrimento orizzontale nei dintorni
+    GT.swipe({
+      canStart: function (t, p) {
+        if (V.tab !== 'barche' || !V.boatId || V.boatView || !gtLibero(t) || p.clientX < 28 || p.clientX > innerWidth - 28) return false;
+        if (t.closest && t.closest('button,a,input,select,textarea,label,.row,.sb-tabs,.chips,.thumbs,.gt-num,.map-box,canvas,svg,table,[data-gt-noswipe],[data-gt-slide]')) return false;
+        for (var n = t; n && n !== document.body; n = n.parentElement) if (n.scrollWidth > n.clientWidth + 2 && /(auto|scroll)/.test(getComputedStyle(n).overflowX)) return false;
+        return true;
+      },
+      onLeft: function () { sbSwipe(1); }, onRight: function () { sbSwipe(-1); }
+    });
+    // 4) lavorazione o scadenza: tocco lungo = menù «Fatto… / Modifica» (stessa condizione dello scorri «Fatto»; mai dal tasto Fatto)
+    GT.longPress({ sel: '#view .row', ok: function (r) { return !!r.querySelector(GT_FATTO) && S.canWrite && S.status === 'ready' && V.tab !== 'programma' && V.tab !== 'calendario' && V.tab !== 'scheda' && !document.body.classList.contains('locked') && !document.getElementById('lightbox'); }, skip: function (t) { return !!(t.closest && t.closest('button.chk')); }, onLong: function (r) { lavMenu(r); } });
+    // 5) calendario: due dita = Settimana (allarga) o Mese (stringi); chiama la vista con destinazione esplicita
+    GT.pinch({ sel: '#view', ok: function () { return V.tab === 'calendario' && gtLibero(document.body); }, onOut: function () { calVai('sett'); }, onIn: function () { calVai('mese'); } });
+    // 6) Lavori: scorri di lato sulla striscia dei filtri = filtro dopo / prima (sulle righe resta solo «Fatto» a destra)
+    GT.swipe({ canStart: function (t, p) { return V.tab === 'lavori' && gtLibero(t) && p.clientX > 28 && p.clientX < innerWidth - 28 && !!(t.closest && t.closest('.chips[aria-label="Filtro lavori"]')); }, onLeft: function () { lavFiltroVai(1); }, onRight: function () { lavFiltroVai(-1); } });
     // riordina trascinando la maniglia: categorie, voci della lista di controllo, ricambi dei modelli
     GT.reorder({ handle: '.cat-row > .gt-h', row: '.cat-row', onMove: function (from, to) {
       var l = CATEGORIE.filter(function (c) { return c !== 'Altro'; }); if (from >= l.length) return; to = Math.min(to, l.length - 1);
@@ -13413,6 +13444,36 @@ body { margin: 0; background: var(--body-bg) fixed var(--bg); }
     dettaBind(form, o);
     if (o.bozza) bzBind(form, o.bozza);
     shSnap = sheetSnap(form);
+  }
+  // ---- gesti in più: aiuti ----
+  function chiamaSheet(b) {
+    var tel = lfTel(b.telefono);
+    openSheet({ title: 'Chiama', menu: true, body: '<p class="context">' + esc(b.proprietario || b.nome || '') + (b.nome && b.proprietario ? ' · ' + esc(b.nome) : '') + '</p>' +
+      '<div class="notice" style="font-size:1.2rem;text-align:center">' + esc(b.telefono) + '</div>' +
+      '<a class="btn" style="width:100%;margin-top:10px;text-align:center;display:block" href="tel:' + esc(tel) + '">Chiama</a>' +
+      '<button type="button" class="btn sec" style="width:100%;margin-top:10px" data-act="copy" data-text="' + esc(b.telefono) + '">Copia il numero</button>' +
+      '<p class="cap" style="margin-top:10px">Su computer il tasto Chiama può non fare niente: copia il numero.</p>' });
+  }
+  function sbSwipe(dir) { // sezione dopo/prima nella scheda barca
+    var bs = Array.prototype.slice.call(document.querySelectorAll('.sb-tabs [data-act="sb-tab"]')), i = bs.findIndex(function (x) { return x.getAttribute('aria-selected') === 'true'; });
+    if (i < 0 || !bs[i + dir]) return;
+    bs[i + dir].click();
+  }
+  function calVai(v) { // vista del calendario con destinazione esplicita: se c'è già, non fa niente
+    if (V.calVista === v || (v === 'mese' && V.calVista !== 'sett')) return;
+    var b = document.querySelector('[data-act="cal-vista"][data-v="' + v + '"]'); if (b) b.click();
+  }
+  function lavFiltroVai(dir) {
+    var bs = Array.prototype.slice.call(document.querySelectorAll('.chips[aria-label="Filtro lavori"] [data-act="lav-filter"]')), i = bs.findIndex(function (x) { return x.getAttribute('aria-pressed') === 'true'; });
+    if (i < 0 || !bs[i + dir]) return;
+    bs[i + dir].click();
+  }
+  function lavMenu(r) { // tocco lungo: «Fatto…» passa dallo stesso tasto della riga (quindi c'è sempre il cerchio)
+    var fb = r.querySelector(GT_FATTO), hit = r.querySelector('button.hit'); if (!fb) return;
+    var tit = (r.querySelector('.title') || {}).textContent || 'Riga';
+    openSheet({ title: tit, menu: true, body: '<div class="menu">' +
+      '<button type="button" data-act="' + esc(fb.getAttribute('data-act')) + '" data-id="' + esc(fb.getAttribute('data-id')) + '"><span class="ic-circle">' + I.check + '</span><span class="main"><span class="title">Fatto…</span><span class="sub">Si apre la conferma col cerchio</span></span></button>' +
+      (hit ? '<button type="button" data-act="' + esc(hit.getAttribute('data-act')) + '" data-id="' + esc(hit.getAttribute('data-id')) + '"><span class="ic-circle">' + I.wrench + '</span><span class="main"><span class="title">Modifica</span><span class="sub">Apre la scheda per cambiarla</span></span></button>' : '') + '</div>' });
   }
   function sheetSnap(form) { return Array.prototype.map.call(form.querySelectorAll('input,select,textarea'), function (el) { return el.type === 'checkbox' || el.type === 'radio' ? (el.checked ? 1 : 0) : el.value; }).join('|'); }
   function formErr(msg) { var p = $('#form-err'); p.textContent = msg; p.hidden = false; }
@@ -15642,6 +15703,28 @@ body { margin: 0; background: var(--body-bg) fixed var(--bg); }
     openSheet({ title: 'Varo fatto?', slide: 'Scorri per segnare il varo come fatto',
       body: '<p class="context">' + esc(b ? boatLabel(b) : 'Barca eliminata') + (v.data ? ' · ' + esc(cap(variWhen(v))) : '') + '</p><p class="context">Il varo passa tra i movimenti fatti e la barca risulta in acqua.</p>',
       onSubmit: async function () { await markVariDone(v); return true; } });
+  }
+  // «Rimanda a domani»: scrive solo la data, `rimandata` ({da: data vera, a: domani}) e «modificato». `rimandata` vale solo finché data == a:
+  // se qualcuno cambia la data (Fatto, modifica a mano) il conto riparte da zero. Annulla rimette la data solo se nessuno ha toccato la scadenza dopo.
+  function rimOrig(s) { return s.rimandata && s.rimandata.a === s.data && s.rimandata.da ? s.rimandata.da : s.data; }
+  function rimandaSheet(s) {
+    var dom = addDays(todayISO(), 1), vecchia = s.data, orig = rimOrig(s), b = boatById(s.barcaId), gg = -daysUntil(orig);
+    var ritardo = gg > 0 ? 'Scaduta da ' + gg + (gg === 1 ? ' giorno' : ' giorni') : 'Scade oggi';
+    openSheet({ title: 'Rimandare a domani?', slide: 'Scorri per rimandare a domani',
+      body: '<p class="context">' + esc(s.tipo || 'Scadenza') + (b ? ' · ' + esc(boatLabel(b)) : '') + '</p>' +
+        '<p class="context"><b style="font-size:1.15em">' + esc(ritardo) + '</b>' + (orig !== vecchia ? ' (dal ' + esc(fmtDate(orig)) + ')' : '') + '</p>' +
+        '<p class="context">Da ' + esc(fmtDate(vecchia)) + ' a <b>' + esc(fmtDate(dom)) + '</b>. ' + (num(s.oreScadenza) != null ? 'Le ore motore restano come sono.' : 'La ripetizione resta com’è.') + '</p>' +
+        (s.offertaIl ? '<p class="context">Il cliente è già stato avvisato di questa scadenza: l’avviso resta com’è.</p>' : ''),
+      onSubmit: async function () {
+        var ref = S.db.collection('scadenze').doc(s.id), now = new Date().toISOString();
+        if (!(await w(function () { return ref.update({ data: dom, rimandata: { da: orig, a: dom }, modificato: now }); }))) return false;
+        toastUndo('Rimandata a domani.', function () {
+          var cur = (S.scadenze || []).find(function (x) { return x.id === s.id; });
+          if (!cur || cur.fatta || cur.data !== dom || cur.modificato !== now || num(cur.oreScadenza) !== num(s.oreScadenza)) { toast('Non si può annullare: la scadenza è cambiata.'); return; }
+          w(function () { return ref.update({ data: vecchia, rimandata: s.rimandata || null, modificato: new Date().toISOString() }); });
+        });
+        return true;
+      } });
   }
   async function markVariDone(v) {
     var r = S.db.collection('vari').doc(v.id);
