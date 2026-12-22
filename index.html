@@ -12960,7 +12960,7 @@ body { margin: 0; background: var(--body-bg) fixed var(--bg); }
       'Sui numeri (ore, quantità, durata) trascina il numero a destra e a sinistra, oppure tieni premuto + o −: più tieni, più va veloce. Tira giù la pagina dall’alto per aggiornarla. In Programma e in Calendario scorri di lato per cambiare giorno o settimana.',
       'Dove vedi una maniglia a tre righe, trascinala per cambiare l’ordine. Nelle liste di controllo trascina dal quadratino per spuntare più voci insieme: se sbagli, tocca «Annulla». Nelle foto scorri di lato per vedere le altre, tira giù per chiudere; con due dita le ingrandisci. Anche i fogli si chiudono tirando giù la barra in alto, se non hai scritto niente. Dopo «Fatto» e «Rientrato» compare «Annulla» per qualche secondo.',
       'Nell\u2019elenco principale tieni premuta una riga per aggiungere subito qualcosa per quella voce, oppure scorri la riga a destra per una nuova lavorazione; scorri a sinistra per chiamare, se c\u2019è un numero di telefono. Tieni premuto il + in alto per aprire il menù «Aggiungi». Nessuno di questi gesti salva da solo: si apre sempre un foglio da controllare.',
-      'Altri gesti: tieni premuta una lavorazione o una scadenza per «Fatto…» o «Modifica». Su una scadenza scaduta da poco (fino a 7 giorni) scorri a sinistra per «Rimandare a domani»: compare «Annulla». Nella scheda scorri di lato tra le sezioni. In Lavori scorri di lato sui filtri. Nel Calendario allarga o stringi con due dita per passare tra Settimana e Mese. Nelle foto un doppio tocco ingrandisce e un altro tocco riporta com\u2019era.',
+      'Altri gesti: tieni premuta una lavorazione o una scadenza per «Fatto…» o «Modifica». Su una scadenza o una lavorazione da fare scaduta da poco (fino a 7 giorni) scorri a sinistra per «Rimandare a domani»: compare «Annulla». Nella scheda scorri di lato tra le sezioni. In Lavori scorri di lato sui filtri. Nel Calendario allarga o stringi con due dita per passare tra Settimana e Mese. Nelle foto un doppio tocco ingrandisce e un altro tocco riporta com\u2019era. Nelle categorie e nelle voci di una lista di controllo scorri a sinistra per «Togli». Un doppio tocco sul titolo in alto riporta in cima alla pagina.',
       'In Home e in Altro c’è la ricerca unica: scrivi una barca, un cliente, un articolo, un codice o un lavoro e l’app cerca dappertutto.',
       'Senza campo l’app si apre lo stesso con gli ultimi dati: quello che salvi parte appena torna la rete.',
       'In alto a destra il wifi barrato con un numero vuol dire: senza rete, tante modifiche ancora da inviare. La nuvola con la freccia vuol dire che le sta inviando, la spunta verde che sono arrivate. Toccalo per leggere la spiegazione.',
@@ -15720,21 +15720,22 @@ body { margin: 0; background: var(--body-bg) fixed var(--bg); }
   function rimOrig(s) { return s.rimandata && s.rimandata.a === s.data && s.rimandata.da ? s.rimandata.da : s.data; }
   function rimandaSheet(coll, s) {
     var dom = addDays(todayISO(), 1), vecchia = s.data, orig = rimOrig(s), gg = -daysUntil(orig), isS = coll === 'scadenze';
-    var b = isS ? boatById(s.barcaId) : null, quando = isS ? (b ? boatLabel(b) : '') : lavBoatLabel(s), titolo = isS ? (s.tipo || 'Scadenza') : (s.titolo || 'Lavorazione');
+    var nProg = isS ? 0 : progsOfLav(s.id).length, b = isS ? boatById(s.barcaId) : null, quando = isS ? (b ? boatLabel(b) : '') : lavBoatLabel(s), titolo = isS ? (s.tipo || 'Scadenza') : (s.titolo || 'Lavorazione');
     var ritardo = gg > 0 ? 'Scaduta da ' + gg + (gg === 1 ? ' giorno' : ' giorni') : 'Scade oggi';
     if (!isS) ritardo = gg > 0 ? 'In ritardo di ' + gg + (gg === 1 ? ' giorno' : ' giorni') : 'Prevista oggi';
     openSheet({ title: 'Rimandare a domani?', slide: 'Scorri per rimandare a domani',
       body: '<p class="context">' + esc(titolo) + (quando ? ' · ' + esc(quando) : '') + '</p>' +
         '<p class="context"><b style="font-size:1.15em">' + esc(ritardo) + '</b>' + (orig !== vecchia ? ' (dal ' + esc(fmtDate(orig)) + ')' : '') + '</p>' +
-        '<p class="context">Da ' + esc(fmtDate(vecchia)) + ' a <b>' + esc(fmtDate(dom)) + '</b>. ' + (isS ? (num(s.oreScadenza) != null ? 'Le ore motore restano come sono.' : 'La ripetizione resta com’è.') : 'Cambia anche il giorno nel Programma e nel Calendario; il resto della lavorazione resta com’è.') + '</p>' +
+        '<p class="context">Da ' + esc(fmtDate(vecchia)) + ' a <b>' + esc(fmtDate(dom)) + '</b>. ' + (isS ? (num(s.oreScadenza) != null ? 'Le ore motore restano come sono.' : 'La ripetizione resta com’è.') : (nProg === 1 ? 'Cambia anche il giorno nel Programma e nel Calendario; il resto della lavorazione resta com’è.' : nProg === 0 ? 'Cambia anche il giorno nel Calendario; il resto della lavorazione resta com’è.' : 'Cambia il giorno nel Calendario; le cose da fare del Programma restano dove sono.')) + '</p>' +
         (isS && s.offertaIl ? '<p class="context">Il cliente è già stato avvisato di questa scadenza: l’avviso resta com’è.</p>' : ''),
       onSubmit: async function () {
         var ref = S.db.collection(coll).doc(s.id), now = new Date().toISOString();
         if (!(await w(function () { return ref.update({ data: dom, rimandata: { da: orig, a: dom }, modificato: now }); }))) return false;
+        if (!isS) await syncProg(Object.assign({}, s, { data: dom }));
         toastUndo('Rimandata a domani.', function () {
           var cur = (isS ? S.scadenze : (S.lavoriAll || S.lavori || [])).find(function (x) { return x.id === s.id; });
           if (!cur || cur.data !== dom || cur.modificato !== now || (isS ? (cur.fatta || num(cur.oreScadenza) !== num(s.oreScadenza)) : cur.stato !== s.stato)) { toast('Non si può annullare: ' + (isS ? 'la scadenza' : 'la lavorazione') + ' è cambiata.'); return; }
-          w(function () { return ref.update({ data: vecchia, rimandata: s.rimandata || null, modificato: new Date().toISOString() }); });
+          w(function () { return ref.update({ data: vecchia, rimandata: s.rimandata || null, modificato: new Date().toISOString() }); }).then(function () { var pl = isS ? [] : progsOfLav(s.id); if (pl.length === 1 && pl[0].data === dom) return syncProg(Object.assign({}, s, { data: vecchia })); });
         });
         return true;
       } });
