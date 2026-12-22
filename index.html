@@ -13364,6 +13364,16 @@ body { margin: 0; background: var(--body-bg) fixed var(--bg); }
     GT.rowSwipe({ sel: '.row', dir: 'l', color: 'var(--soon,#FFB547)', ok: function (r) { return !!gtRim(r) && V.tab !== 'programma' && V.tab !== 'calendario' && V.tab !== 'scheda' && !document.body.classList.contains('locked') && !document.getElementById('lightbox'); }, onLeft: function (r) { var x = gtRim(r); if (x) rimandaSheet(x.coll, x.it); } });
     // scorri a sinistra per «Togli»: clicca lo stesso tasto della riga (voce della lista di controllo: ha «Annulla»; categoria: apre il cerchio). Nessuna scorciatoia nuova.
     GT.rowSwipe({ sel: '.row.cat-row, .ck', dir: 'l', color: 'var(--late,#FF6B5E)', ok: function (r) { return S.canWrite && S.status === 'ready' && !document.getElementById('lightbox') && !!r.querySelector('[data-act="cat-del"],[data-act="ck-del"]'); }, skip: function (t) { return !!(t.closest && t.closest('.gt-h,input')); }, onLeft: function (r) { var b = r.querySelector('[data-act="cat-del"],[data-act="ck-del"]'); if (b) b.click(); } });
+    // scorri di lato tra le schede in basso: solo da spazio libero, e non dove la pagina già scorre di lato (Scheda lavoro, Calendario, Programma, dentro una barca, strisce)
+    GT.swipe({
+      canStart: function (t, p) {
+        if ((V.tab !== 'lavori' && V.tab !== 'barche') || (V.tab === 'barche' && V.boatId) || window.matchMedia('(min-width: 768px) and (min-height: 500px)').matches || !gtLibero(t) || p.clientX < 28 || p.clientX > innerWidth - 28) return false;
+        if (t.closest && t.closest('button,a,input,select,textarea,label,.row,.ck,.sb-tabs,.chips,.thumbs,.gt-num,.map-box,canvas,svg,table,[data-gt-noswipe],[data-gt-slide],#tabs,#top')) return false;
+        for (var n = t; n && n !== document.body; n = n.parentElement) if (n.scrollWidth > n.clientWidth + 2 && /(auto|scroll)/.test(getComputedStyle(n).overflowX)) return false;
+        return true;
+      },
+      onLeft: function () { if (V.tab === 'lavori') tabVai('barche'); }, onRight: function () { if (V.tab === 'barche') tabVai('lavori'); }
+    });
     // doppio tocco sul titolo in alto = torna in cima alla pagina (non scrive niente)
     (function () { var last = 0, lx = 0, ly = 0; var st = document.createElement('style'); st.textContent = '#top h1{touch-action:manipulation}'; document.head.appendChild(st); document.addEventListener('pointerup', function (e) { if (!(e.target.closest && e.target.closest('#top h1')) || document.body.classList.contains('locked') || document.getElementById('lightbox')) { last = 0; return; } var n = Date.now(); if (n - last < 320 && Math.abs(e.clientX - lx) < 24 && Math.abs(e.clientY - ly) < 24) { last = 0; window.scrollTo({ top: 0, behavior: 'smooth' }); } else { last = n; lx = e.clientX; ly = e.clientY; } }); })();
     // barche: tocco lungo = foglio «Aggiungi» con la barca; scorri a destra = nuova lavorazione con la barca; «+» tenuto premuto = «Aggiungi» generale. Nessun gesto salva.
@@ -13464,6 +13474,9 @@ body { margin: 0; background: var(--body-bg) fixed var(--bg); }
       '<a class="btn" style="width:100%;margin-top:10px;text-align:center;display:block" href="tel:' + esc(tel) + '">Chiama</a>' +
       '<button type="button" class="btn sec" style="width:100%;margin-top:10px" data-act="copy" data-text="' + esc(b.telefono) + '">Copia il numero</button>' +
       '<p class="cap" style="margin-top:10px">Su computer il tasto Chiama può non fare niente: copia il numero.</p>' });
+  }
+  function tabVai(t) { // scheda in basso con destinazione esplicita (Lavorazioni e Barche)
+    var b = document.querySelector('#tabs .tabs-inner .tab[data-act="tab"][data-tab="' + t + '"]'); if (b) b.click();
   }
   function sbSwipe(dir) { // sezione dopo/prima nella scheda barca
     var bs = Array.prototype.slice.call(document.querySelectorAll('.sb-tabs [data-act="sb-tab"]')), i = bs.findIndex(function (x) { return x.getAttribute('aria-selected') === 'true'; });
