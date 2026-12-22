@@ -4565,12 +4565,12 @@ body { margin: 0; background: var(--body-bg) fixed var(--bg); }
     });
   }
   async function lfRientro(l) {
-    var f = Object.assign({}, l.fuori, { rientrato: todayISO() });
+    var f = Object.assign({}, l.fuori, { rientrato: todayISO() }), mod = new Date().toISOString();
     var ref = S.db.collection('lavori').doc(l.id);
-    if (await w(function () { return ref.update({ fuori: f, modificato: new Date().toISOString() }); }))
+    if (await w(function () { return ref.update({ fuori: f, modificato: mod }); }))
       toastUndo('Segnato rientrato. Resta da fare finché non la segni fatta.', function () { // Annulla: toglie solo «rientrato», e solo se nessuno ha toccato la lavorazione dopo
         var cur = (S.lavori || []).find(function (x) { return x.id === l.id; });
-        if (!cur || !cur.fuori || cur.fuori.rientrato !== f.rientrato) { toast('Non si può annullare: la lavorazione è cambiata.'); return; }
+        if (!cur || !cur.fuori || cur.fuori.rientrato !== f.rientrato || cur.modificato !== mod) { toast('Non si può annullare: la lavorazione è cambiata.'); return; }
         var back = Object.assign({}, cur.fuori); delete back.rientrato;
         w(function () { return ref.update({ fuori: back, modificato: new Date().toISOString() }); });
       });
@@ -8402,7 +8402,7 @@ body { margin: 0; background: var(--body-bg) fixed var(--bg); }
     t.className = 'toast undo'; t.hidden = false; t.innerHTML = '<span>' + esc(msg) + '</span><button type="button" id="undo-btn">Annulla</button>';
     $('#undo-btn').onclick = async function () {
       var f = UNDO.fn; UNDO.fn = null; t.hidden = true; if (!f) return;
-      try { await f(); toast('Annullato: è tornato com’era'); } catch (e) { toast('Non sono riuscito ad annullare', true); }
+      try { await f(); toast('Annullato: è tornato com’era'); } catch (e) { toast(e && e.avviso ? e.avviso : 'Non sono riuscito ad annullare', true); }
     };
     clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.hidden = true; UNDO.fn = null; }, 10000);
   }
@@ -8674,7 +8674,7 @@ body { margin: 0; background: var(--body-bg) fixed var(--bg); }
     var prima = { data: s.data || null, oreScadenza: s.oreScadenza == null ? null : s.oreScadenza, fatta: !!s.fatta, fattaIl: s.fattaIl || '', ultimaEsecuzione: s.ultimaEsecuzione || '', lavFatto: s.lavFatto || '', modificato: now };
     var u = ricM || ricO ? { data: ricM ? addMonths(dF, ricM) : null, oreScadenza: ricO ? (ore != null ? ore : num(s.oreScadenza) || 0) + ricO : null, ultimaEsecuzione: dF, lavFatto: '', modificato: now } : { fatta: true, fattaIl: dF, lavFatto: (s.data || '') + '|' + (s.oreScadenza || ''), modificato: now };
     var r = S.db.collection('scadenze').doc(s.id); if (!(await w(function () { return r.update(u); }))) return null;
-    return function () { return r.update(prima); };
+    var undo = function () { return r.update(prima); }; undo.sid = s.id; undo.now = now; return undo; // sid e now servono all'Annulla per controllare che la scadenza non sia cambiata
   }
 
   function viewPannello() {
@@ -15740,8 +15740,10 @@ body { margin: 0; background: var(--body-bg) fixed var(--bg); }
       await syncProg(Object.assign({}, l, u)); var sR = await slFatto(l, u.data || l.data || todayISO(), num(l.oreMotore));
       undoToast('Lavorazione segnata come fatta' + (sR ? ': la scadenza riparte' : ''), async function () { // Annulla: solo se nessuno l'ha toccata dopo di noi
         var cur = S.lavori.find(function (x) { return x.id === l.id; });
-        if (!cur || cur.stato !== 'fatto' || cur.modificato !== u.modificato) throw new Error('lavorazione cambiata'); // l'avviso «Non sono riuscito ad annullare» lo mette undoToast
-        await r.update({ stato: l.stato || 'da_fare', data: l.data || '', modificato: new Date().toISOString() }); await syncProg(l); if (sR) await sR(); });
+        if (!cur || cur.stato !== 'fatto' || cur.modificato !== u.modificato) { var e1 = new Error('lavorazione cambiata'); e1.avviso = 'La lavorazione è cambiata: non annullo niente.'; throw e1; }
+        if (sR) { var curS = S.scadenze.find(function (x) { return x.id === sR.sid; }); if (!curS || curS.modificato !== sR.now) { var e2 = new Error('scadenza cambiata'); e2.avviso = 'La scadenza è cambiata: non annullo niente.'; throw e2; } } // prima di toccare la lavorazione // l'avviso «Non sono riuscito ad annullare» lo mette undoToast
+        if (sR) await sR(); // prima la scadenza: se fallisce, la lavorazione resta com'è
+        await r.update({ stato: l.stato || 'da_fare', data: l.data || '', modificato: new Date().toISOString() }); await syncProg(l); });
     }
   }
   async function deleteExamples() {
