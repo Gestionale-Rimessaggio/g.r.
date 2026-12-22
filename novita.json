@@ -1,5 +1,15 @@
 [
   {
+    "id": "2026-12-22-gesti3",
+    "titolo": "Dicembre 2026: gesti sull'elenco e nelle schede",
+    "righe": [
+      "Nell'elenco principale tieni premuta una riga per aggiungere, oppure scorri a destra per una nuova lavorazione. Tieni premuto il + in alto per «Aggiungi».",
+      "Scorri una riga a sinistra per chiamare, se c'è un numero di telefono. Nella scheda scorri di lato per cambiare sezione.",
+      "Tieni premuta una lavorazione o una scadenza per «Fatto…» o «Modifica». Una scadenza in ritardo si rimanda a domani scorrendo a sinistra, fino a 7 giorni.",
+      "Nel Calendario pizzica per passare da Mese a Settimana. In Lavori scorri di lato sui filtri. Doppio tocco su una foto per ingrandirla."
+    ]
+  },
+  {
     "id": "2026-12-22-gesti2",
     "titolo": "Dicembre 2026: altri gesti al tocco",
     "righe": [
