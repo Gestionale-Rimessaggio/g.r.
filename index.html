@@ -15735,7 +15735,7 @@ body { margin: 0; background: var(--body-bg) fixed var(--bg); }
         toastUndo('Rimandata a domani.', function () {
           var cur = (isS ? S.scadenze : (S.lavoriAll || S.lavori || [])).find(function (x) { return x.id === s.id; });
           if (!cur || cur.data !== dom || cur.modificato !== now || (isS ? (cur.fatta || num(cur.oreScadenza) !== num(s.oreScadenza)) : cur.stato !== s.stato)) { toast('Non si può annullare: ' + (isS ? 'la scadenza' : 'la lavorazione') + ' è cambiata.'); return; }
-          w(function () { return ref.update({ data: vecchia, rimandata: s.rimandata || null, modificato: new Date().toISOString() }); }).then(function () { var pl = isS ? [] : progsOfLav(s.id); if (pl.length === 1 && pl[0].data === dom) return syncProg(Object.assign({}, s, { data: vecchia })); });
+          w(function () { return ref.update({ data: vecchia, rimandata: s.rimandata || null, modificato: new Date().toISOString() }); }).then(function (ok) { if (!ok) return; var pl = isS ? [] : progsOfLav(s.id); if (pl.length === 1 && pl[0].data === dom) return syncProg(Object.assign({}, s, { data: vecchia })); });
         });
         return true;
       } });
