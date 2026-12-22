@@ -12960,7 +12960,7 @@ body { margin: 0; background: var(--body-bg) fixed var(--bg); }
       'Sui numeri (ore, quantità, durata) trascina il numero a destra e a sinistra, oppure tieni premuto + o −: più tieni, più va veloce. Tira giù la pagina dall’alto per aggiornarla. In Programma e in Calendario scorri di lato per cambiare giorno o settimana.',
       'Dove vedi una maniglia a tre righe, trascinala per cambiare l’ordine. Nelle liste di controllo trascina dal quadratino per spuntare più voci insieme: se sbagli, tocca «Annulla». Nelle foto scorri di lato per vedere le altre, tira giù per chiudere; con due dita le ingrandisci. Anche i fogli si chiudono tirando giù la barra in alto, se non hai scritto niente. Dopo «Fatto» e «Rientrato» compare «Annulla» per qualche secondo.',
       'Nell\u2019elenco principale tieni premuta una riga per aggiungere subito qualcosa per quella voce, oppure scorri la riga a destra per una nuova lavorazione; scorri a sinistra per chiamare, se c\u2019è un numero di telefono. Tieni premuto il + in alto per aprire il menù «Aggiungi». Nessuno di questi gesti salva da solo: si apre sempre un foglio da controllare.',
-      'Altri gesti: tieni premuta una lavorazione o una scadenza per «Fatto…» o «Modifica». Su una scadenza o una lavorazione da fare scaduta da poco (fino a 7 giorni) scorri a sinistra per «Rimandare a domani»: compare «Annulla». Nella scheda scorri di lato tra le sezioni. In Lavori scorri di lato sui filtri. Nel Calendario allarga o stringi con due dita per passare tra Settimana e Mese. Nelle foto un doppio tocco ingrandisce e un altro tocco riporta com\u2019era. Nelle categorie e nelle voci di una lista di controllo scorri a sinistra per «Togli». Un doppio tocco sul titolo in alto riporta in cima alla pagina.',
+      'Altri gesti: tieni premuta una lavorazione o una scadenza per «Fatto…» o «Modifica». Su una scadenza o una lavorazione da fare scaduta da poco (fino a 7 giorni) scorri a sinistra per «Rimandare a domani»: compare «Annulla». Nella scheda scorri di lato tra le sezioni. Da uno spazio vuoto scorri di lato per passare tra Lavorazioni e la scheda dell\u2019elenco principale: il Calendario si salta. In Lavori scorri di lato sui filtri. Nel Calendario allarga o stringi con due dita per passare tra Settimana e Mese. Nelle foto un doppio tocco ingrandisce e un altro tocco riporta com\u2019era. Nelle categorie e nelle voci di una lista di controllo scorri a sinistra per «Togli». Un doppio tocco sul titolo in alto riporta in cima alla pagina.',
       'In Home e in Altro c’è la ricerca unica: scrivi una barca, un cliente, un articolo, un codice o un lavoro e l’app cerca dappertutto.',
       'Senza campo l’app si apre lo stesso con gli ultimi dati: quello che salvi parte appena torna la rete.',
       'In alto a destra il wifi barrato con un numero vuol dire: senza rete, tante modifiche ancora da inviare. La nuvola con la freccia vuol dire che le sta inviando, la spunta verde che sono arrivate. Toccalo per leggere la spiegazione.',
@@ -13364,6 +13364,16 @@ body { margin: 0; background: var(--body-bg) fixed var(--bg); }
     GT.rowSwipe({ sel: '.row', dir: 'l', color: 'var(--soon,#FFB547)', ok: function (r) { return !!gtRim(r) && V.tab !== 'programma' && V.tab !== 'calendario' && V.tab !== 'scheda' && !document.body.classList.contains('locked') && !document.getElementById('lightbox'); }, onLeft: function (r) { var x = gtRim(r); if (x) rimandaSheet(x.coll, x.it); } });
     // scorri a sinistra per «Togli»: clicca lo stesso tasto della riga (voce della lista di controllo: ha «Annulla»; categoria: apre il cerchio). Nessuna scorciatoia nuova.
     GT.rowSwipe({ sel: '.row.cat-row, .ck', dir: 'l', color: 'var(--late,#FF6B5E)', ok: function (r) { return S.canWrite && S.status === 'ready' && !document.getElementById('lightbox') && !!r.querySelector('[data-act="cat-del"],[data-act="ck-del"]'); }, skip: function (t) { return !!(t.closest && t.closest('.gt-h,input')); }, onLeft: function (r) { var b = r.querySelector('[data-act="cat-del"],[data-act="ck-del"]'); if (b) b.click(); } });
+    // scorri di lato tra le schede in basso: solo da spazio libero, e non dove la pagina già scorre di lato (Scheda lavoro, Calendario, Programma, dentro una barca, strisce)
+    GT.swipe({
+      canStart: function (t, p) {
+        if ((V.tab !== 'lavori' && V.tab !== 'barche') || (V.tab === 'barche' && V.boatId) || window.matchMedia('(min-width: 768px) and (min-height: 500px)').matches || !gtLibero(t) || p.clientX < 28 || p.clientX > innerWidth - 28) return false;
+        if (t.closest && t.closest('button,a,input,select,textarea,label,.row,.ck,.sb-tabs,.chips,.thumbs,.gt-num,.map-box,canvas,svg,table,[data-gt-noswipe],[data-gt-slide],#tabs,#top')) return false;
+        for (var n = t; n && n !== document.body; n = n.parentElement) if (n.scrollWidth > n.clientWidth + 2 && /(auto|scroll)/.test(getComputedStyle(n).overflowX)) return false;
+        return true;
+      },
+      onLeft: function () { if (V.tab === 'lavori') tabVai('barche'); }, onRight: function () { if (V.tab === 'barche') tabVai('lavori'); }
+    });
     // doppio tocco sul titolo in alto = torna in cima alla pagina (non scrive niente)
     (function () { var last = 0, lx = 0, ly = 0; var st = document.createElement('style'); st.textContent = '#top h1{touch-action:manipulation}'; document.head.appendChild(st); document.addEventListener('pointerup', function (e) { if (!(e.target.closest && e.target.closest('#top h1')) || document.body.classList.contains('locked') || document.getElementById('lightbox')) { last = 0; return; } var n = Date.now(); if (n - last < 320 && Math.abs(e.clientX - lx) < 24 && Math.abs(e.clientY - ly) < 24) { last = 0; window.scrollTo({ top: 0, behavior: 'smooth' }); } else { last = n; lx = e.clientX; ly = e.clientY; } }); })();
     // barche: tocco lungo = foglio «Aggiungi» con la barca; scorri a destra = nuova lavorazione con la barca; «+» tenuto premuto = «Aggiungi» generale. Nessun gesto salva.
@@ -13464,6 +13474,9 @@ body { margin: 0; background: var(--body-bg) fixed var(--bg); }
       '<a class="btn" style="width:100%;margin-top:10px;text-align:center;display:block" href="tel:' + esc(tel) + '">Chiama</a>' +
       '<button type="button" class="btn sec" style="width:100%;margin-top:10px" data-act="copy" data-text="' + esc(b.telefono) + '">Copia il numero</button>' +
       '<p class="cap" style="margin-top:10px">Su computer il tasto Chiama può non fare niente: copia il numero.</p>' });
+  }
+  function tabVai(t) { // scheda in basso con destinazione esplicita (Lavorazioni e Barche)
+    var b = document.querySelector('#tabs .tabs-inner .tab[data-act="tab"][data-tab="' + t + '"]'); if (b) b.click();
   }
   function sbSwipe(dir) { // sezione dopo/prima nella scheda barca
     var bs = Array.prototype.slice.call(document.querySelectorAll('.sb-tabs [data-act="sb-tab"]')), i = bs.findIndex(function (x) { return x.getAttribute('aria-selected') === 'true'; });
