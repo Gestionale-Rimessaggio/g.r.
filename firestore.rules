@@ -183,7 +183,7 @@ service cloud.firestore {
         function proprio(d) {
           return cancellato(d)
             || ((coll != 'lavori' || d.get('fonte', '') != 'scheda' || mio(d))
-              && (!(coll in ['conferme', 'assenze', 'assenti', 'notifiche', 'cronometri', 'pin']) || mio(d)));
+              && (!(coll in ['conferme', 'assenze', 'notifiche', 'cronometri', 'pin']) || mio(d)));
         }
         // le ferie le approva solo l'amministratore; la malattia si comunica e basta
         function ferieOk(d) { return coll != 'assenze' || cancellato(d) || d.get('stato', '') == 'richiesta' || (d.get('stato', '') == 'approvata' && d.get('tipo', '') == 'malattia'); }
@@ -193,8 +193,7 @@ service cloud.firestore {
             || (coll != 'assenze' && tablet(a) && d.get('via', '') == request.auth.uid)
             || (coll == 'lavori' && d.get('fonte', '') == 'scheda' && mio(d))
             || (coll == 'conferme' && mio(d))
-            || (coll == 'assenze' && mio(d) && d.get('stato', '') == 'richiesta')
-            || (coll == 'assenti' && mio(d));
+            || (coll == 'assenze' && mio(d) && d.get('stato', '') == 'richiesta');
         }
         function autoreOk(d) { return d.get('creatoDa', request.auth.uid) == request.auth.uid || (tablet(a) && d.get('via', '') == request.auth.uid); }
         function autoreUguale() { return cancellato(resource.data) || nuovo().get('creatoDa', '') == resource.data.get('creatoDa', ''); }
@@ -203,10 +202,7 @@ service cloud.firestore {
         function soloAdmin() { return coll == 'impostazioni' && id in ['aspetto', 'sezioni', 'porto', 'vernice', 'emergenze', 'reperibilita', 'campi', 'consumabili', 'chiusure', 'primipassi']; }
 
         // i PIN del tablet (impronte di 4 cifre, facili da ricavare): ognuno legge solo il suo; tutti solo amministratori, gestore in assistenza e tablet
-        // ferie, permessi e malattia (con motivo e note): ognuno legge solo le sue, tutte solo gli amministratori e il gestore in assistenza.
-        // Chi è assente lo vedono tutti in «assenti» (solo persona e giorni, senza motivo né note).
-        allow read: if (staffA(a) && datiCantiere() && (coll != 'pin' || adminA(a) || tablet(a) || resource.data.get('utente', '') == request.auth.uid)
-            && (coll != 'assenze' || adminA(a) || resource.data.get('utente', '') == request.auth.uid))
+        allow read: if (staffA(a) && datiCantiere() && (coll != 'pin' || adminA(a) || tablet(a) || resource.data.get('utente', '') == request.auth.uid))
           || (datiCantiere() && adminScaduto(a));
         allow create: if datiCantiere() && (adminA(a) || (!soloAdmin() && staff(a) && !cancellato(nuovo()) && proprio(nuovo()) && ferieOk(nuovo()) && autoreOk(nuovo())));
         allow update: if datiCantiere() && (adminA(a) || (!soloAdmin() && staff(a) && (
