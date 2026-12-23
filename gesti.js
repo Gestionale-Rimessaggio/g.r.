@@ -198,7 +198,7 @@
       var x = (e.clientX - x0) * sg, y = e.clientY - y0;
       if (!lock) {
         if (Math.abs(y) > 10) { lock = -1; return; }
-        if (x > 12 && x > Math.abs(y) * 1.8) { lock = 1; row.classList.add('gt-rs-d'); try { row.setPointerCapture(e.pointerId); } catch (er) { } } else return;
+        if (x > 12 && x > Math.abs(y) * 1.8) { lock = 1; row.classList.add('gt-rs-d'); row.setAttribute('data-gt-l', opt.label || (sg > 0 ? 'Fatto' : 'Rimanda')); row.setAttribute('data-gt-d', sg > 0 ? 'r' : 'l'); try { row.setPointerCapture(e.pointerId); } catch (er) { } } else return;
       }
       if (lock !== 1) return;
       dx = Math.max(0, Math.min(150, x)); row.style.transform = 'translateX(' + (dx * sg) + 'px)';
