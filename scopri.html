@@ -123,6 +123,12 @@ mark{color:inherit;background:linear-gradient(var(--mk,rgba(255,200,61,.55)),var
 .scr{position:relative;width:100%;height:100%;overflow:hidden;border-radius:calc(var(--ph) * .062);background:var(--app-bg);color:var(--notte);
   font:400 11px/1.35 var(--text);font-size:5.6cqi;text-align:left}
 .scr::before{content:"";position:absolute;top:.55em;left:50%;width:30%;height:1.45em;border-radius:1em;background:#0A0F24;transform:translateX(-50%);z-index:20}
+.scr.real{display:flex;flex-direction:column;background:#0f151c;color:#f2f6f8}
+.scr.real .sbar{flex:none;position:relative;z-index:2}
+.scr.real .fs{position:relative;flex:1;min-height:0}
+.scr.real .fs img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.lscr.real{display:block;position:relative}
+.lscr.real img{display:block;width:100%;height:100%;object-fit:cover;object-position:top left}
 .sbar{display:flex;justify-content:space-between;align-items:center;height:2.6em;padding:.3em 1.5em 0;font-size:.82em}
 .sbar b{font-weight:700}
 .sbi{display:flex;align-items:flex-end;gap:.18em}
@@ -454,7 +460,7 @@ mark{color:inherit;background:linear-gradient(var(--mk,rgba(255,200,61,.55)),var
         <h2 class="disp" data-t="s3h"></h2>
         <p data-t="s3p"></p>
       </div>
-      <div class="mock wfl" data-mock="3" aria-hidden="true"></div>
+      <div class="mock" data-mock="3" aria-hidden="true"></div>
     </div>
   </section>
 
@@ -666,87 +672,29 @@ mark{color:inherit;background:linear-gradient(var(--mk,rgba(255,200,61,.55)),var
   function roll(a, t, d) { return '<span class="roll"><span class="rl2" data-a="roll2"' + st(t, d || .8) + '>' + a[0] + '<br>' + a[1] + '</span></span>'; }
   function rp() { return '<button type="button" class="rp" data-rp aria-label="Rivedi la scena">' + ic('replay', 2.2) + '</button>'; }
 
-  function m1(s) {
-    var d = S[s];
-    var tiles = ORD.map(function (k) {
-      var x = S[k], on = k === s;
-      return '<div class="st' + (on ? ' on' : '') + '"' + (on ? ' data-a="sel"' + st(1.7, .35) : '') + '><span class="sic">' + ic(k) + '</span><span class="stx"><b>' + (k === 'impianti' ? 'Impianti e artigiani' : x.nome) + '</b><small>' + x.sub + '</small>' +
-        (on ? '<small class="mn" data-a="grow"' + st(1.85, .4) + '>Nel menù vedrai «' + x.menu + '»</small>' : '') + '</span></div>';
-    }).join('');
-    function who(l, n, t) {
-      return '<div class="who" data-a="up"' + st(t) + '><i class="av">' + l + '</i><span class="wt"><b>' + n + '</b><small>Lavoro in azienda</small></span>' +
-        '<span class="sw"><em class="pa" data-a="out"' + st(t + .7, .25) + '>Approva</em><em class="pb" data-a="in"' + st(t + .7, .25) + '>' + ic('ck', 2.6) + 'Dentro</em></span></div>';
-    }
-    return phone(sbar() + ap('Crea il tuo account', 'Registra la tua azienda') + '<div class="pd">' +
-      '<div class="rad"><i class="rb"></i>Registro la mia azienda</div>' +
-      '<div class="lb">Nome dell’azienda</div>' +
-      '<div class="inp"><span><span class="ty" data-a="type"' + st(.35, 1.1, 'steps(' + d.az.length + ',end)') + '>' + d.az + '</span><i class="car" data-a="car"' + st(.2, 1.4) + '></i></span></div>' +
-      '<div class="lb">Che lavoro fate?</div>' + tiles +
-      '<div class="bt" data-a="press"' + st(2.35, .35) + '>Invia la richiesta</div></div>' +
-      '<div class="sh" data-a="sheet"' + st(2.85, .6) + '><div class="grab"></div><div class="okl">' + ic('ck', 2.6) + 'Richiesta approvata</div>' +
-      '<div class="cap">Codice dell’azienda</div><div class="code" data-a="pop"' + st(3.35) + '>K7P4-M2QX</div>' +
-      who('L', 'Luca Bianchi', 3.9) + who('M', 'Marta Neri', 4.5) + '</div>') + rp();
+  // schermate vere dell'app (Prova, dati inventati), scattate per ogni settore: si sfumano una dopo l'altra come i passi della scena
+  function fimg(f, t, alt) { return '<img src="scene/' + cur + '-' + f + '.webp" alt="" width="585" height="1134" decoding="async"' + (t ? ' loading="lazy"' : '') + '>'; }
+  function fseq(list) {
+    return '<div class="fs">' + list.map(function (x, i) {
+      return i === 0 ? fimg(x[0]) : '<img src="scene/' + cur + '-' + x[0] + '.webp" alt="" width="585" height="1134" decoding="async" data-a="in"' + st(x[1], .35) + '>';
+    }).join('') + '</div>';
   }
+  function rphone(list) { return '<div class="ph"><div class="scr real">' + sbar() + fseq(list) + '</div></div>'; }
+
+  function m1(s) { return rphone([['r1', 0], ['r2', 1.7]]) + rp(); }
 
   function m2(s) {
-    var d = S[s];
-    var rows = d.ore.map(function (r, i) {
-      return '<div class="rw" data-a="up"' + st(.5 + i * .55) + '><span class="hb"><b>' + r[2] + '</b><small>ore</small></span><span class="rt"><b>' + r[0] + '</b><small>' + r[1] + '</small></span></div>';
-    }).join('');
-    return phone(sbar() + ap(d.az, 'Scheda lavoro') + '<div class="pd">' +
-      '<div class="me"><i class="av y">L</i><span><b>Luca Bianchi</b><small>Le mansioni che aggiungi vengono segnate con questo nome</small></span></div>' +
-      '<div class="day">Oggi, giovedì 12 novembre</div>' + rows +
-      '<div class="tot"><span>Totale di oggi</span><b><span class="roll"><span class="rl4" data-a="roll4"' + st(.5, 1.6) + '>' + d.tot.join('<br>') + '</span></span> ore</b></div>' +
-      '<div class="acts"><span class="bt sec">' + ic('plus', 2.4) + 'Mansione</span><span class="bt" data-a="press"' + st(2.45, .35) + '>' + ic('ck', 2.4) + 'Conferma giornata</span></div>' +
-      '<div class="stt"><span class="pill ok" data-a="pop"' + st(2.85) + '>' + ic('ck', 2.6) + 'Giornata confermata</span></div></div>' + toast('Giornata confermata', 2.85)) +
+    return rphone([['s2a', 0], ['s2b', .9], ['s2c', 2.3], ['s2d', 3.4]]) +
       '<div class="fl" data-a="up"' + st(3.5, .6) + '><div class="flh">' + ic('sheet') + 'Ore di novembre<em>EXCEL</em></div>' +
       '<div class="flr"><span>Luca Bianchi</span><b>96 ore</b></div><div class="flr"><span>Marta Neri</span><b>88 ore</b></div><div class="flr"><span>Gino Sarti</span><b>101 ore</b></div></div>' + rp();
   }
 
-  function m3(s) {
-    var d = S[s], a = d.art;
-    return phone(sbar() + ap('Mansione', d.lav[0]) + '<div class="pd">' +
-      '<div class="fld"><small>' + d.cosa + '</small><b>' + d.lav[1] + '</b></div>' +
-      '<div class="g2"><div class="fld"><small>Giorno</small><b>12/11/2026</b></div><div class="fld"><small>Ore</small><b>' + d.ore[0][2] + '</b></div></div>' +
-      '<div class="ricw"><div class="lb">Ricambi e materiali</div><div class="add" data-a="press"' + st(.5, .35) + '>' + ic('plus', 2.4) + 'Dal magazzino</div>' +
-      '<div class="rc" data-a="up"' + st(.95) + '><span class="rt"><b>' + a.nome + '</b><small>dal magazzino</small></span><em>× 1</em></div></div>' +
-      '<div class="bt" data-a="press"' + st(1.45, .35) + '>Salva</div></div>' + toast('Salvato', 1.7)) +
-      '<div class="fl" data-a="up"' + st(2, .55) + '><div class="flh">' + ic('box') + 'Magazzino</div>' +
-      '<div class="mg"><span class="rt"><b>' + a.nome + '</b><small>scorta minima ' + a.min + '</small></span>' +
-      '<span class="big lo" data-a="red"' + st(2.95, .3) + '><span class="roll"><span class="rl2" data-a="roll2"' + st(2.5, .7) + '>' + a.da + '<br>' + a.a + '</span></span></span></div>' +
-      '<span class="pill late" data-a="pop"' + st(3.15) + '>Da riordinare</span>' +
-      '<div class="mgf" data-a="up"' + st(3.7) + '>Lista della spesa<span>1 articolo</span></div></div>' + rp();
-  }
+  function m3(s) { return rphone([['s3a', 0], ['s3b', 2.2]]) + rp(); }
 
   function m4(s) {
-    var d = S[s], r = d.rif, sheet;
-    if (r.modo === 'sug') {
-      sheet = '<div class="sh" data-a="sheet"' + st(.2, .55) + '><div class="grab"></div><div class="sht">Rifiuti da questo lavoro</div><div class="cap">Metto i pezzi vecchi nei rifiuti?</div>' +
-        r.righe.map(function (x, i) {
-          var q = i === 1 ? '<span class="ty" data-a="type"' + st(1.45, .15, 'steps(1,end)') + '>' + x[2] + '</span>' : x[2];
-          return '<div class="rr"><span class="cb" data-a="pop"' + st(.75 + i * .3) + '>' + ic('ck', 3) + '</span><span class="rt"><b>' + x[0] + '</b><small>' + x[1] + '</small></span><span class="q"><span class="qi">' + q + '</span><small>' + x[3] + '</small></span></div>';
-        }).join('') +
-        '<div class="cap">' + r.cap + '</div><div class="bt" data-a="press"' + st(2, .35) + '>Segna</div></div>';
-    } else {
-      sheet = '<div class="sh" data-a="sheet"' + st(.2, .55) + '><div class="grab"></div><div class="sht">Segna rifiuto</div>' +
-        '<div class="aib">' + ic('cam') + 'Riconosci il rifiuto dalla foto</div>' +
-        '<div class="lb">Che rifiuto è</div><div class="sel" data-a="hl"' + st(.7, .9) + '><span class="ty" data-a="type"' + st(.75, .6, 'steps(20,end)') + '>' + r.tipo + '</span>' + ic('chev') + '</div>' +
-        '<div class="cap" data-a="in"' + st(1.35) + '>' + r.va + '</div>' +
-        '<div class="g2"><div><div class="lb">Quanto</div><div class="inp">' + r.q + '</div></div><div><div class="lb">In</div><div class="sel">' + r.un + ic('chev') + '</div></div></div>' +
-        '<div class="cap acc" data-a="in"' + st(1.55) + '>' + r.kg + '</div>' +
-        '<div class="lb">Da quale cliente (facoltativo)</div><div class="sel">' + r.cli + ic('chev') + '</div>' +
-        '<div class="bt" data-a="press"' + st(2, .35) + '>Salva</div></div>';
-    }
-    var tel = '<div class="ph" data-a="duoph"' + st(2.95, .75, 'cubic-bezier(.6,0,.2,1)') + '><div class="scr">' + sbar() + ap(d.lav[1], d.lav[0]) +
-      '<div class="skl" style="width:70%"></div><div class="skl" style="width:55%"></div><div class="skl" style="width:62%"></div><div class="dim"></div>' + sheet + toast(r.toast, 2.3) + '</div></div>';
-    var nuovi = r.nuovi.map(function (x, i) { return '<div class="lr new" data-a="row"' + st(3.8 + (r.nuovi.length - 1 - i) * .3, 2.8) + '><b>' + x[0] + '</b><small>' + x[1] + '</small></div>'; }).join('');
-    var vecchi = r.vecchi.map(function (x) { return '<div class="lr"><b>' + x[0] + '</b><small>' + x[1] + '</small></div>'; }).join('');
-    var lap = '<div class="lap" data-a="lap"' + st(3.05, .7) + '><div class="lid"><span class="ltag">' + ic('pc') + 'In ufficio · Marta</span><div class="lscr">' +
-      '<div class="lside">' + ic('home') + ic('wrench') + ic(s) + '<span class="on">' + ic('bin', 2.2) + '</span>' + ic('doc') + '</div>' +
-      '<div class="lmain"><div class="lh"><b>Rifiuti</b><span class="chips"><i class="on">Deposito</i><i>Ritiri</i><i>Registro</i></span></div>' +
-      '<div class="kv"><span>In deposito dall’ultimo ritiro</span><b>≈ ' + roll(r.tot, 3.8) + ' kg</b></div>' +
-      r.dep.map(function (c) { return '<div class="kv sm"><span>' + c[0] + '</span><b>≈ ' + (c[1] === c[2] ? c[1] : roll([c[1], c[2]], 3.8)) + ' kg</b></div>'; }).join('') +
-      '<div class="lsec">Ultimi segnati</div>' + nuovi + vecchi + '</div></div></div><div class="base"></div></div>';
+    var d = S[s], r = d.rif;
+    var tel = '<div class="ph" data-a="duoph"' + st(2.95, .75, 'cubic-bezier(.6,0,.2,1)') + '><div class="scr real">' + sbar() + fseq([['s4a', 0]]) + '</div></div>';
+    var lap = '<div class="lap" data-a="lap"' + st(3.05, .7) + '><div class="lid"><span class="ltag">' + ic('pc') + 'In ufficio · Marta</span><div class="lscr real"><img src="scene/' + cur + '-d-rif.webp" alt="" width="1600" height="1000" decoding="async"></div></div><div class="base"></div></div>';
     var plus = '<div class="plus" data-a="pop"' + st(4.4) + '><b>' + r.piu + '</b><small>nel deposito, già sul computer dell’ufficio</small></div>';
     return lap + tel + plus + rp();
   }
