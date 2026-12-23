@@ -1278,6 +1278,58 @@ body { margin: 0; background: var(--body-bg) fixed var(--bg); }
 .feat-acts:has(> :nth-child(3)) > .btn { width: 100%; }
 .gt-rs-d .bar4 { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .feat { transition: none; } }
+/* ===== Stile Firma, pezzi 2-5: componenti comuni a tutte le pagine ===== */
+.top h1 { position: relative; font-family: var(--font-head); font-stretch: 112%; font-weight: 800; letter-spacing: -.02em; }
+.top h1:not(#logo-slot):not(:empty)::after { content: ""; display: block; width: 38px; height: 3px; margin: 3px auto 0; background: var(--accent); }
+.sheet { border-radius: 4px 4px 0 0; }
+.sheet-head { background: var(--cell-out); }
+.field > label { font: 600 .7rem var(--font-head); letter-spacing: .1em; text-transform: uppercase; }
+.field input, .field select, .field textarea { border: 0; border-radius: 3px; background: var(--card); clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%); }
+.field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid var(--accent); outline-offset: -2px; }
+.pill { border-radius: 2px; font: 700 .68rem var(--font-head); letter-spacing: .06em; text-transform: uppercase; }
+.bar, .progress, .pp-bar, .wiz-dots i { border-radius: 0; }
+.bar i, .progress i, .pp-bar i { border-radius: 0; }
+.bar, .progress { background: repeating-linear-gradient(90deg, var(--track) 0 5px, transparent 5px 7px); }
+.bar i, .progress i { background: repeating-linear-gradient(90deg, var(--accent) 0 5px, transparent 5px 7px); }
+.sb-tabs button[aria-selected="true"] { border-bottom-width: 3px; }
+.sb-tabs button { font-family: var(--font-head); }
+.chk.q { font-size: 0; gap: 0; width: 40px; min-height: 40px; padding: 0; justify-content: center; border: 1.5px solid var(--dim); background: none; }
+.chk.q svg { width: 18px; height: 18px; color: var(--muted); }
+.row .bar4.acc { background: var(--accent); }
+.hit .bar4 { min-height: 44px; }
+.dv-p, .posto, .badge { border-radius: 2px; }
+.empty .ic-circle { border-radius: 3px; }
+.toast { border-radius: 3px; }
+.notice { box-shadow: inset 4px 0 0 var(--accent); }
+.cc { border-radius: 2px; }
+.cw-card { border-radius: 2px; }
+.search svg { z-index: 1; }
+.search input::placeholder, .field input::placeholder, .field textarea::placeholder { color: var(--muted-t); opacity: 1; }
+.search.gq-bar, button.search { border: 0; border-radius: 3px; background: var(--card); clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%); }
+.field input, .field select, .field textarea { background: var(--bg); box-shadow: inset 0 -2px 0 var(--line); }
+.field input:focus, .field select:focus, .field textarea:focus { box-shadow: none; }
+.sheet .field input, .sheet .field select, .sheet .field textarea { background: var(--bg); }
+.dv-ic, .ic-circle, .av { border-radius: 3px; }
+.chips button, .chip-b, .chips.team span, .attr-add button, .toast { border-radius: 3px; }
+.btn.sec, .tbox, .pv-var, .alt-bar, .side-bar, .cv-row, .sb-mt, .sb-qa, .sb-varo, .asp-prev, .asp-logo, .bav, .dt-pan, .tb-bar, .map-card, .pt-mbar { border-radius: 3px; }
+.asp-prev, .asp-logo, .pv-var { border: 0; box-shadow: inset 0 0 0 1px var(--line); }
+.sb-mt, .sb-qa, .sb-varo, .tbox, .alt-bar, .side-bar, .cv-row, .asp-prev, .asp-logo, .dt-pan, .tb-bar { clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%); }
+.asp-prev, .asp-logo { box-shadow: none; }
+input[type="color"] { border: 0; border-radius: 3px; padding: 0; background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); }
+.dv-seg button, .dv-sub button { border-radius: 3px; }
+.cal { margin-inline: 0; }
+input[type="color"]::-webkit-color-swatch { border: 0; border-radius: 2px; }
+input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+.bp-btn { border: 0; border-radius: 3px; background: var(--bg); box-shadow: inset 0 -2px 0 var(--line); clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%); }
+.bp-btn .bp-t.ph { color: var(--muted-t); }
+.bp-pan { border: 0; border-radius: 3px; box-shadow: inset 0 0 0 1.5px var(--accent); }
+.bp-pan input[type="search"] { border: 0; border-radius: 3px; }
+.bp-pan .chips button { border: 0; }
+.me-card, .day-sum { border-radius: 3px; clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%); }
+@media (min-width: 768px) and (min-height: 500px) { .tab[aria-current="page"]::before { display: none; } }
+.map-tools button, .rt-map, .rt-det, .map-list input, .map-card .x, .pt-mbar .x { border-radius: 3px; }
+#tablet .tb-pad button, #tablet .tb-card, #tablet .tb-av { border-radius: 3px; }
+#tablet .tb-grid > *, #tablet .tb-btn { border-radius: 3px; }
 </style>
 
 <div class="splash" id="splash" role="img" aria-label=""><img id="logo-src" alt=""></div>
@@ -1813,6 +1865,7 @@ body { margin: 0; background: var(--body-bg) fixed var(--bg); }
     return '<span class="' + cls + '"><b>–</b></span>';
   }
   function scadRow(x, showBoat, showOwner, noteHtml, strip) {
+    strip = strip !== false;
     var s = x.s, i = x.i, done = !!s.fatta, lvl = done ? '' : i.level, sub = [];
     if (s.modello && !(V.tab === 'scadenze' && V.scadBy === 'modello')) sub.push(esc(s.modello));
     if (showBoat) sub.push(esc(boatLabel(i.boat)));
@@ -1822,7 +1875,7 @@ body { margin: 0; background: var(--body-bg) fixed var(--bg); }
       sub.push('si ripete ' + r.join(' o '));
     }
     var status = done ? '<span class="status ok">Fatta il ' + esc(fmtDate(s.fattaIl)) + '</span>' : (i.text ? '<span class="status ' + lvl + '">' + esc(i.text + (strip && s.data ? ' · ' + fmtDate(s.data) : '')) + '</span>' : '');
-    var btn = (!done && S.canWrite) ? '<button type="button" class="chk" data-act="done-scad" data-id="' + esc(s.id) + '"' + (strip ? ' aria-label="Fatto"' : '') + '>' + I.check + 'Fatto</button>' : '';
+    var btn = (!done && S.canWrite) ? '<button type="button" class="chk q" data-act="done-scad" data-id="' + esc(s.id) + '" aria-label="Fatto">' + I.check + 'Fatto</button>' : '';
     return '<div class="row' + (strip ? ' rs' : '') + '"><button type="button" class="hit" data-act="edit-scad" data-id="' + esc(s.id) + '">' +
       (strip ? '<i class="bar4 ' + (lvl || '') + '"></i>' : dateBlock(done ? s.fattaIl : s.data, lvl, s.oreScadenza)) +
       '<span class="main"><span class="title">' + esc(s.tipo || 'Scadenza') + '</span>' +
@@ -1846,9 +1899,9 @@ body { margin: 0; background: var(--body-bg) fixed var(--bg); }
     if (att) { pc = 'soon'; lfS = { lv: attGiorni(att) >= 7 ? 'soon' : 'muted', t: attTxt(att) }; }
     if (!isEntry && st !== 'fatto' && effOn() && EFF_T[l.effetto]) sub.push('<b class="t-' + (l.effetto === 'limite' ? 'soon' : 'late') + '">' + esc(EFF_T[l.effetto]) + '</b>');
     var act = isEntry ? (canEditEntry(l) ? 'edit-entry' : '') : (S.canWrite ? 'edit-lav' : '');
-    var right = att && S.canWrite ? '<button type="button" class="chk" data-act="att-via" data-id="' + esc(l.id) + '">' + I.check + 'Riparte</button>' : (st !== 'fatto' && S.canWrite) ? '<button type="button" class="chk" data-act="done-lav" data-id="' + esc(l.id) + '">' + I.check + 'Fatto</button>'
+    var right = att && S.canWrite ? '<button type="button" class="chk" data-act="att-via" data-id="' + esc(l.id) + '">' + I.check + 'Riparte</button>' : (st !== 'fatto' && S.canWrite) ? '<button type="button" class="chk q" data-act="done-lav" data-id="' + esc(l.id) + '" aria-label="Fatto">' + I.check + 'Fatto</button>'
       : (num(l.importo) != null ? '<span class="side"><span class="amount">' + esc(fmtEuro(l.importo)) + '</span></span>' : '');
-    return '<div class="row">' + (act ? '<button type="button" class="hit" data-act="' + act + '" data-id="' + esc(l.id) + '">' : '<div class="hit">') + (isEntry || st === 'fatto' ? dateBlock(l.data, '') : '') +
+    return '<div class="row">' + (act ? '<button type="button" class="hit" data-act="' + act + '" data-id="' + esc(l.id) + '">' : '<div class="hit">') + (isEntry || st === 'fatto' ? dateBlock(l.data, '') : '<i class="bar4 ' + (att ? 'soon' : st === 'in_corso' ? 'acc' : '') + '"></i>') +
       '<span class="main"><span class="title">' + esc(l.titolo || 'Lavoro') + '</span>' +
       (sub.length ? '<span class="sub">' + sub.join(' · ') + '</span>' : '') +
       '<span class="status"><span class="pill ' + pc + '">' + esc(att ? 'In attesa' : STATI_LAVORO[st] || st) + '</span></span>' + (lfS ? '<span class="status" style="color:var(--' + (lfS.lv || 'muted') + ')">' + esc(lfS.t) + '</span>' : '') + '</span>' + (act ? '</button>' : '</div>') + right + '</div>';
@@ -1922,7 +1975,7 @@ body { margin: 0; background: var(--body-bg) fixed var(--bg); }
     if (v.note) sub.push(v.note);
     if (!v.fatto && v.tipo === 'varo' && depoOn()) { var ndp = depoOf(v.barcaId).length; if (ndp) sub.push(ndp + (ndp === 1 ? ' cosa in deposito' : ' cose in deposito') + ' da restituire'); }
     var status = v.fatto ? '<span class="status ok">Fatto il ' + esc(fmtDate(v.fattoIl)) + '</span>' : '<span class="status" style="color:var(--' + (late ? 'late' : 'vio') + ')">' + esc(cap(variWhen(v))) + '</span>';
-    var btn = (!v.fatto && S.canWrite) ? '<button type="button" class="chk" data-act="done-vari" data-id="' + esc(v.id) + '">' + I.check + 'Fatto</button>' : '';
+    var btn = (!v.fatto && S.canWrite) ? '<button type="button" class="chk q" data-act="done-vari" data-id="' + esc(v.id) + '" aria-label="Fatto">' + I.check + 'Fatto</button>' : '';
     return '<div class="row"><button type="button" class="hit" data-act="edit-vari" data-id="' + esc(v.id) + '">' + dateBlock(v.data, lv) +
       '<span class="main"><span class="title">' + esc(TIPI_V[v.tipo] || 'Movimento') + (showBoat ? ' · ' + esc(b ? b.nome : 'Barca eliminata') : '') + '</span>' +
       (sub.length ? '<span class="sub">' + sub.map(esc).join(' · ') + '</span>' : '') + status + (!v.fatto ? metWrap(metChip(v.data, v.ora)) : '') + '</span></button>' + btn + '</div>';
@@ -9873,7 +9926,7 @@ body { margin: 0; background: var(--body-bg) fixed var(--bg); }
     if (num(s.ricorrenzaMesi)) sub.push('si ripete ogni ' + s.ricorrenzaMesi + (+s.ricorrenzaMesi === 1 ? ' mese' : ' mesi'));
     if (s.ultimaIl) sub.push('ultima fatta il ' + fmtDate(s.ultimaIl));
     var status = done ? '<span class="status ok">Fatta il ' + esc(fmtDate(s.fattaIl)) + '</span>' : (i.text ? '<span class="status ' + lvl + '">' + esc(i.text) + '</span>' : '');
-    var btn = (!done && S.canWrite) ? '<button type="button" class="chk" data-act="sc-done" data-id="' + esc(s.id) + '">' + I.check + 'Fatto</button>' : '';
+    var btn = (!done && S.canWrite) ? '<button type="button" class="chk q" data-act="sc-done" data-id="' + esc(s.id) + '" aria-label="Fatto">' + I.check + 'Fatto</button>' : '';
     return '<div class="row"><button type="button" class="hit" data-act="sc-edit" data-id="' + esc(s.id) + '">' + dateBlock(done ? s.fattaIl : s.data, lvl) +
       '<span class="main"><span class="title">' + esc(s.tipo || 'Scadenza') + '</span><span class="sub">' + esc(sub.join(' · ')) + '</span>' + status + '</span></button>' + btn + '</div>';
   }
@@ -12292,7 +12345,7 @@ body { margin: 0; background: var(--body-bg) fixed var(--bg); }
   }
 
   function viewMagazzino() {
-    return exampleBanner() + '<div class="search">' + I.search + '<input id="mq" type="search" placeholder="Cerca articolo, marca, codice o fornitore" value="' + esc(V.magQ) + '" autocomplete="off" aria-label="Cerca nel magazzino"></div>' +
+    return exampleBanner() + '<div class="search">' + I.search + '<input id="mq" type="search" placeholder="Cerca articolo, codice, fornitore" value="' + esc(V.magQ) + '" autocomplete="off" aria-label="Cerca nel magazzino"></div>' +
       (S.canWrite ? '<button type="button" class="btn" data-act="mag-carico" style="width:100%;margin-top:10px">' + I.plus + 'Carico di più articoli (bolla)</button>' : '') +
       (S.isOwner && S.canWrite ? '<button type="button" class="btn sec" data-act="mag-xl" style="width:100%;margin-top:10px">' + I.doc + 'Articoli da Excel</button>' : '') +
       (S.isOwner && S.canWrite && marcheDaSistemare().length ? '<button type="button" class="btn sec" data-act="mag-marche" style="width:100%;margin-top:10px">' + I.pencil + 'Sistema le marche · ' + marcheDaSistemare().length + '</button>' : '') +
