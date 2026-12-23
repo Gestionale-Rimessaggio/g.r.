@@ -1272,6 +1272,12 @@ body { margin: 0; background: var(--body-bg) fixed var(--bg); }
 .bar4.late { background: var(--late); } .bar4.soon { background: var(--soon); } .bar4.ok { background: var(--ok); }
 .prox .chk { font-size: 0; gap: 0; width: 40px; padding: 0; justify-content: center; border: 1.5px solid var(--dim); background: none; }
 .prox .chk svg { width: 18px; height: 18px; color: var(--muted); }
+.feat { overflow-y: hidden; transition: height .25s ease; }
+.feat-acts:has(> :nth-child(3)) { display: grid; grid-template-columns: 1fr 1fr; }
+.feat-acts:has(> :nth-child(3)) > :first-child { grid-column: 1 / -1; }
+.feat-acts:has(> :nth-child(3)) > .btn { width: 100%; }
+.gt-rs-d .bar4 { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .feat { transition: none; } }
 </style>
 
 <div class="splash" id="splash" role="img" aria-label=""><img id="logo-src" alt=""></div>
@@ -12779,9 +12785,12 @@ body { margin: 0; background: var(--body-bg) fixed var(--bg); }
   function bindFeat() {
     var feat = $('#feat'); if (!feat) return;
     if (V.feat) feat.scrollLeft = V.feat * feat.clientWidth;
+    // stile Firma: l'altezza è quella della scheda che si vede, senza vuoto sotto quelle più basse
+    function fit() { var w = feat.children[V.feat || 0]; if (w && w.offsetHeight) feat.style.height = w.offsetHeight + 'px'; }
+    fit(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
     feat.addEventListener('scroll', function () {
       var i = Math.round(feat.scrollLeft / Math.max(1, feat.clientWidth));
-      if (i !== V.feat) { V.feat = i; var dots = $('#dots'); if (dots) Array.prototype.forEach.call(dots.children, function (d, k) { d.className = k === i ? 'on' : ''; }); }
+      if (i !== V.feat) { V.feat = i; fit(); var dots = $('#dots'); if (dots) Array.prototype.forEach.call(dots.children, function (d, k) { d.className = k === i ? 'on' : ''; }); }
     }, { passive: true });
   }
   // stile Firma: l'entrata «a perno» e i numeri che scorrono partono solo quando si cambia pagina, non a ogni ridisegno
