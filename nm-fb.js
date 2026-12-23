@@ -1361,6 +1361,7 @@
         { id: 'freni', nome: 'Liquido dei freni', cer: '16 01 13*', cont: 'Tanica liquidi', unita: 'l', kgU: 1, ditta: 'd1' },
         { id: 'antigelo', nome: 'Liquido antigelo', cer: '16 01 14*', cont: 'Tanica liquidi', unita: 'l', kgU: 1.1, ditta: 'd1' },
         { id: 'gomme', nome: 'Pneumatici fuori uso', cer: '16 01 03', cont: 'Gomme', unita: 'pz', kgU: 8, ditta: 'd1' },
+        { id: 'pastiglie', nome: 'Pastiglie dei freni', cer: '16 01 12', cont: 'Big bag', unita: 'pz', kgU: 1, ditta: 'd1', es: 'un pezzo = un set di pastiglie' },
         { id: 'stracci', nome: 'Carta e stracci sporchi', cer: '15 02 02*', cont: 'Big bag', unita: 'sacchetto', kgU: 2, ditta: 'd1', es: 'stracci, carta assorbente, panni sporchi d’olio' },
         { id: 'contenitori', nome: 'Contenitori vuoti di sostanze pericolose', cer: '15 01 10*', cont: 'Big bag', unita: 'pz', kgU: 0.5, ditta: 'd1', es: 'taniche d’olio, barattoli, flaconi' },
         { id: 'spray', nome: 'Bombolette spray', cer: '15 01 11*', cont: 'Big bag', unita: 'pz', kgU: 0.25, ditta: 'd1' }
@@ -1382,6 +1383,7 @@
         { id: 'rame', nome: 'Rame, bronzo e ottone', cer: '17 04 01', cont: 'Cassone metalli', unita: 'kg', kgU: 1, dare: true, ditta: 'd1', es: 'tubi e raccordi di rame' },
         { id: 'macerie', nome: 'Rifiuti misti da costruzione', cer: '17 09 04', cont: 'Cassone macerie', unita: 'kg', kgU: 1, ditta: 'd1', es: 'calcinacci, mattoni, piastrelle' },
         { id: 'raee', nome: 'Apparecchi fuori uso', cer: '16 02 14', cont: 'RAEE', unita: 'pz', kgU: 10, ditta: 'd1', es: 'caldaie, scaldabagni, condizionatori senza gas' },
+        { id: 'raee-gas', nome: 'Condizionatori con gas refrigerante', cer: '16 02 11*', cont: 'RAEE', unita: 'pz', kgU: 30, ditta: 'd1', es: 'condizionatori e pompe di calore da smaltire con il gas dentro' },
         { id: 'contenitori', nome: 'Contenitori vuoti di sostanze pericolose', cer: '15 01 10*', cont: 'Big bag', unita: 'pz', kgU: 0.5, ditta: 'd1', es: 'barattoli di silicone, schiume, vernici' },
         { id: 'stracci', nome: 'Carta e stracci sporchi', cer: '15 02 02*', cont: 'Big bag', unita: 'sacchetto', kgU: 2, ditta: 'd1' }
       ]
