@@ -1309,6 +1309,17 @@ body { margin: 0; background: var(--body-bg) fixed var(--bg); }
 .field input, .field select, .field textarea { background: var(--bg); box-shadow: inset 0 -2px 0 var(--line); }
 .field input:focus, .field select:focus, .field textarea:focus { box-shadow: none; }
 .sheet .field input, .sheet .field select, .sheet .field textarea { background: var(--bg); }
+.dv-ic, .ic-circle, .av { border-radius: 3px; }
+.chips button, .chip-b, .chips.team span, .attr-add button, .toast { border-radius: 3px; }
+.btn.sec, .tbox, .pv-var, .alt-bar, .side-bar, .cv-row, .sb-mt, .sb-qa, .sb-varo, .asp-prev, .asp-logo, .bav, .dt-pan, .tb-bar, .map-card, .pt-mbar { border-radius: 3px; }
+.asp-prev, .asp-logo, .pv-var { border: 0; box-shadow: inset 0 0 0 1px var(--line); }
+.sb-mt, .sb-qa, .sb-varo, .tbox, .alt-bar, .side-bar, .cv-row, .asp-prev, .asp-logo, .dt-pan, .tb-bar { clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%); }
+.asp-prev, .asp-logo { box-shadow: none; }
+input[type="color"] { border: 0; border-radius: 3px; padding: 0; background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); }
+.dv-seg button, .dv-sub button { border-radius: 3px; }
+.cal { margin-inline: 0; }
+input[type="color"]::-webkit-color-swatch { border: 0; border-radius: 2px; }
+input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
 </style>
 
 <div class="splash" id="splash" role="img" aria-label=""><img id="logo-src" alt=""></div>
@@ -12324,7 +12335,7 @@ body { margin: 0; background: var(--body-bg) fixed var(--bg); }
   }
 
   function viewMagazzino() {
-    return exampleBanner() + '<div class="search">' + I.search + '<input id="mq" type="search" placeholder="Cerca articolo, marca, codice o fornitore" value="' + esc(V.magQ) + '" autocomplete="off" aria-label="Cerca nel magazzino"></div>' +
+    return exampleBanner() + '<div class="search">' + I.search + '<input id="mq" type="search" placeholder="Cerca articolo, codice, fornitore" value="' + esc(V.magQ) + '" autocomplete="off" aria-label="Cerca nel magazzino"></div>' +
       (S.canWrite ? '<button type="button" class="btn" data-act="mag-carico" style="width:100%;margin-top:10px">' + I.plus + 'Carico di più articoli (bolla)</button>' : '') +
       (S.isOwner && S.canWrite ? '<button type="button" class="btn sec" data-act="mag-xl" style="width:100%;margin-top:10px">' + I.doc + 'Articoli da Excel</button>' : '') +
       (S.isOwner && S.canWrite && marcheDaSistemare().length ? '<button type="button" class="btn sec" data-act="mag-marche" style="width:100%;margin-top:10px">' + I.pencil + 'Sistema le marche · ' + marcheDaSistemare().length + '</button>' : '') +
