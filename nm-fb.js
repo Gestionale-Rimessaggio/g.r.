@@ -249,7 +249,12 @@
     if (LIVE[name]) return LIVE[name];
     var L = LIVE[name] = { name: name, map: {}, ts: 0, full: 0, ready: false, subs: [], waiters: [] };
     L.start = READY.then(function () { return IDB.get('colls', AZ + '/' + name); }).then(function (saved) {
-      if (saved && saved.docs) { L.map = saved.docs; L.ts = saved.ts || 0; L.full = saved.full || 0; markReady(L); emit(L); }
+      if (saved && saved.docs) {
+        L.map = saved.docs; L.ts = saved.ts || 0; L.full = saved.full || 0;
+        // ferie e malattia: chi non è amministratore tiene solo le sue (le copie salvate prima della correzione potevano avere anche quelle dei colleghi)
+        if (name === 'assenze' && !(ME && (ME.ruolo === 'admin' || ME.assist))) { var mia = {}; Object.keys(L.map).forEach(function (k) { if (L.map[k] && L.map[k].utente === (ME ? ME.uid : '-')) mia[k] = L.map[k]; }); L.map = mia; L.full = 0; }
+        markReady(L); emit(L);
+      }
       listen(L);
     });
     return L;
