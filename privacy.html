@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<script src="trasloco.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Privacy di Kardan</title>
+<style>
+  body{margin:0;background:#06002e;color:#f4f5f7;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+  main{max-width:720px;margin:0 auto;padding:32px 16px 56px}
+  h1{font-size:1.5rem;margin:0 0 4px}
+  h2{font-size:1.15rem;margin:40px 0 6px;padding-top:24px;border-top:1px solid #2a2c5c}
+  h3{font-size:1rem;margin:22px 0 4px;color:#fff}
+  p,li{color:#d3d6e2}
+  ul{padding-left:20px}
+  li{margin:3px 0}
+  .small{color:#8a94a6;font-size:.9rem}
+  a{color:#8cc2ff}
+  .box{border:1px solid #2a2c5c;border-radius:12px;padding:12px 16px;background:rgba(255,255,255,.03);margin:14px 0}
+  .box p{margin:4px 0}
+  .bozza{border-color:#ffc83d;background:rgba(255,200,61,.08)}
+  .bozza b{color:#ffc83d}
+  .manca{color:#ffc83d;font-style:italic}
+  .indice a{display:inline-block;margin:2px 10px 2px 0}
+</style>
+<script src="config.js"></script>
+<script src="testi.js"></script>
+</head>
+<body>
+<main>
+  <h1>Privacy</h1>
+  <p class="small">Testo del <span data-ver></span> · <a href="./condizioni.html">Condizioni d’uso</a> · <a href="./diritti.html">Diritti riservati</a></p>
+
+  <div class="box bozza" id="bozza" hidden><p><b>Bozza.</b> Questi testi li ha scritti un’intelligenza artificiale e non sono consulenza legale. Aspettano il controllo di un consulente (avvocato o responsabile della protezione dei dati) e possono cambiare. Le parti in <span class="manca">giallo corsivo</span> sono da completare o da confermare.</p></div>
+
+  <p>Questa pagina spiega chi tratta i dati quando si usa Kardan, quali sono e perché. Ci sono due casi diversi.</p>
+
+  <div class="box">
+    <p><b>Lavori in un’azienda che usa Kardan, o sei un suo cliente?</b><br>I dati che l’azienda scrive su di te (ore, lavori, ferie, mezzi o barche, preventivi…) sono suoi: l’azienda è il «titolare» e decide come usarli. Per le domande su questi dati rivolgiti a lei. Kardan è solo il fornitore del programma. Vedi la parte B.</p>
+  </div>
+  <p class="indice small">Vai a: <a href="#a">A · Dati di cui è titolare il fornitore</a> <a href="#b">B · Dati che le aziende scrivono in Kardan</a> <a href="#fornitori">C · Servizi esterni usati</a></p>
+
+  <h2 id="a">A. I dati di cui è titolare il fornitore di Kardan</h2>
+  <p class="small">Informativa ai sensi dell’art. 13 del Regolamento (UE) 2016/679 (GDPR).</p>
+  <h3>Chi è il titolare</h3>
+  <div class="box">
+    <p>Nome: <span data-f="nome"></span></p>
+    <p>Partita IVA: <span data-f="piva"></span> · Iscrizione al registro imprese / REA: <span data-f="rea"></span></p>
+    <p>Sede: <span data-f="sede"></span></p>
+    <p>Email: <span data-f="email"></span> · PEC: <span data-f="pec"></span></p>
+  </div>
+  <h3>Quali dati</h3>
+  <ul>
+    <li><b>Account:</b> nome, email e password di chi si registra (l’accesso è gestito da Google con Firebase Authentication).</li>
+    <li><b>Azienda:</b> nome, telefono, email e settore dell’azienda che si registra, chi è il suo amministratore, la data di fine prova o abbonamento e se è pagato.</li>
+    <li><b>Registro delle azioni («attività»):</b> quando una persona entra, che azione fa (per esempio «aggiunge una barca», con il nome che l’azienda ha scritto), la pagina aperta, il tipo di dispositivo (telefono o computer) e gli errori dell’app. Oggi nell’app lo vede l’amministratore che ha registrato l’azienda, e anche il fornitore nel suo report. Le regole del database lo lasciano leggere a tutti gli amministratori dell’azienda. Si cancella dopo 60 giorni: lo fa l’app quando la apre l’amministratore che ha registrato l’azienda (fino a 300 righe alla volta).</li>
+    <li><b>Segnalazioni:</b> il testo, la pagina, la versione dell’app e il tipo di dispositivo di chi manda un problema o un’idea dall’app, con la foto se la allega.</li>
+    <li><b>Notifiche:</b> il codice che il dispositivo dà per ricevere le notifiche, se le accendi.</li>
+  </ul>
+  <h3>Perché e su quale base</h3>
+  <p class="manca">Le basi giuridiche (contratto, interesse legittimo, obbligo di legge) vanno confermate dal consulente: l’articolo 6 del GDPR non è ancora stato letto dalla fonte ufficiale.</p>
+  <ul>
+    <li>Dare il servizio e gestire gli account.</li>
+    <li>Assistenza, sicurezza e prevenzione degli abusi, con il registro delle azioni.</li>
+    <li>Abbonamento e obblighi fiscali.</li>
+  </ul>
+  <p>Non vendiamo i dati, non facciamo pubblicità e non profiliamo nessuno <span class="manca">(il codice non ha strumenti di analisi o pubblicità; Torcio conferma)</span>.</p>
+  <h3>Per quanto tempo</h3>
+  <ul>
+    <li>Registro delle azioni: 60 giorni.</li>
+    <li>Account e dati dell’azienda: finché il servizio è attivo; alla fine vedi «Alla fine del servizio» nelle <a href="./condizioni.html#uscita">Condizioni</a>.</li>
+    <li>Dati per i conti e le tasse: per il tempo che la legge richiede <span class="manca">(da confermare)</span>.</li>
+  </ul>
+  <h3>A chi arrivano</h3>
+  <p>Ai servizi esterni della parte C, che li trattano per conto del fornitore, e a un commercialista per i conti <span class="manca">(da confermare)</span>. Alcuni servizi possono portare dati fuori dall’Unione europea: vedi le garanzie nelle <a href="./condizioni.html#parte2">Condizioni, parte 2</a>.</p>
+  <h3>Dati salvati sul dispositivo</h3>
+  <p>Kardan non usa cookie di pubblicità né di profilazione. Salva sul dispositivo solo ciò che serve a farlo funzionare: l’accesso, le preferenze (per esempio il tema) e una copia dei dati per lavorare senza rete. <span class="manca">Il consulente conferma che sono archivi tecnici «strettamente necessari» (art. 122 del Codice privacy).</span></p>
+  <h3>I tuoi diritti</h3>
+  <p>Puoi chiedere di vedere, correggere o cancellare i tuoi dati, di limitarne l’uso e di riceverli in un file, e puoi opporti al trattamento fatto per interesse legittimo. Scrivi a <span data-f="email"></span>. Se pensi che i tuoi dati siano trattati male puoi rivolgerti al Garante per la protezione dei dati personali.</p>
+  <p>Dare questi dati è necessario per avere un account: senza non si può usare Kardan.</p>
+
+  <h2 id="b">B. I dati che le aziende scrivono in Kardan</h2>
+  <p>Ogni azienda decide quali dati scrivere su dipendenti, clienti e fornitori e perché: è lei il titolare e deve dare a queste persone la propria informativa (art. 13 GDPR). Il fornitore di Kardan è il «responsabile del trattamento» (art. 28): conserva questi dati e li fa vedere solo alle persone che l’azienda ha approvato. Le regole sono nell’<a href="./condizioni.html#parte2">accordo sul trattamento dei dati</a>.</p>
+  <ul>
+    <li><b>Assistenza:</b> il fornitore entra nei dati dell’azienda solo se l’amministratore accende «Permetti assistenza» (Altro › Utenti e permessi). Fanno eccezione i lavori automatici (notifiche, cronometri, copia), che leggono i dati dell’azienda dal database per fare il loro lavoro.</li>
+    <li><b>Ferie, permessi e malattia:</b> il motivo e le note li vedono solo la persona interessata e gli amministratori. Gli altri colleghi vedono soltanto chi è assente e in quali giorni, senza sapere se sono ferie o malattia. Non scrivere diagnosi o altri dati sulla salute.</li>
+    <li><b>Chi entra e cosa fa:</b> l’amministratore che ha registrato l’azienda vede nell’app le azioni delle persone, per 60 giorni (il database le lascia leggere a tutti gli amministratori). L’azienda deve informare chi lavora con Kardan che questo registro esiste e come viene usato (art. 4 dello Statuto dei lavoratori). <span class="manca">Il consulente dice se serve altro (accordo sindacale o autorizzazione).</span></li>
+    <li><b>AI dalla foto:</b> se la usi, la foto (o il testo da leggere) viene mandata al servizio Gemini di Google per essere letta. Non mandare foto con dati personali di altre persone. Il limite di richieste al giorno lo decide il fornitore (oggi 30 per azienda).</li>
+    <li><b>Copia dei dati:</b> chi può modificare l’app scarica da Altro › Copia dei dati un unico file con tutti i dati dell’azienda.</li>
+  </ul>
+  <p>Per vedere, correggere o cancellare questi dati rivolgiti all’azienda: il fornitore la aiuta se serve.</p>
+
+  <h2 id="fornitori">C. Servizi esterni usati da Kardan</h2>
+  <p class="small">Elenco ricavato dal codice dell’app il 23/12/2026: ogni voce ha il file in cui compare (vedi fonti). <span class="manca">I dati precisi di ogni servizio e la sede dei dati sono da confermare.</span></p>
+  <ul>
+    <li><b>Google (Firebase e Google Cloud):</b> database, accesso con email e password, notifiche, pubblicazione del sito. La sede del database è <span class="manca">da completare</span>. Chi apre l’app scarica da Google anche i caratteri (Google Fonts) e il codice di Firebase: Google vede l’indirizzo internet del dispositivo.</li>
+    <li><b>Google Gemini:</b> solo se si usa l’AI dalla foto, con la chiave dell’azienda o tramite Firebase. Riceve la foto o il testo.</li>
+    <li><b>GitHub (Microsoft):</b> pubblica le regole del database e fa i lavori automatici (notifiche del mattino, cronometri). Questi lavori leggono dati dell’azienda dal database. <span class="manca">Copia automatica dei dati: oggi non attiva.</span></li>
+    <li><b>jsDelivr e unpkg:</b> consegnano al browser alcune librerie (grafici, mappe, lettore di codici). Vedono l’indirizzo internet del dispositivo.</li>
+    <li><b>OpenStreetMap, Nominatim, Overpass e OSRM:</b> mappe, ricerca degli indirizzi e calcolo del percorso del trasporto. Ricevono gli indirizzi cercati.</li>
+    <li><b>Open-Meteo e met.no:</b> meteo e luogo per il tempo. Ricevono la posizione dell’azienda.</li>
+    <li><b>Windy:</b> mappa del vento. <b>WhatsApp (wa.me):</b> solo quando scegli di mandare un messaggio da un pulsante.</li>
+  </ul>
+  <p><a href="./index.html">← Torna al gestionale</a></p>
+</main>
+</body>
+</html>
