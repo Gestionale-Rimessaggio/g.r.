@@ -54,7 +54,7 @@
   <ul>
     <li><b>Account:</b> nome, email e password di chi si registra (l’accesso è gestito da Google con Firebase Authentication).</li>
     <li><b>Azienda:</b> nome, telefono, email e settore dell’azienda che si registra, chi è il suo amministratore, la data di fine prova o abbonamento e se è pagato.</li>
-    <li><b>Registro delle azioni («attività»):</b> quando una persona entra, che azione fa (per esempio «aggiunge una barca», con il nome che l’azienda ha scritto), la pagina aperta, il tipo di dispositivo (telefono o computer) e gli errori dell’app. Oggi lo vedono gli amministratori dell’azienda e anche il fornitore, nel suo report. Si cancella dopo 60 giorni: lo fa l’app quando la apre l’amministratore che ha registrato l’azienda (fino a 300 righe alla volta).</li>
+    <li><b>Registro delle azioni («attività»):</b> quando una persona entra, che azione fa (per esempio «aggiunge una barca», con il nome che l’azienda ha scritto), la pagina aperta, il tipo di dispositivo (telefono o computer) e gli errori dell’app. Oggi nell’app lo vede l’amministratore che ha registrato l’azienda, e anche il fornitore nel suo report. Le regole del database lo lasciano leggere a tutti gli amministratori dell’azienda. Si cancella dopo 60 giorni: lo fa l’app quando la apre l’amministratore che ha registrato l’azienda (fino a 300 righe alla volta).</li>
     <li><b>Segnalazioni:</b> il testo, la pagina, la versione dell’app e il tipo di dispositivo di chi manda un problema o un’idea dall’app, con la foto se la allega.</li>
     <li><b>Notifiche:</b> il codice che il dispositivo dà per ricevere le notifiche, se le accendi.</li>
   </ul>
@@ -85,7 +85,7 @@
   <ul>
     <li><b>Assistenza:</b> il fornitore entra nei dati dell’azienda solo se l’amministratore accende «Permetti assistenza» (Altro › Utenti e permessi). Fanno eccezione i lavori automatici (notifiche, cronometri, copia), che leggono i dati dell’azienda dal database per fare il loro lavoro.</li>
     <li><b>Ferie, permessi e malattia:</b> il motivo e le note li vedono solo la persona interessata e gli amministratori. Gli altri colleghi vedono soltanto chi è assente e in quali giorni, senza sapere se sono ferie o malattia. Non scrivere diagnosi o altri dati sulla salute.</li>
-    <li><b>Chi entra e cosa fa:</b> gli amministratori dell’azienda vedono le azioni delle persone nell’app per 60 giorni. L’azienda deve informare chi lavora con Kardan che questo registro esiste e come viene usato (art. 4 dello Statuto dei lavoratori). <span class="manca">Il consulente dice se serve altro (accordo sindacale o autorizzazione).</span></li>
+    <li><b>Chi entra e cosa fa:</b> l’amministratore che ha registrato l’azienda vede nell’app le azioni delle persone, per 60 giorni (il database le lascia leggere a tutti gli amministratori). L’azienda deve informare chi lavora con Kardan che questo registro esiste e come viene usato (art. 4 dello Statuto dei lavoratori). <span class="manca">Il consulente dice se serve altro (accordo sindacale o autorizzazione).</span></li>
     <li><b>AI dalla foto:</b> se la usi, la foto (o il testo da leggere) viene mandata al servizio Gemini di Google per essere letta. Non mandare foto con dati personali di altre persone. Il limite di richieste al giorno lo decide il fornitore (oggi 30 per azienda).</li>
     <li><b>Copia dei dati:</b> chi può modificare l’app scarica da Altro › Copia dei dati un unico file con tutti i dati dell’azienda.</li>
   </ul>
