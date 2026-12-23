@@ -10243,7 +10243,21 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
   ];
   var RIF_UNITA = { pz: ['pezzo', 'pezzi'], l: ['litro', 'litri'], sacchetto: ['sacchetto', 'sacchetti'], kg: ['kg', 'kg'] };
   function rifCfg() { return S.rifCfg || {}; }
-  function rifTipi() { var t = rifCfg().tipi; return Array.isArray(t) && t.length ? t : RIF_TIPI0; }
+  /* Azienda di Officina o Impianti che non ha mai salvato un elenco di rifiuti e non ha mai segnato nulla (né rifiuti né ritiri):
+     vede l'elenco del suo settore invece di quello nautico. Appena segna il primo rifiuto l'elenco viene salvato (rifTipiFissa),
+     così non cambia più sotto i suoi occhi. Chi ha già dati resta con l'elenco di prima. */
+  function rifTipiSettore() {
+    var FB = window.__NM_FB, L = FB && FB.rifiutiSettore ? FB.rifiutiSettore(settore()) : null;
+    if (!L || !Array.isArray(S.rif) || !Array.isArray(S.ritiri)) return null;
+    return !S.rif.length && !S.ritiri.length ? L : null;
+  }
+  function rifTipiFissa() { // prima del primo rifiuto: salva l'elenco del settore che l'azienda sta già vedendo
+    var t = rifCfg().tipi; if (Array.isArray(t) && t.length) return Promise.resolve(true);
+    var L = rifTipiSettore(); if (!L) return Promise.resolve(true);
+    var ref = S.db.collection('impostazioni').doc('rifiuti');
+    return w(function () { return ref.set({ tipi: L, modificato: new Date().toISOString() }, { merge: true }); });
+  }
+  function rifTipi() { var t = rifCfg().tipi; return Array.isArray(t) && t.length ? t : (rifTipiSettore() || RIF_TIPI0); }
   function rifTipo(id) { return rifTipi().find(function (t) { return t.id === id; }) || null; }
   function rifDitte() { var d = rifCfg().ditte || {}; return { d1: d.d1 || 'Erre Servizi', olio: d.olio || 'Ditta dell’olio' }; }
   function rifDittaNome(k) { return rifDitte()[k] || k || ''; }
@@ -10418,6 +10432,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
         var now = new Date().toISOString();
         var data = { tipo: t.id, q: q, unita: u, kg: rifKg(t, q, u), data: val(f, 'f-rd') || todayISO(), barcaId: val(f, 'f-rb'), note: val(f, 'f-rn'), modificato: now };
         var ref;
+        if (isNew && !(await rifTipiFissa())) return false;
         if (isNew) { data.utente = S.myId || ''; data.creato = now; data.lavId = r.lavId || ''; data.ritiroId = ''; ref = S.db.collection('rifiuti').doc(); if (!(await w(function () { return ref.set(data); }))) return false; }
         else { ref = S.db.collection('rifiuti').doc(r.id); if (!(await w(function () { return ref.update(data); }))) return false; }
         toast(isNew ? t.nome + ': ≈ ' + fmtNum(data.kg, 1) + ' kg nel deposito' : 'Rifiuto aggiornato');
@@ -10581,6 +10596,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
             if (!(q > 0)) { formErr('Scrivi quanti ' + rifUn(t.unita, 2) + ' di ' + t.nome.toLowerCase() + ', oppure togli la spunta.'); return false; }
             todo.push({ tipo: k, q: q, unita: t.unita, kg: rifKg(t, q, t.unita), data: data.data || todayISO(), barcaId: data.barcaId || '', note: data.titolo || '', lavId: lavId || '', ritiroId: '', utente: S.myId || '', creato: now, modificato: now });
           }
+          if (todo.length && !(await rifTipiFissa())) return false;
           for (var j = 0; j < todo.length; j++) { var ref = S.db.collection('rifiuti').doc(), d = todo[j]; if (!(await w(function () { return ref.set(d); }))) return false; n++; }
           if (n) toast(n === 1 ? 'Segnato nei rifiuti' : n + ' rifiuti segnati');
           return true;
