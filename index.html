@@ -146,9 +146,8 @@ window.NM_MARCA = (function () {
 </head>
 <body>
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="preload" href="kardan/font/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="kardan/font/inter.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* Tema «Blu notte»: blu che sfuma nel navy del logo, titoli in Space Grotesk, testo in IBM Plex Sans. Layout: app scura a schermo pieno — barra in alto, sezioni con titolo e link "Vedi tutto", riquadri a due colonne con indicatori ad anello, calendario mensile a celle con barre colorate, barra a 5 sezioni in basso */
 :root {
@@ -1179,6 +1178,106 @@ body { margin: 0; background: var(--body-bg) fixed var(--bg); }
 .ch-n input { flex: 1; }
 .nr { border-left: 3px solid var(--vio); }
 .pp-bar{height:8px;border-radius:6px;background:var(--track);overflow:hidden;margin:10px 0 6px}.pp-bar i{display:block;height:100%;background:var(--accent);border-radius:6px}.pp-l{list-style:none;margin:0;padding:0;font-size:14px;line-height:1.7;color:var(--muted)}.pp-l li.ok{color:var(--ok,#3fb27f)}
+/* ===== Stile «Firma» (23/12): forme, caratteri e movimento di Torcio, colori dell'app (var(--...)) ===== */
+@font-face { font-family: 'Archivo'; font-style: normal; font-weight: 400 900; font-stretch: 62% 125%; font-display: swap; src: url(kardan/font/archivo.woff2) format('woff2'); }
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 400 700; font-display: swap; src: url(kardan/font/inter.woff2) format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 500 700; font-display: swap; src: url(kardan/font/jetbrains-mono.woff2) format('woff2'); }
+:root {
+  --font-head: "Archivo", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-data: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --cut: 14px;
+  --rule: repeating-linear-gradient(90deg, var(--dim) 0 1px, transparent 1px 6px);
+  --dots: repeating-linear-gradient(90deg, var(--dim) 0 1px, transparent 1px 5px);
+}
+.top h1, .sec-h h2, .feat-title, .title, .big, .stack b, .sheet-head h3, .dblock b, .cr-h, .ct b { font-stretch: 112%; }
+.sec-h h2 { font-weight: 700; letter-spacing: -.02em; }
+/* angolo tagliato: solo riquadri, schede, campi; niente bordo né ombra esterna (il taglio le toglierebbe) */
+.group, .tile, .feat-card, .search input, .ct, .notice, .empty, .dec, .dblock {
+  border: 0; border-radius: 3px; box-shadow: none;
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%);
+}
+.group, .tile, .ct, .search input, .notice, .empty { background: var(--card); }
+.feat-card { background: var(--card); box-shadow: inset 4px 0 0 var(--soon); }
+.feat-w:has(.ic-circle.late) .feat-card { box-shadow: inset 4px 0 0 var(--late); }
+.feat-w:has(.ic-circle.ok) .feat-card { box-shadow: inset 4px 0 0 var(--accent); }
+.feat-w:has(.ic-circle.vio) .feat-card { box-shadow: inset 4px 0 0 var(--vio); }
+.dblock { --cut: 8px; border-radius: 2px; box-shadow: inset 4px 0 0 var(--dim); background: var(--card-2); }
+.dblock.late { box-shadow: inset 4px 0 0 var(--late); background: var(--late-bg); }
+.dblock.soon { box-shadow: inset 4px 0 0 var(--soon); background: var(--soon-bg); }
+.dblock.ok { box-shadow: inset 4px 0 0 var(--ok); background: var(--ok-bg); }
+.ic-circle { border-radius: 3px; }
+.group > .row + .row, .group > .kv-row + .kv-row { border-top: 1px solid var(--line); }
+/* pulsanti: taglio in basso a destra. Il fuoco da tastiera sta dentro (outline-offset negativo), il taglio non lo mangia */
+.btn { border-radius: 3px; min-height: 42px; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%); }
+.btn:focus-visible, .chk:focus-visible, .ct:focus-visible, .tile:focus-visible, .tab:focus-visible { outline-offset: -3px; }
+.chk { border-radius: 3px; min-height: 40px; min-width: 40px; }
+.chips button { border-radius: 3px; }
+.search input { border-radius: 3px; }
+.search input:focus-visible { outline-offset: -3px; }
+/* barra in basso: piatta, tacca verde sopra la voce attiva */
+.tabs { border-radius: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important; border: 0; border-top: 1px solid var(--line); background: var(--bar); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 8px 4px calc(6px + env(safe-area-inset-bottom, 0px)); }
+.tab[aria-current="page"]::before { content: ""; position: absolute; top: -9px; left: 50%; width: 18px; height: 3px; margin-left: -9px; background: var(--accent); }
+.tab { font-family: var(--font-body); }
+.app { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+@media (max-width: 767px), (max-height: 499px) { .app { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); } .toast { bottom: calc(80px + env(safe-area-inset-bottom, 0px)); } }
+/* Cruscotto (Home): data, titolo, quattro riquadri con righello */
+.crusc { margin-top: 6px; }
+.cr-date { display: flex; align-items: center; gap: 8px; font: 600 .72rem var(--font-head); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.cr-date::before { content: ""; width: 18px; height: 1px; background: var(--muted); }
+.cr-h { margin: 6px 0 14px; padding-bottom: 9px; position: relative; font: 800 2.1rem/1 var(--font-head); font-stretch: 112%; letter-spacing: -.045em; }
+.cr-h::after { content: ""; position: absolute; left: 0; bottom: 0; width: 38px; height: 3px; background: var(--accent); }
+.cr-t { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ct { display: flex; flex-direction: column; gap: 3px; min-height: 86px; padding: 12px 14px; text-align: left; color: var(--ink); border: 0; }
+.ct.k1 { box-shadow: inset 3px 0 0 var(--late); }
+.ct b { font: 800 2.25rem/1 var(--font-head); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.ct span { font: 500 .82rem/1.25 var(--font-body); color: var(--muted); letter-spacing: 0; text-transform: none; }
+.ct::after { content: ""; display: block; height: 6px; margin-top: auto; background: var(--rule); opacity: .8; }
+.ct:active { background: var(--card-2); }
+.ct b.t-late { color: var(--late); } .ct b.t-soon { color: var(--soon); }
+.sec-h { margin-top: 22px; }
+/* movimento: entrata «a perno», solo al cambio di pagina; sfocatura solo sui primi 4 blocchi, gli altri solo opacità e posizione */
+@keyframes fm-piv { 0% { opacity: 0; filter: blur(8px); transform: translateY(12px) rotate(-4deg); } 100% { opacity: 1; filter: none; transform: none; } }
+@keyframes fm-lite { 0% { opacity: 0; transform: translateY(12px); } 100% { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  #view.fx > .ly > .ly-i, #view.fx > .app > * { transform-origin: 0 0; animation: fm-lite .7s cubic-bezier(.22, .8, .24, 1) both; }
+  #view.fx > .ly > .ly-i:nth-child(-n+4) { animation-name: fm-piv; animation-duration: .85s; }
+  #view.fx > .ly > .ly-i:nth-child(2) { animation-delay: .08s; } #view.fx > .ly > .ly-i:nth-child(3) { animation-delay: .16s; } #view.fx > .ly > .ly-i:nth-child(4) { animation-delay: .24s; }
+  #view.fx > .ly > .ly-i:nth-child(n+5) { animation-delay: .3s; }
+}
+@media (prefers-reduced-motion: reduce) { #view.fx *, #view.fx { animation: none !important; } }
+/* correzioni del controllo: leggibilità con gli aspetti molto colorati (solo scritte piccole), scorri-riga con etichetta, avviso della Prova */
+:root { --late-t: color-mix(in srgb, var(--late) 70%, #fff); --muted-t: color-mix(in srgb, var(--muted) 72%, #fff); }
+.status.late, .feat-status.t-late, .t-late, .row .status[style*="--late"] { color: var(--late-t); }
+.ct b.t-late { color: var(--late); }
+.sub, .cap, .ct span, .tab, .cr-date, .dblock small, .tile-h, .lbl { color: var(--muted-t); }
+.tab[aria-current="page"] { color: var(--accent); }
+.gt-rs-d::before { content: attr(data-gt-l); position: absolute; top: 50%; transform: translateY(-50%); width: 112px; font: 700 .86rem var(--font-head); color: #04140f; pointer-events: none; }
+.gt-rs-d[data-gt-d="r"]::before { left: -118px; text-align: left; }
+.gt-rs-d[data-gt-d="l"]::before { right: -118px; text-align: right; }
+.banner { border-radius: 3px; padding: 8px 12px; margin-top: 8px; font-size: .82rem; clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%); background: var(--card); box-shadow: inset 4px 0 0 var(--accent); }
+.banner p { flex-basis: 100%; }
+.banner button, .banner a { font-size: .82rem; }
+.feat-acts .btn { padding: 8px 12px; font-size: .86rem; }
+/* urgente: la scritta dello stato sopra il titolo */
+.feat-card { display: flex; flex-direction: column; }
+.feat-card .feat-status { order: -1; margin-bottom: 2px; font: 700 .72rem var(--font-head); letter-spacing: .06em; text-transform: uppercase; }
+.feat-card .feat-top { order: 0; }
+.feat { align-items: flex-start; } .feat-card { height: auto; }
+/* Prossimi: righe a striscia quadrata */
+.group.prox { background: none; clip-path: none; overflow: visible; }
+.prox .row.rs { padding: 12px 0; border-top: 0; border-bottom: 1px solid var(--line); gap: 12px; }
+.prox .row.rs .hit { align-items: stretch; }
+.prox .bar4, .row .bar4 { flex: none; align-self: stretch; width: 4px; min-height: 40px; background: var(--dim); }
+.bar4.late { background: var(--late); } .bar4.soon { background: var(--soon); } .bar4.ok { background: var(--ok); }
+.prox .chk { font-size: 0; gap: 0; width: 40px; padding: 0; justify-content: center; border: 1.5px solid var(--dim); background: none; }
+.prox .chk svg { width: 18px; height: 18px; color: var(--muted); }
+.feat { overflow-y: hidden; transition: height .25s ease; }
+.feat-acts:has(> :nth-child(3)) { display: grid; grid-template-columns: 1fr 1fr; }
+.feat-acts:has(> :nth-child(3)) > :first-child { grid-column: 1 / -1; }
+.feat-acts:has(> :nth-child(3)) > .btn { width: 100%; }
+.gt-rs-d .bar4 { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .feat { transition: none; } }
 </style>
 
 <div class="splash" id="splash" role="img" aria-label=""><img id="logo-src" alt=""></div>
@@ -1713,7 +1812,7 @@ body { margin: 0; background: var(--body-bg) fixed var(--bg); }
     if (num(oreFallback) != null) return '<span class="' + cls + '"><b class="sm">' + fmtNum(oreFallback) + '</b><small>ore</small></span>';
     return '<span class="' + cls + '"><b>–</b></span>';
   }
-  function scadRow(x, showBoat, showOwner, noteHtml) {
+  function scadRow(x, showBoat, showOwner, noteHtml, strip) {
     var s = x.s, i = x.i, done = !!s.fatta, lvl = done ? '' : i.level, sub = [];
     if (s.modello && !(V.tab === 'scadenze' && V.scadBy === 'modello')) sub.push(esc(s.modello));
     if (showBoat) sub.push(esc(boatLabel(i.boat)));
@@ -1722,10 +1821,10 @@ body { margin: 0; background: var(--body-bg) fixed var(--bg); }
       var r = []; if (num(s.ricorrenzaMesi)) r.push('ogni ' + s.ricorrenzaMesi + ' mesi'); if (num(s.ricorrenzaOre)) r.push('ogni ' + fmtNum(s.ricorrenzaOre) + ' h');
       sub.push('si ripete ' + r.join(' o '));
     }
-    var status = done ? '<span class="status ok">Fatta il ' + esc(fmtDate(s.fattaIl)) + '</span>' : (i.text ? '<span class="status ' + lvl + '">' + esc(i.text) + '</span>' : '');
-    var btn = (!done && S.canWrite) ? '<button type="button" class="chk" data-act="done-scad" data-id="' + esc(s.id) + '">' + I.check + 'Fatto</button>' : '';
-    return '<div class="row"><button type="button" class="hit" data-act="edit-scad" data-id="' + esc(s.id) + '">' +
-      dateBlock(done ? s.fattaIl : s.data, lvl, s.oreScadenza) +
+    var status = done ? '<span class="status ok">Fatta il ' + esc(fmtDate(s.fattaIl)) + '</span>' : (i.text ? '<span class="status ' + lvl + '">' + esc(i.text + (strip && s.data ? ' · ' + fmtDate(s.data) : '')) + '</span>' : '');
+    var btn = (!done && S.canWrite) ? '<button type="button" class="chk" data-act="done-scad" data-id="' + esc(s.id) + '"' + (strip ? ' aria-label="Fatto"' : '') + '>' + I.check + 'Fatto</button>' : '';
+    return '<div class="row' + (strip ? ' rs' : '') + '"><button type="button" class="hit" data-act="edit-scad" data-id="' + esc(s.id) + '">' +
+      (strip ? '<i class="bar4 ' + (lvl || '') + '"></i>' : dateBlock(done ? s.fattaIl : s.data, lvl, s.oreScadenza)) +
       '<span class="main"><span class="title">' + esc(s.tipo || 'Scadenza') + '</span>' +
       (sub.length ? '<span class="sub">' + sub.join(' · ') + '</span>' : '') + (noteHtml ? '<span class="sub nq">' + noteHtml + '</span>' : '') + status + '</span></button>' + btn + '</div>';
   }
@@ -1863,7 +1962,7 @@ body { margin: 0; background: var(--body-bg) fixed var(--bg); }
     var out = saved.filter(function (x) { return x && by[x.id]; }).map(function (x) { var b = by[x.id]; return { id: x.id, z: b.z.indexOf(x.z) >= 0 ? x.z : b.d || b.z[0] }; });
     // riquadri nuovi (b.nuovo = data di uscita): compaiono anche in chi aveva già sistemato la pagina prima di quella data
     var mod = String(lyCfg().modificato || '');
-    blocks.forEach(function (b) { if (b.nuovo && b.d && mod < b.nuovo && !saved.some(function (x) { return x && x.id === b.id; })) out.push({ id: b.id, z: b.d }); });
+    blocks.forEach(function (b) { if (b.nuovo && b.d && mod < b.nuovo && !saved.some(function (x) { return x && x.id === b.id; })) out[b.top ? 'unshift' : 'push']({ id: b.id, z: b.d }); });
     return out;
   }
   async function lySave(patch) {
@@ -2047,7 +2146,7 @@ body { margin: 0; background: var(--body-bg) fixed var(--bg); }
     });
     late.concat(soon).slice(0, 5).forEach(function (x) {
       push('scad', featCard(x.i.level, I.alarm, x.s.tipo || 'Scadenza', boatLabel(x.i.boat), '<div class="feat-status t-' + x.i.level + '">' + esc(x.i.text) + '</div>',
-        (S.canWrite ? '<button type="button" class="btn" data-act="done-scad" data-id="' + esc(x.s.id) + '">Segna come fatta</button>' : '') +
+        (S.canWrite ? '<button type="button" class="btn" data-act="done-scad" data-id="' + esc(x.s.id) + '">Segna come fatta</button>' : '') + ctaSettore(x.i.boat) +
         (x.i.boat ? '<button type="button" class="btn sec" data-act="open-boat" data-id="' + esc(x.i.boat.id) + '">Apri scheda</button>' : '')));
     });
     if (rqcOn() && S.canWrite && rqcAperte().length) { var rqa = rqcAperte();
@@ -2140,7 +2239,7 @@ body { margin: 0; background: var(--body-bg) fixed var(--bg); }
     return vw.length ? secH('Vari e alaggi', 'tab', 'Vedi tutto', ' data-tab="vari"') + '<div class="group">' + vw.slice(0, 5).map(function (v) { return variRow(v, true); }).join('') + '</div>' : ''; }
 
     function scad() { var h = secH('Prossime scadenze', 'tab', 'Vedi tutto', ' data-tab="scadenze"');
-    if (ok.length) h += '<div class="group">' + ok.slice(0, 4).map(function (x) { return scadRow(x, true); }).join('') + '</div>';
+    if (ok.length) h += '<div class="group prox">' + ok.slice(0, 4).map(function (x) { return scadRow(x, true, false, '', true); }).join('') + '</div>';
     else if (!open.length) h += emptyCard(I.alarm, 'Nessuna scadenza aggiunta', 'Aggiungi tagliandi, antivegetativa, assicurazioni e contratti: per data, per ore motore o in entrambi i modi.', ['new-scad', 'Aggiungi scadenza'], ['new-boat', 'Aggiungi barca']);
     else h += '<div class="notice">Le scadenze aperte sono tutte in primo piano.</div>';
     return h; }
@@ -2150,17 +2249,28 @@ body { margin: 0; background: var(--body-bg) fixed var(--bg); }
     return secH(lavTitle, 'tab', 'Vedi tutto', ' data-tab="lavori"') + (lavList.length ? '<div class="group">' + lavList.map(function (l) { return lavRow(l, true); }).join('') + '</div>'
       : emptyCard(I.wrench, 'Nessuna lavorazione registrata', 'Segna qui le lavorazioni da fare sulle barche: tagliandi, riparazioni, lucidature.', ['new-lav', 'Aggiungi lavorazione'])); }
 
+    // Cruscotto (stile Firma): data, titolo e quattro riquadri toccabili con i numeri di oggi (stessi dati di «In breve»)
+    function crusc() {
+      var wk = open.filter(function (x) { return x.i.level !== 'late' && x.s.data && daysUntil(x.s.data) <= 7; }).length;
+      var magOn = sezOn('magazzino'), low = magOn ? lowStock().length : 0;
+      var inC = S.boats.filter(function (b) { var k = b.stato || 'In rimessaggio'; return k === 'In rimessaggio' || k === 'In lavorazione'; }).length;
+      function ct(n, lab, cls, tab, k) { return '<button type="button" class="ct' + (k || '') + '" data-act="tab" data-tab="' + tab + '"><b class="' + cls + '" data-n="' + n + '">' + n + '</b><span>' + esc(vocT(lab)) + '</span></button>'; }
+      return '<div class="crusc"><div class="cr-date">' + esc(fmtDayLong(t0)) + '</div><div class="cr-h" role="heading" aria-level="2">Cruscotto</div><div class="cr-t">' +
+        ct(late.length, 'Scadute', late.length ? 't-late' : '', 'scadenze', late.length ? ' k1' : '') + ct(wk, 'Questa settimana', wk ? 't-soon' : '', 'scadenze') +
+        ct(inC, 'Barche in cantiere', '', 'barche') + (magOn ? ct(low, 'Pezzi sotto scorta', low ? 't-soon' : '', 'magazzino') : ct(lavOpen.length, 'Lavorazioni da fare', '', 'lavori')) + '</div></div>';
+    }
     var sec = ['m', 'l'];
     return h + lyRender('home', [
-      { id: 'cerca', t: 'Cerca', sub: 'barca, cliente, articolo, lavoro', z: ['l'], d: 'l', h: gqBar },
+      { id: 'crusc', t: 'Cruscotto', sub: 'i numeri di oggi', z: ['l'], d: 'l', top: 1, nuovo: '2026-12-23', h: crusc },
       { id: 'primo', t: 'In primo piano', sub: 'gli avvisi da guardare subito', z: sec, d: 'l', h: primo, opz: [['pp', 'Primi passi (amministratore di un’azienda nuova)'], ['crono', 'Cronometri in corso o dimenticati'], ['giro', 'Giro di controllo'], ['fuori', 'Barche fuori in ritardo o che rientrano oggi'],
         ['conferme', 'Giornate da confermare'], ['corte', 'Schede lavoro sotto le 8 ore'], ['attesa', 'Lavori in attesa'], ['tel', 'Telefonate da richiamare'], ['ferme', 'Barche ferme o che non possono uscire'], ['chiavi', 'Chiavi e attrezzi fuori'], ['chiusura', 'Cantiere chiuso oggi o domani'], ['arrivi', 'Merce in arrivo o in ritardo'], ['ctrldati', 'Controllo dei dati a fine mese'], ['permessi', 'Permessi da controllare (amministratori)'], ['spazio', 'Spazio quasi pieno (amministratori)'], ['mezzi', 'Mezzi fermi o da controllare'], ['vari', 'Vari e alaggi di oggi e domani'], ['scad', 'Scadenze delle barche'], ['ferie', 'Ferie e permessi'], ['scadc', 'Scadenze del cantiere'], ['batt', 'Batterie da caricare'], ['mag', 'Ricambi da riordinare'], ['rif', 'Rifiuti oltre la soglia'], ['note', 'Note dei colleghi'], ['reper', 'Reperibilità'], ['mani', 'Tempi tra le mani'], ['emerg', 'Primo soccorso da controllare']] },
+      { id: 'scad', t: 'Prossime scadenze', z: sec, d: 'l', h: scad },
+      { id: 'cerca', t: 'Cerca', sub: 'barca, cliente, articolo, lavoro', z: ['l'], d: 'l', h: gqBar },
       { id: 'meteo', t: 'Meteo', sub: 'vento e mare dei prossimi giorni', z: sec, d: 'l', h: metHome },
       { id: 'prog', t: 'Programma di oggi', z: sec, d: 'l', h: homeProgHtml },
       { id: 'breve', t: 'In breve', sub: 'scadenze, lavorazioni, barche, lavori del mese', z: ['l'], d: 'l', h: breve },
       { id: 'oggi', t: 'Oggi in cantiere', sub: 'chi lavora e su quali barche', z: sec, d: 'l', h: oggi },
       { id: 'vari', t: 'Vari e alaggi', sub: 'dei prossimi 7 giorni', z: sec, d: 'l', h: vari },
-      { id: 'scad', t: 'Prossime scadenze', z: sec, d: 'l', h: scad },
       { id: 'lav', t: 'Lavorazioni da fare', z: sec, d: 'l', h: lav }
     ].concat(LY_W));
   }
@@ -12675,10 +12785,27 @@ body { margin: 0; background: var(--body-bg) fixed var(--bg); }
   function bindFeat() {
     var feat = $('#feat'); if (!feat) return;
     if (V.feat) feat.scrollLeft = V.feat * feat.clientWidth;
+    // stile Firma: l'altezza è quella della scheda che si vede, senza vuoto sotto quelle più basse
+    function fit() { var w = feat.children[V.feat || 0]; if (w && w.offsetHeight) feat.style.height = w.offsetHeight + 'px'; }
+    fit(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
     feat.addEventListener('scroll', function () {
       var i = Math.round(feat.scrollLeft / Math.max(1, feat.clientWidth));
-      if (i !== V.feat) { V.feat = i; var dots = $('#dots'); if (dots) Array.prototype.forEach.call(dots.children, function (d, k) { d.className = k === i ? 'on' : ''; }); }
+      if (i !== V.feat) { V.feat = i; fit(); var dots = $('#dots'); if (dots) Array.prototype.forEach.call(dots.children, function (d, k) { d.className = k === i ? 'on' : ''; }); }
     }, { passive: true });
+  }
+  // stile Firma: l'entrata «a perno» e i numeri che scorrono partono solo quando si cambia pagina, non a ogni ridisegno
+  var FX = { k: '' };
+  function firmaEntra(v) {
+    var k = V.tab + '|' + (V.boatId || '') + '|' + (V.lyEdit || '');
+    if (k === FX.k || S.status !== 'ready') return; FX.k = k;
+    var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    v.classList.remove('fx'); if (rm) return;
+    void v.offsetWidth; v.classList.add('fx');
+    setTimeout(function () { v.classList.remove('fx'); }, 1500);
+    v.querySelectorAll('.ct b[data-n]').forEach(function (b) {
+      var n = +b.getAttribute('data-n'), t0 = Date.now(); if (!n) return;
+      (function f() { var p = Math.min(1, (Date.now() - t0) / 1000), e = 1 - Math.pow(1 - p, 3); b.textContent = String(Math.round(n * e)); if (p < 1 && b.isConnected) requestAnimationFrame(f); })();
+    });
   }
   function render() {
     settApplica();
@@ -12702,6 +12829,7 @@ body { margin: 0; background: var(--body-bg) fixed var(--bg); }
     if (TAB.as && S.status === 'ready') html = tabBar() + html;
     ecFree();
     $('#view').innerHTML = html;
+    firmaEntra($('#view'));
     ecMount($('#view'));
     renderTop(); renderTabs(); bindFeat(); tabCheck(); usoConta();
     if (S.isOwner && S.status === 'ready' && Date.now() - SL.t > 120000) { SL.t = Date.now(); setTimeout(slAuto, 1500); }
@@ -13368,7 +13496,7 @@ body { margin: 0; background: var(--body-bg) fixed var(--bg); }
     };
     GT.rowSwipe({ sel: '.row', dir: 'l', color: 'var(--soon,#FFB547)', ok: function (r) { return !!gtRim(r) && V.tab !== 'programma' && V.tab !== 'calendario' && V.tab !== 'scheda' && !document.body.classList.contains('locked') && !document.getElementById('lightbox'); }, onLeft: function (r) { var x = gtRim(r); if (x) rimandaSheet(x.coll, x.it); } });
     // scorri a sinistra per «Togli»: clicca lo stesso tasto della riga (voce della lista di controllo: ha «Annulla»; categoria: apre il cerchio). Nessuna scorciatoia nuova.
-    GT.rowSwipe({ sel: '.row.cat-row, .ck', dir: 'l', color: 'var(--late,#FF6B5E)', ok: function (r) { return S.canWrite && S.status === 'ready' && !document.getElementById('lightbox') && !!r.querySelector('[data-act="cat-del"],[data-act="ck-del"]'); }, skip: function (t) { return !!(t.closest && t.closest('.gt-h,input')); }, onLeft: function (r) { var b = r.querySelector('[data-act="cat-del"],[data-act="ck-del"]'); if (b) b.click(); } });
+    GT.rowSwipe({ sel: '.row.cat-row, .ck', dir: 'l', label: 'Togli', color: 'var(--late,#FF6B5E)', ok: function (r) { return S.canWrite && S.status === 'ready' && !document.getElementById('lightbox') && !!r.querySelector('[data-act="cat-del"],[data-act="ck-del"]'); }, skip: function (t) { return !!(t.closest && t.closest('.gt-h,input')); }, onLeft: function (r) { var b = r.querySelector('[data-act="cat-del"],[data-act="ck-del"]'); if (b) b.click(); } });
     // scorri di lato tra le schede in basso: solo da spazio libero, e non dove la pagina già scorre di lato (Scheda lavoro, Calendario, Programma, dentro una barca, strisce)
     GT.swipe({
       canStart: function (t, p) {
@@ -13384,12 +13512,12 @@ body { margin: 0; background: var(--body-bg) fixed var(--bg); }
     // barche: tocco lungo = foglio «Aggiungi» con la barca; scorri a destra = nuova lavorazione con la barca; «+» tenuto premuto = «Aggiungi» generale. Nessun gesto salva.
     var gtBarca = function () { return S.canWrite && S.status === 'ready' && V.tab === 'barche' && !document.body.classList.contains('locked') && !document.getElementById('lightbox'); };
     GT.longPress({ sel: '#boat-list .row[data-act="open-boat"]', ok: gtBarca, onLong: function (r) { addMenu(null, r.getAttribute('data-id')); } });
-    GT.rowSwipe({ sel: '#boat-list .row[data-act="open-boat"]', ok: gtBarca, onRight: function (r) { lavSheet(null, r.getAttribute('data-id')); } });
+    GT.rowSwipe({ sel: '#boat-list .row[data-act="open-boat"]', label: 'Nuova lavorazione', ok: gtBarca, onRight: function (r) { lavSheet(null, r.getAttribute('data-id')); } });
     GT.longPress({ sel: 'button.icon-btn[aria-label="Aggiungi"]', ok: function (b) { var a = b.getAttribute('data-act'); return a !== 'add-menu' && a !== 'new-entry' && V.tab !== 'scheda' && S.canWrite && S.status === 'ready' && !document.body.classList.contains('locked') && !document.getElementById('lightbox'); }, onLong: function () { addMenu(); } });
     // --- 6 gesti in più (22/12). Nessuno scrive: aprono un foglio o cambiano solo la vista. ---
     // 2) barca: scorri a sinistra = foglio «Chiama» (con numero, Copia e link tel:); solo se la barca ha un telefono vero
     var gtTel = function (r) { var b = S.boats.find(function (x) { return x.id === r.getAttribute('data-id'); }); return b && lfTel(b.telefono).replace(/\D/g, '').length >= 5 ? b : null; };
-    GT.rowSwipe({ sel: '#boat-list .row[data-act="open-boat"]', dir: 'l', ok: function (r) { return gtBarca() && !!gtTel(r); }, onLeft: function (r) { chiamaSheet(gtTel(r)); } });
+    GT.rowSwipe({ sel: '#boat-list .row[data-act="open-boat"]', dir: 'l', label: 'Chiama', ok: function (r) { return gtBarca() && !!gtTel(r); }, onLeft: function (r) { chiamaSheet(gtTel(r)); } });
     // 3) scheda barca: scorri di lato tra le sezioni, solo da uno spazio libero e senza scorrimento orizzontale nei dintorni
     GT.swipe({
       canStart: function (t, p) {
@@ -13472,6 +13600,13 @@ body { margin: 0; background: var(--body-bg) fixed var(--bg); }
     shSnap = sheetSnap(form);
   }
   // ---- gesti in più: aiuti ----
+  // azione del settore sulla card urgente: «Indicazioni» (Impianti, se c'è l'indirizzo) o «Chiama cliente» (se c'è un telefono)
+  function ctaSettore(b) {
+    if (!b) return '';
+    if (settore() === 'impianti' && String(b.indirizzo || '').trim()) return '<a class="btn sec" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(b.indirizzo) + '">Indicazioni</a>';
+    if (lfTel(b.telefono).replace(/\D/g, '').length >= 5) return '<button type="button" class="btn sec" data-act="chiama-b" data-id="' + esc(b.id) + '">Chiama cliente</button>';
+    return '';
+  }
   function chiamaSheet(b) {
     var tel = lfTel(b.telefono);
     openSheet({ title: 'Chiama', menu: true, body: '<p class="context">' + esc(b.proprietario || b.nome || '') + (b.nome && b.proprietario ? ' · ' + esc(b.nome) : '') + '</p>' +
@@ -15932,6 +16067,7 @@ body { margin: 0; background: var(--body-bg) fixed var(--bg); }
       case 'fs-file': fsAzione('file'); break;
       case 'fs-salva': fsAzione('salva', +t.getAttribute('data-i')); break;
       case 'back': altIndietro(); break;
+      case 'chiama-b': var cbo = boatById(id); if (cbo) chiamaSheet(cbo); break;
       case 'open-boat': closeLightbox(); altApri(id); V.tab = 'barche'; V.boatId = id; V.boatView = null; V.boatLavAll = false; V.boatRicAll = false; render(); window.scrollTo(0, 0); break;
       case 'cat-add': if (S.isOwner) catAdd(); break;
       case 'asp-save': if (S.isOwner) aspSave(); break;
