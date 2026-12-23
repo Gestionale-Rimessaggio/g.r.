@@ -66,8 +66,8 @@
   <h3>4. I dati del Cliente</h3>
   <ul>
     <li>I dati inseriti nell’app restano del Cliente. Il fornitore li usa solo per far funzionare il servizio, come descritto nella parte 2.</li>
-    <li>Il fornitore entra nei dati dell’azienda solo se l’amministratore accende «Permetti assistenza» (Altro › Utenti e permessi).</li>
-    <li>Il fornitore vede nel suo report quando le persone entrano, che azioni fanno (con i nomi che l’azienda ha scritto nelle azioni) e gli errori dell’app. Gli servono per l’assistenza, la sicurezza e i conti. Le righe si cancellano dopo 60 giorni, quando un amministratore apre l’app.</li>
+    <li>Il fornitore entra nei dati dell’azienda solo se l’amministratore accende «Permetti assistenza» (Altro › Utenti e permessi). Fanno eccezione i lavori automatici (notifiche, cronometri, copia), che leggono i dati dell’azienda dal database per fare il loro lavoro.</li>
+    <li>Il fornitore vede nel suo report quando le persone entrano, che azioni fanno (con i nomi che l’azienda ha scritto nelle azioni) e gli errori dell’app. Gli servono per l’assistenza, la sicurezza e i conti. Le righe si cancellano dopo 60 giorni: lo fa l’app quando un amministratore la apre (fino a 300 righe alla volta).</li>
     <li>Il Cliente può scaricare in ogni momento la copia di tutti i dati da Altro › Copia dei dati.</li>
   </ul>
   <h3>5. Uso corretto</h3>
@@ -124,7 +124,7 @@
     <li>I dati di ogni azienda sono separati da quelli delle altre, con regole controllate dal database stesso.</li>
     <li>Le connessioni sono cifrate (HTTPS).</li>
     <li>Ferie, permessi e malattia con motivo e note li legge solo la persona e gli amministratori.</li>
-    <li>Il fornitore entra nei dati dell’azienda solo con «Permetti assistenza» acceso.</li>
+    <li>Il fornitore entra nei dati dell’azienda solo con «Permetti assistenza» acceso, tranne i lavori automatici (notifiche, cronometri, copia).</li>
     <li>Sede del database: <span class="manca">da completare</span>. Copia automatica cifrata: <span class="manca">oggi non attiva</span>.</li>
   </ul>
   <h3>7. Altri fornitori (sub-responsabili)</h3>

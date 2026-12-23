@@ -54,7 +54,7 @@
   <ul>
     <li><b>Account:</b> nome, email e password di chi si registra (l’accesso è gestito da Google con Firebase Authentication).</li>
     <li><b>Azienda:</b> nome, telefono, email e settore dell’azienda che si registra, chi è il suo amministratore, la data di fine prova o abbonamento e se è pagato.</li>
-    <li><b>Registro delle azioni («attività»):</b> quando una persona entra, che azione fa (per esempio «aggiunge una barca», con il nome che l’azienda ha scritto), la pagina aperta, il tipo di dispositivo (telefono o computer) e gli errori dell’app. Oggi lo vedono gli amministratori dell’azienda e anche il fornitore, nel suo report. Si cancella dopo 60 giorni, quando un amministratore apre l’app.</li>
+    <li><b>Registro delle azioni («attività»):</b> quando una persona entra, che azione fa (per esempio «aggiunge una barca», con il nome che l’azienda ha scritto), la pagina aperta, il tipo di dispositivo (telefono o computer) e gli errori dell’app. Oggi lo vedono gli amministratori dell’azienda e anche il fornitore, nel suo report. Si cancella dopo 60 giorni: lo fa l’app quando un amministratore la apre (fino a 300 righe alla volta).</li>
     <li><b>Segnalazioni:</b> il testo, la pagina, la versione dell’app e il tipo di dispositivo di chi manda un problema o un’idea dall’app, con la foto se la allega.</li>
     <li><b>Notifiche:</b> il codice che il dispositivo dà per ricevere le notifiche, se le accendi.</li>
   </ul>
@@ -65,7 +65,7 @@
     <li>Assistenza, sicurezza e prevenzione degli abusi, con il registro delle azioni.</li>
     <li>Abbonamento e obblighi fiscali.</li>
   </ul>
-  <p>Non vendiamo i dati, non facciamo pubblicità e non profiliamo nessuno.</p>
+  <p>Non vendiamo i dati, non facciamo pubblicità e non profiliamo nessuno <span class="manca">(il codice non ha strumenti di analisi o pubblicità; Torcio conferma)</span>.</p>
   <h3>Per quanto tempo</h3>
   <ul>
     <li>Registro delle azioni: 60 giorni.</li>
@@ -83,7 +83,7 @@
   <h2 id="b">B. I dati che le aziende scrivono in Kardan</h2>
   <p>Ogni azienda decide quali dati scrivere su dipendenti, clienti e fornitori e perché: è lei il titolare e deve dare a queste persone la propria informativa (art. 13 GDPR). Il fornitore di Kardan è il «responsabile del trattamento» (art. 28): conserva questi dati e li fa vedere solo alle persone che l’azienda ha approvato. Le regole sono nell’<a href="./condizioni.html#parte2">accordo sul trattamento dei dati</a>.</p>
   <ul>
-    <li><b>Assistenza:</b> il fornitore entra nei dati dell’azienda solo se l’amministratore accende «Permetti assistenza» (Altro › Utenti e permessi).</li>
+    <li><b>Assistenza:</b> il fornitore entra nei dati dell’azienda solo se l’amministratore accende «Permetti assistenza» (Altro › Utenti e permessi). Fanno eccezione i lavori automatici (notifiche, cronometri, copia), che leggono i dati dell’azienda dal database per fare il loro lavoro.</li>
     <li><b>Ferie, permessi e malattia:</b> il motivo e le note li vedono solo la persona interessata e gli amministratori. Gli altri colleghi vedono soltanto chi è assente e in quali giorni, senza sapere se sono ferie o malattia. Non scrivere diagnosi o altri dati sulla salute.</li>
     <li><b>Chi entra e cosa fa:</b> gli amministratori dell’azienda vedono le azioni delle persone nell’app per 60 giorni. L’azienda deve informare chi lavora con Kardan che questo registro esiste e come viene usato (art. 4 dello Statuto dei lavoratori). <span class="manca">Il consulente dice se serve altro (accordo sindacale o autorizzazione).</span></li>
     <li><b>AI dalla foto:</b> se la usi, la foto (o il testo da leggere) viene mandata al servizio Gemini di Google per essere letta. Non mandare foto con dati personali di altre persone. Il limite di richieste al giorno lo decide il fornitore (oggi 30 per azienda).</li>

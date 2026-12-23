@@ -856,7 +856,7 @@
     });
     if (ME && ME.ruolo === 'admin' && !ME.assist) { setTimeout(purgeCestino, 5000); setTimeout(pulisciSegnaposto, 20000); }
     pendVecchie();
-    attEntra(); attAscolta();
+    attEntra(); attPulisci(); attAscolta();
     // aperto dal link per portare i dati dall'app di Claude
     if (IMP_KEY) setTimeout(offerImport, 800);
   }
@@ -2316,13 +2316,18 @@
   }
   function attOra(iso) { var d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('it-IT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }
   function attSoloOra(iso) { var d = new Date(iso); return isNaN(d) ? '' : d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }); }
+  // il registro delle azioni si tiene 60 giorni: lo pulisce ogni amministratore dell'azienda (non il gestore) quando apre l'app, fino a 300 righe alla volta
+  function attPulisci() {
+    if (!(ME && ME.ruolo === 'admin' && !ME.assist) || ATT.pulito) return; ATT.pulito = true;
+    var cut = new Date(Date.now() - ATT_DAYS * 864e5).toISOString();
+    setTimeout(function () { AC('attivita').where('il', '<', cut).limit(300).get().then(function (s) { if (!s.size) return; var b = fs.batch(); s.docs.forEach(function (d) { b.delete(d.ref); }); return b.commit(); }).catch(function () { }); }, 8000);
+  }
   function attAscolta() {
     if (!attIo() || ATT.uns) return;
     var KEY = 'nm-att-visto-' + ME.uid, visto = null;
     try { visto = localStorage.getItem(KEY); } catch (e) { }
     var cut = new Date(Date.now() - ATT_DAYS * 864e5).toISOString();
     if (!visto || visto < cut) visto = new Date(Date.now() - 864e5).toISOString(); // la prima volta: le ultime 24 ore
-    setTimeout(function () { AC('attivita').where('il', '<', cut).limit(300).get().then(function (s) { if (!s.size) return; var b = fs.batch(); s.docs.forEach(function (d) { b.delete(d.ref); }); return b.commit(); }).catch(function () { }); }, 8000);
     var primo = true;
     if (window.Notification && Notification.permission === 'default') try { Notification.requestPermission(); } catch (e) { }
     ATT.uns = AC('attivita').where('il', '>', visto).orderBy('il').onSnapshot(function (s) {
