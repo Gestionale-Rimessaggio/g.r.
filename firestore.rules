@@ -183,7 +183,7 @@ service cloud.firestore {
         function proprio(d) {
           return cancellato(d)
             || ((coll != 'lavori' || d.get('fonte', '') != 'scheda' || mio(d))
-              && (!(coll in ['conferme', 'assenze', 'notifiche', 'cronometri', 'pin']) || mio(d)));
+              && (!(coll in ['conferme', 'assenze', 'assenti', 'notifiche', 'cronometri', 'pin']) || mio(d)));
         }
         // le ferie le approva solo l'amministratore; la malattia si comunica e basta
         function ferieOk(d) { return coll != 'assenze' || cancellato(d) || d.get('stato', '') == 'richiesta' || (d.get('stato', '') == 'approvata' && d.get('tipo', '') == 'malattia'); }
@@ -193,21 +193,27 @@ service cloud.firestore {
             || (coll != 'assenze' && tablet(a) && d.get('via', '') == request.auth.uid)
             || (coll == 'lavori' && d.get('fonte', '') == 'scheda' && mio(d))
             || (coll == 'conferme' && mio(d))
-            || (coll == 'assenze' && mio(d) && d.get('stato', '') == 'richiesta');
+            || (coll == 'assenze' && mio(d) && d.get('stato', '') == 'richiesta')
+            || (coll == 'assenti' && mio(d));
         }
         function autoreOk(d) { return d.get('creatoDa', request.auth.uid) == request.auth.uid || (tablet(a) && d.get('via', '') == request.auth.uid); }
         function autoreUguale() { return cancellato(resource.data) || nuovo().get('creatoDa', '') == resource.data.get('creatoDa', ''); }
+        // la copia ridotta delle assenze: solo questi campi, mai motivo né note
+        function assentiOk(d) { return coll != 'assenti' || cancellato(d) || (d.keys().hasOnly(['utente', 'tipo', 'dal', 'al', 'giorno', 'dalle', 'alle', 'stato', '_ts', '_del']) && d.get('stato', '') == 'approvata'); }
         function datiCantiere() { return !(coll in ['portale', 'cestino', 'attivita', 'aiUso']); }
         // l'aspetto dell'app (nome dell'azienda, colori, loghi, luogo), le sezioni accese e il disegno del porto li cambia solo l'amministratore
         function soloAdmin() { return coll == 'impostazioni' && id in ['aspetto', 'sezioni', 'porto', 'vernice', 'emergenze', 'reperibilita', 'campi', 'consumabili', 'chiusure', 'primipassi']; }
 
         // i PIN del tablet (impronte di 4 cifre, facili da ricavare): ognuno legge solo il suo; tutti solo amministratori, gestore in assistenza e tablet
-        allow read: if (staffA(a) && datiCantiere() && (coll != 'pin' || adminA(a) || tablet(a) || resource.data.get('utente', '') == request.auth.uid))
+        // ferie, permessi e malattia (con motivo e note): ognuno legge solo le sue, tutte solo gli amministratori e il gestore in assistenza.
+        // Chi è assente lo vedono tutti in «assenti» (solo persona e giorni, senza motivo né note).
+        allow read: if (staffA(a) && datiCantiere() && (coll != 'pin' || adminA(a) || tablet(a) || resource.data.get('utente', '') == request.auth.uid)
+            && (coll != 'assenze' || adminA(a) || resource.data.get('utente', '') == request.auth.uid))
           || (datiCantiere() && adminScaduto(a));
-        allow create: if datiCantiere() && (adminA(a) || (!soloAdmin() && staff(a) && !cancellato(nuovo()) && proprio(nuovo()) && ferieOk(nuovo()) && autoreOk(nuovo())));
+        allow create: if datiCantiere() && (adminA(a) || (!soloAdmin() && staff(a) && !cancellato(nuovo()) && proprio(nuovo()) && ferieOk(nuovo()) && assentiOk(nuovo()) && autoreOk(nuovo())));
         allow update: if datiCantiere() && (adminA(a) || (!soloAdmin() && staff(a) && (
           cancellato(nuovo()) ? (cancellato(resource.data) || puoCancellare(resource.data))
-            : (proprio(resource.data) && proprio(nuovo()) && ferieOk(nuovo())
+            : (proprio(resource.data) && proprio(nuovo()) && ferieOk(nuovo()) && assentiOk(nuovo())
               && (cancellato(resource.data) ? autoreOk(nuovo()) : autoreUguale())
               && (coll != 'assenze' || cancellato(resource.data) || resource.data.get('stato', '') == 'richiesta')))));
         allow delete: if datiCantiere() && adminA(a);
