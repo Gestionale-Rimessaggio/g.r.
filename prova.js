@@ -38,6 +38,27 @@
       : ['Manutenzione', 'Installazione', 'Riparazione', 'Pronto intervento', 'Sopralluogo e preventivo', 'Certificazioni', 'Lavori interni'] });
     add('impostazioni', 'pacchetto', { il: now, applicato: true, tipiScadenza: OF ? ['Tagliando', 'Revisione', 'Cambio gomme', 'Assicurazione', 'Bollo', 'Cinghia di distribuzione', 'Ricarica clima', 'Fine deposito gomme']
       : ['Manutenzione caldaia', 'Controllo fumi', 'Manutenzione condizionatore', 'Verifica impianto elettrico', 'Verifica messa a terra', 'Estintori', 'Fine contratto di manutenzione', 'Garanzia'] });
+    // tipi di rifiuto del settore, gli stessi che riceve un'azienda nuova (PACK_SETT in nm-fb.js): senza, la prova mostrerebbe quelli nautici
+    add('impostazioni', 'rifiuti', { tipi: OF ? [
+      { id: 'olio', nome: 'Olio motore esausto', cer: '13 02 05*', cont: 'Cisternetta olio', unita: 'l', kgU: 0.9, ditta: 'olio' },
+      { id: 'filtri-olio', nome: 'Filtri dell’olio', cer: '16 01 07*', cont: 'Fusto ermetico filtri', unita: 'pz', kgU: 0.7, ditta: 'd1' },
+      { id: 'batterie', nome: 'Batterie al piombo', cer: '16 06 01*', cont: 'Batterie', unita: 'pz', kgU: 15, dare: true, ditta: 'd1' },
+      { id: 'freni', nome: 'Liquido dei freni', cer: '16 01 13*', cont: 'Tanica liquidi', unita: 'l', kgU: 1, ditta: 'd1' },
+      { id: 'antigelo', nome: 'Liquido antigelo', cer: '16 01 14*', cont: 'Tanica liquidi', unita: 'l', kgU: 1.1, ditta: 'd1' },
+      { id: 'gomme', nome: 'Pneumatici fuori uso', cer: '16 01 03', cont: 'Gomme', unita: 'pz', kgU: 8, ditta: 'd1' },
+      { id: 'stracci', nome: 'Carta e stracci sporchi', cer: '15 02 02*', cont: 'Big bag', unita: 'sacchetto', kgU: 2, ditta: 'd1', es: 'stracci, carta assorbente, panni sporchi d’olio' },
+      { id: 'contenitori', nome: 'Contenitori vuoti di sostanze pericolose', cer: '15 01 10*', cont: 'Big bag', unita: 'pz', kgU: 0.5, ditta: 'd1', es: 'taniche d’olio, barattoli, flaconi' },
+      { id: 'spray', nome: 'Bombolette spray', cer: '15 01 11*', cont: 'Big bag', unita: 'pz', kgU: 0.25, ditta: 'd1' }
+    ] : [
+      { id: 'imballaggi', nome: 'Imballaggi misti', cer: '15 01 06', cont: 'Cassone', unita: 'sacchetto', kgU: 3, ditta: 'd1', es: 'cartoni, plastica e polistirolo delle confezioni' },
+      { id: 'cavi', nome: 'Cavi elettrici', cer: '17 04 11', cont: 'Cassone metalli', unita: 'kg', kgU: 1, dare: true, ditta: 'd1' },
+      { id: 'ferro', nome: 'Ferro e acciaio', cer: '17 04 05', cont: 'Cassone metalli', unita: 'kg', kgU: 1, dare: true, ditta: 'd1' },
+      { id: 'rame', nome: 'Rame, bronzo e ottone', cer: '17 04 01', cont: 'Cassone metalli', unita: 'kg', kgU: 1, dare: true, ditta: 'd1', es: 'tubi e raccordi di rame' },
+      { id: 'macerie', nome: 'Rifiuti misti da costruzione', cer: '17 09 04', cont: 'Cassone macerie', unita: 'kg', kgU: 1, ditta: 'd1', es: 'calcinacci, mattoni, piastrelle' },
+      { id: 'raee', nome: 'Apparecchi fuori uso', cer: '16 02 14', cont: 'RAEE', unita: 'pz', kgU: 10, ditta: 'd1', es: 'caldaie, scaldabagni, condizionatori senza gas' },
+      { id: 'contenitori', nome: 'Contenitori vuoti di sostanze pericolose', cer: '15 01 10*', cont: 'Big bag', unita: 'pz', kgU: 0.5, ditta: 'd1', es: 'barattoli di silicone, schiume, vernici' },
+      { id: 'stracci', nome: 'Carta e stracci sporchi', cer: '15 02 02*', cont: 'Big bag', unita: 'sacchetto', kgU: 2, ditta: 'd1' }
+    ], ditte: { d1: 'Ditta dei rifiuti', olio: 'Ditta dell’olio' } });
     add('dipendenti', ME, { nome: 'Giulia (tu)' });
     add('dipendenti', 'prova-marco', { nome: 'Marco' });
     add('dipendenti', 'prova-luca', { nome: 'Luca' });
