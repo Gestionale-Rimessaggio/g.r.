@@ -2638,6 +2638,7 @@
       persone: function () { var L = LIVE.pin, m = (L && L.map) || {}; return Object.keys(m).filter(function (id) { return pinDi(id) && UT[id] && UT[id].stato === 'attivo' && UT[id].ruolo !== 'cliente' && !UT[id].tablet; }).map(function (id) { return { id: id, nome: UT[id].nome || '' }; }); }
     },
     pacchetto: pacchetto,
+    rifiutiSettore: function (settore) { var p = PACK_SETT[settore]; return p ? p.rifiuti : null; },
     segnala: SEGN,
     azienda: function () { return { nome: (AZD && AZD.nome) || '', assist: !!(ME && ME.assist), settore: (AZD && settOk(AZD.settore)) ? AZD.settore : 'nautica', clienti: (AZD && AZD.clienti === 'mansione') ? 'mansione' : 'scheda', scelto: !!(AZD && settOk(AZD.settore)) }; }, // l'azienda in uso (procedura guidata, settore)
     settoreSalva: function (v, c) { // Altro › Aspetto dell'app (solo amministratore)

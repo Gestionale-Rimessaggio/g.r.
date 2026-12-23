@@ -10243,7 +10243,17 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
   ];
   var RIF_UNITA = { pz: ['pezzo', 'pezzi'], l: ['litro', 'litri'], sacchetto: ['sacchetto', 'sacchetti'], kg: ['kg', 'kg'] };
   function rifCfg() { return S.rifCfg || {}; }
-  function rifTipi() { var t = rifCfg().tipi; return Array.isArray(t) && t.length ? t : RIF_TIPI0; }
+  /* Azienda di Officina o Impianti che non ha mai salvato un elenco di rifiuti: vede quello del suo settore invece di quello nautico,
+     ma solo se tutto ciò che ha già segnato (rifiuti e ritiri) ha un tipo che esiste anche in quell'elenco. Altrimenti resta come prima. */
+  function rifTipiSettore() {
+    var FB = window.__NM_FB, L = FB && FB.rifiutiSettore ? FB.rifiutiSettore(settore()) : null;
+    if (!L || !Array.isArray(S.rif) || !Array.isArray(S.ritiri)) return null;
+    var ids = L.map(function (t) { return t.id; });
+    var okRif = S.rif.every(function (r) { return ids.indexOf(r.tipo) >= 0; });
+    var okRit = S.ritiri.every(function (x) { return (x.righe || []).every(function (r) { return ids.indexOf(r.tipo) >= 0; }); });
+    return okRif && okRit ? L : null;
+  }
+  function rifTipi() { var t = rifCfg().tipi; return Array.isArray(t) && t.length ? t : (rifTipiSettore() || RIF_TIPI0); }
   function rifTipo(id) { return rifTipi().find(function (t) { return t.id === id; }) || null; }
   function rifDitte() { var d = rifCfg().ditte || {}; return { d1: d.d1 || 'Erre Servizi', olio: d.olio || 'Ditta dell’olio' }; }
   function rifDittaNome(k) { return rifDitte()[k] || k || ''; }
