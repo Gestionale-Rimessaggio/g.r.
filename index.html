@@ -4056,9 +4056,35 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     [/pompa|sentin|galleggiant|autoclav|boiler|acqua dolce|doccia|\bwc\b|toilet|\bnere\b|serbatoi|frigo|condizionat|\bclima|\bgas\b|cucina|fornell|dissalator|rubinett|raccord|\btub[oi]\b|valvol|lavell/, 'Impianti di bordo'],
     [/elettr|plotter|\bgps|ecoscandagl|autopilot|batteri|cablagg|\bcav[oi]\b|strument|radar|\bvhf|\bais\b|\bluci\b|fanal|inverter|caricabatt|pannell|solar|tromba|tergicrist|stereo|display|sensor|fusibil|interrutt|staccabatt|quadro|\bled\b|antenn|\bpres[ae]\b|lampad|morsett/, 'Elettrico ed elettronica']
   ];
+  // Officina e Impianti: regole con le categorie del loro pacchetto di partenza (nm-fb.js, PACK_SETT). Nautica resta com'era.
+  // Se l'amministratore ha rinominato o tolto una categoria, catMap la porta all'alias o ad «Altro».
+  var CAT_RULES_SETT = {
+    officina: [
+      [/lavori interni|attrezzatur|ponte sollevator|inventario|riordin|pulizia (dell[’']|del )?(officina|magazzino)/, 'Lavori interni'],
+      [/revisione (del )?(motor|cambio|turbo|testata)/, 'Tagliando e motore'],
+      [/revision|collaudo|bollino|\bmct\b/, 'Revisione'],
+      [/diagnos|scanner|codici? (di )?error|lettura error|centralina|spia (motore|accesa|airbag|abs)/, 'Diagnosi'],
+      [/frenat|\bfren[oi]|pastigli|\bdisc[hoi]|ganasc|pinz[ae]|sospension|ammortizz|\bmolle?\b|stabilizzatric|silent ?block|cuscinett|semiasse|snodo|bracci[o]? oscillant|convergenza|assetto|campanatura|barra stabil/, 'Freni e sospensioni'],
+      [/gomm|pneumatic|equilibratur|\bruot[ae]\b|\bcerchi|foratur|deposito gomme|stagionale/, 'Gomme'],
+      [/\bclima|condizionat|aria condizionata|ricarica (del )?gas|compressore (dell[’']aria|aria|clima)|evaporator/, 'Climatizzazione'],
+      [/elettr|batteri|alternator|motorino|avviament|\bluci\b|\bfar[oi]\b|lampad|fusibil|cablagg|sensor|sonda lambda|candelett|autoradio|antifurto|tergicrist|\bcavi\b|alzacristall/, 'Elettrico ed elettronica'],
+      [/carrozz|paraurt|lamier|verniciat|vernic|ammaccatur|raddrizz|graff|parabrezza|cristall|lunotto|specchiett|portiera|sportello|cofano|stucc|lucidat|grandine/, 'Carrozzeria'],
+      [/tagliand|\bolio|filtr|motor|cinghi|distribuzion|candel|iniettor|frizione|cambio (olio|automatico|manuale)|turbo|marmitta|catalizzat|\bfap\b|\begr\b|radiator|raffreddament|termostat|pompa (acqua|carburante|olio)|guarnizion|testata|liquido/, 'Tagliando e motore']
+    ],
+    impianti: [
+      [/lavori interni|magazzino|inventario|riordin|attrezzatur|pulizia (del )?furgone/, 'Lavori interni'],
+      [/sopralluog|preventiv|\bmisur[ae]|rilievo|valutazion|\boffert|computo|progett/, 'Sopralluogo e preventivo'],
+      [/certificaz|dichiarazione di conformit|\bdi\.?co\b|libretto (di )?impiant|bollino|messa a terra|denuncia|attestat|conformit/, 'Certificazioni'],
+      [/pronto intervento|urgent|emergenz|allagament|\bfuga\b|disotturaz|otturat|intasat|senza (acqua|corrente|luce|riscaldamento|gas)|cortocircuit/, 'Pronto intervento'],
+      [/install|montaggio|\bposa\b|nuov[oa] impiant|sostituzione (della |del |dello |di )?(caldaia|boiler|scaldabagno|condizionat|climatizzat|pompa di calore|termosifon|radiator|quadro)|allacci|predisposizion|realizzazion/, 'Installazione'],
+      [/manutenzion|tagliand|controllo|pulizia|spurgo|analisi (dei )?fum|\bfumi\b|taratur|revision|verifica|igienizz|sanificaz|disincrostaz|\bfiltri|bruciator|addolcitor|stagional|ordinaria/, 'Manutenzione'],
+      [/riparaz|ripar[ao]|guast|sostituzion|rottur|perdit|rubinett|sifone|sciacquone|cassetta|valvol|\brott[oa]\b|non (funziona|parte|scalda|raffredda)|ripristin|saldatur|\btub[oi]\b|tubazion|\bpres[ae]\b|interruttor|differenzial|lampadin|plafonier|serratur|termostat|miscelator|flessibil/, 'Riparazione']
+    ]
+  };
   function guessCat(t) {
     t = String(t || '').toLowerCase();
-    for (var i = 0; i < CAT_RULES.length; i++) if (CAT_RULES[i][0].test(t)) return catMap(CAT_RULES[i][1]);
+    var R = CAT_RULES_SETT[settore()] || CAT_RULES;
+    for (var i = 0; i < R.length; i++) if (R[i][0].test(t)) return catMap(R[i][1]);
     return 'Altro';
   }
   // Categorie modificabili dall'amministratore (Altro › Categorie). Quelle rinominate o tolte restano come
