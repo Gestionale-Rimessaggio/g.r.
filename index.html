@@ -14368,7 +14368,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
       r('Barca', [b.nome, b.modello, b.immatricolazione].filter(Boolean).join(' · ')) + r('Proprietario', [b.proprietario, b.telefono].filter(Boolean).join(' · ')) + r('Km', vbKmTxt(v)) + r('Ore', vbOreTxt(v)) + r('Carburante', vbCarbTxt(v)) + r('Chiavi consegnate', vbChiaviTxt(v)) +
       r(vbOf_() ? 'Nel veicolo' : 'A bordo', (v.bordo || []).concat(v.bordoAltro ? [v.bordoAltro] : []).join(', ') || '—') + r(v.tipo === 'uscita' ? 'Danni o differenze' : 'Danni già presenti', v.danni || 'nessuno') + r('Note', v.note) + '</table>' +
       (v.firma ? '<p style="margin:0 0 1mm">Firma del cliente</p><img src="' + esc(v.firma) + '" alt="Firma del cliente" style="height:28mm;width:auto;border-bottom:1px solid #000;margin-bottom:5mm;break-inside:avoid">' : '') +
-      (ids.length ? '<div class="fg">' + ids.map(function (id) { var s = blobSrc(id); return vuota.test(s) ? '' : '<img src="' + s + '" alt="">'; }).join('') + '</div>' : '') +
+      (ids.length ? '<div class="fg">' + ids.map(function (id) { var s = blobSrc(id); return vuota.test(s) || !/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(s) ? '' : '<img src="' + esc(s) + '" alt="">'; }).join('') + '</div>' : '') +
       '<p style="margin:6mm 0 0;text-align:right;font-size:8pt;color:#888">gestito con Kardan</p>' +
       '<script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script></body></html>'));
     win.document.close();
