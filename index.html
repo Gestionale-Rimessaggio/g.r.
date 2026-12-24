@@ -1466,7 +1466,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     [/parabord|\bcim[ae]\b|grill|moschett|bottoni|ancor|catena|cuscin|tendalin|\btel[oi]\b|copertur|\bbitt|scalett|passerell|torcia|giubbott|estintor|razz|tessut|\bskai|sunbrella/, 'accessorio']
   ];
   function guessTipo(n) { n = String(n || '').toLowerCase(); for (var i = 0; i < TIPO_RULES.length; i++) if (TIPO_RULES[i][0].test(n)) return TIPO_RULES[i][1]; return ''; }
-  function guessProdCat(n) { var c = guessCat(n); return c === 'Altro' || c === 'Gestione cantiere' || c === 'Lavori interni' ? '' : c; }
+  function guessProdCat(n) { var c = settore() === 'impianti' ? '' : guessCat(n); return c === 'Altro' || c === 'Gestione cantiere' || c === 'Lavori interni' ? '' : c; }
   function catInterna() { return CATEGORIE.indexOf('Gestione cantiere') < 0 && CATEGORIE.indexOf('Lavori interni') >= 0 ? 'Lavori interni' : 'Gestione cantiere'; } // i lavori senza barca: negli altri settori «Lavori interni»
   function tipoLabel(k) { var t = TIPI_ART.find(function (x) { return x[0] === k; }); return t ? t[1] : ''; }
 
@@ -4076,7 +4076,8 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
       [/sopralluog|preventiv|\bmisur[ae]|rilievo|valutazion|\boffert|computo|progett/, 'Sopralluogo e preventivo'],
       [/certificaz|dichiarazione di conformit|\bdi\.?co\b|libretto (di )?impiant|bollino|messa a terra|denuncia|attestat|conformit/, 'Certificazioni'],
       [/pronto intervento|urgent|emergenz|allagament|\bfuga\b|disotturaz|otturat|intasat|senza (acqua|corrente|luce|riscaldamento|gas)|cortocircuit/, 'Pronto intervento'],
-      [/install|montaggio|\bposa\b|nuov[oa] impiant|sostituzione (della |del |dello |di )?(caldaia|boiler|scaldabagno|condizionat|climatizzat|pompa di calore|termosifon|radiator|quadro)|allacci|predisposizion|realizzazion/, 'Installazione'],
+      [/guast|non (funziona|parte|scalda|raffredda)|\brott[oa]\b/, 'Riparazione'],
+      [/install|montaggio|\bposa\b|nuov[oa] impiant|impianto nuovo|sostituzione (della |del |dello |di )?(caldaia|boiler|scaldabagno|condizionat|climatizzat|pompa di calore|termosifon|radiator|quadro)|allacci|predisposizion|realizzazion/, 'Installazione'],
       [/manutenzion|tagliand|controllo|pulizia|spurgo|analisi (dei )?fum|\bfumi\b|taratur|revision|verifica|igienizz|sanificaz|disincrostaz|\bfiltri|bruciator|addolcitor|stagional|ordinaria/, 'Manutenzione'],
       [/riparaz|ripar[ao]|guast|sostituzion|rottur|perdit|rubinett|sifone|sciacquone|cassetta|valvol|\brott[oa]\b|non (funziona|parte|scalda|raffredda)|ripristin|saldatur|\btub[oi]\b|tubazion|\bpres[ae]\b|interruttor|differenzial|lampadin|plafonier|serratur|termostat|miscelator|flessibil/, 'Riparazione']
     ]
