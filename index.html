@@ -8509,7 +8509,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     var nb = S.boats.filter(function (b) { return !b._del; }).length;
     return [
       ['Nome, colori e logo dell’azienda', !aspNuovo(), '<button type="button" class="btn sec" data-act="tab" data-tab="aspetto">Aspetto dell’app</button>'],
-      ['Il porto o il piazzale', !sezOn('porto') || Object.keys(S.posti || {}).length > 0 || !!S.portoMio || (S.mezzi || []).length > 0, '<button type="button" class="btn sec" data-act="tab" data-tab="mappa">Mappa</button>'],
+      [naut() ? 'Il porto o il piazzale' : settore() === 'officina' ? 'Il piazzale' : 'La sede o il capannone', !sezOn('porto') || Object.keys(S.posti || {}).length > 0 || !!S.portoMio || (S.mezzi || []).length > 0, '<button type="button" class="btn sec" data-act="tab" data-tab="mappa">Mappa</button>'],
       ['Fai entrare i colleghi', nP >= 2, '<button type="button" class="btn sec" data-act="fb" data-k="utenti">Utenti e permessi</button>'],
       ['Almeno 3 barche' + (nb && nb < 3 ? ' (ora ' + nb + ')' : ''), nb >= 3, '<button type="button" class="btn sec" data-act="new-boat">Aggiungi barca</button>'],
       ['Il primo lavoro', (S.lavoriAll || S.lavori || []).some(function (l) { return !l._del; }), '<button type="button" class="btn sec" data-act="tab" data-tab="lavori">Lavorazioni</button>'],
@@ -11452,6 +11452,11 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
       ['diviso in Officina, Barche e clienti, Cantiere e Amministrazione', 'diviso in ' + G], ['scheda della barca creata', 'scheda del' + (N[0] === 'veicolo' ? ' veicolo' : ' cliente') + ' creata'],
       ['tutto il cantiere', 'tutta l’' + X], ['collegati a lei', 'collegati a lui'], ['la «barca', 'il «' + N[0]]
     ].concat(F);
+    function SC(a, o, i) { return [a, OF ? o : i]; }
+    // Primi passi (prova vera del 25/12/2026): ogni mestiere legge il suo; mai nomi o dati scritti dall'utente
+    F = [
+      SC('La prima scadenza \\(tagliando, assicurazione…\\)', 'La prima scadenza (tagliando, assicurazione…)', 'La prima scadenza (controllo fumi, contratto…)')
+    ].concat(F);
     out.push([/Gestionale Rimessaggio/g, 'Gestionale']);
     [['gestionale rimessaggio', 'gestionale'], ['all’alaggio e al varo', 'all’arrivo e alla riconsegna']].concat(F).forEach(function (x) { add(x[0], x[1]); });
     /* ---- barca / barche, con articoli e aggettivi prima ---- */
@@ -11526,7 +11531,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
   }
   function vocApplica(regole, s) { for (var i = 0; i < regole.length; i++) s = s.replace(regole[i][0], regole[i][1]); return s; }
   var VOC = { set: 'nautica', R: null, obs: null };
-  var VOC_T = /barc|cantier|rimessagg|antivegetativ|travel lift|a bordo|ore motore|ore dei motori|alaggio|collegati a lei|tendalini|chiedere il varo|onsegnat|comprata|ripartita|trovi qui|varo|vari del giorno|porto e rifiuti|carena|porto spento|fuoribordo|velaio|zattera|gommone|nautica rossi|yamaha|vele e|porto|pontile|elica|prendisole|di bordo|tender|boatlift|baglio|invernaggio|vari chiesti/i;
+  var VOC_T = /barc|cantier|rimessagg|antivegetativ|travel lift|a bordo|ore motore|ore dei motori|alaggio|collegati a lei|tendalini|chiedere il varo|onsegnat|comprata|ripartita|trovi qui|varo|vari del giorno|porto e rifiuti|carena|porto spento|fuoribordo|velaio|zattera|gommone|nautica rossi|yamaha|vele e|porto|pontile|elica|prendisole|di bordo|tender|boatlift|baglio|invernaggio|vari chiesti|assicurazione…/i;
   var VOC_ATTR = ['placeholder', 'aria-label', 'title', 'alt'];
   var VOC_SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, NOSCRIPT: 1, CODE: 1, svg: 1, SVG: 1 };
   function vocT(t) { return VOC.R && t && VOC_T.test(t) ? vocApplica(VOC.R, String(t)) : t; } // anche per Excel, finestre e titoli
@@ -12810,7 +12815,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     if (V.tab === 'home') { var slot = $('#logo-slot'); if (slot) slot.appendChild(LOGO_IMG); }
   }
   function renderTabs() {
-    var items = [['home', 'Home', I.home], ['scheda', 'Scheda lavoro', I.clip], ['lavori', 'Lavorazioni', I.wrench], ['calendario', 'Calendario', I.cal], ['barche', 'Barche', I.boat], ['altro', 'Altro', I.more]];
+    var items = [['home', 'Home', I.home], ['scheda', 'Scheda lavoro', I.clip], ['lavori', 'Lavorazioni', I.wrench], ['calendario', 'Calendario', I.cal], ['barche', S.status === 'ready' ? 'Barche' : 'Elenco', I.boat], ['altro', 'Altro', I.more]]; // prima dell’accesso non si sa ancora il settore: parola neutra
     if (cliMansione() && !S.boats.length) items = items.filter(function (x) { return x[0] !== 'barche'; }); // clienti solo nella mansione: niente schede
     var cur = ALTRO.indexOf(V.tab) >= 0 || V.tab === 'inventario' ? 'altro' : V.tab;
     $('#tabs').innerHTML = '<div class="tabs-inner">' + items.map(function (it) {
@@ -12919,7 +12924,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     if (fid) { try { sel = [ae.selectionStart, ae.selectionEnd]; } catch (e) { sel = null; } }
     var html;
     if (S.status === 'absent') html = '<div class="notice" style="margin-top:14px">I dati del registro si aprono solo da Claude, con il tuo account. Apri il link della pagina da claude.ai o dall’app Claude per vedere e salvare barche, lavori e scadenze.</div>';
-    else if (S.status === 'loading') html = '<div class="notice" style="margin-top:14px">Carico barche, lavori e scadenze…</div>';
+    else if (S.status === 'loading') html = '<div class="notice" style="margin-top:14px">Carico i dati, i lavori e le scadenze…</div>';
     else if (wizOn()) html = viewWizard();
     else html = ({ emergenze: viewEmergenze, reperibilita: viewReperibilita, notecolleghi: viewNoteColleghi, segnala: viewSegnala, rubrica: viewRubrica, richiestecl: viewRichiesteCl, vernice: viewVernice, arrivi: viewArrivi, controllodati: viewControlloDati, telefonate: viewTelefonate, chiavi: viewChiavi, fuoriuso: viewFuoriUso, controllo: viewControllo, programma: viewProgramma, pannello: viewPannello, riepiloghi: viewRiepiloghi, batterie: viewBatterie, mappa: viewMappa, altro: viewAltro, backup: viewBackup, vari: viewVari, magazzino: viewMagazzino, preventivi: viewPreventivi, assenze: viewAssenze, misure: viewMisure, notifiche: viewNotifiche, categorie: viewCategorie, aspetto: viewAspetto, inventario: viewInventario, rifiuti: viewRifiuti, scadcantiere: viewScadCantiere, ore: viewOre, checklist: viewChecklist, operazioni: viewOperazioni, giro: viewGiro, ditte: viewDitte, home: viewHome, scheda: viewScheda, scadenze: viewScadenze, calendario: viewCalendario, lavori: viewLavori, barche: function () { return V.boatId ? viewBoat() : viewBarche(); } })[V.tab]();
     if (TAB.as && S.status === 'ready') html = tabBar() + html;
