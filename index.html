@@ -10149,7 +10149,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
   /* ---------- Batterie delle barche ferme ---------- */
   function battDays() { var g = S.battCfg && num(S.battCfg.giorni); return g && g > 0 ? g : 30; }
   function lastCarica(bid) { return S.cariche.filter(function (c) { return c.barcaId === bid; }).sort(function (a, c) { return String(c.data || '').localeCompare(String(a.data || '')) || String(c.creato || '').localeCompare(String(a.creato || '')); })[0] || null; }
-  function battBoats() { return S.boats.filter(function (b) { return b.stato !== 'In acqua' && num(b.batterie) !== 0; }); }
+  function battBoats() { var off = settore() === 'officina'; return S.boats.filter(function (b) { return (off ? b.stato === 'In rimessaggio' : b.stato !== 'In acqua') && num(b.batterie) !== 0; }); } // Officina: solo i veicoli in deposito (moto, camper), non le auto in lavorazione
   function battDue() { var g = battDays(); return battBoats().filter(function (b) { if (!(num(b.batterie) > 0)) return false; var c = lastCarica(b.id); return !c || -daysUntil(c.data) >= g; }); }
   // ogni batteria è una riga con numero (o matricola) e descrizione; «batterie» resta il conteggio
   function battList(b) { return (Array.isArray(b.batterieList) ? b.batterieList : []).filter(function (x) { return x && (x.num || x.desc); }); }
@@ -10165,8 +10165,8 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
   }
   function viewBatterie() {
     var list = battBoats().sort(function (a, c) { var ia = battInfo(a), ic = battInfo(c); return (ic.late ? 1 : 0) - (ia.late ? 1 : 0) || (ic.d == null ? 1e6 : ic.d) - (ia.d == null ? 1e6 : ia.d); });
-    var h = '<p class="context" style="margin-top:12px">Barche in rimessaggio e in lavorazione: segna quando caricate o controllate le batterie. In cima quelle ferme da più tempo.</p>';
-    if (!list.length) return h + '<div class="notice">Nessuna barca a terra.</div>';
+    var h = '<p class="context" style="margin-top:12px">' + (settore() === 'officina' ? 'Moto, camper e altri veicoli in deposito: segna quando hai caricato o controllato le batterie. In cima quelli fermi da più tempo.' : 'Barche in rimessaggio e in lavorazione: segna quando caricate o controllate le batterie. In cima quelle ferme da più tempo.') + '</p>';
+    if (!list.length) return h + '<div class="notice">' + (settore() === 'officina' ? 'Nessun veicolo in deposito con batterie.' : 'Nessuna barca a terra.') + '</div>';
     var due = list.filter(function (b) { return battInfo(b).late; }), rest = list.filter(function (b) { return !battInfo(b).late; });
     if (due.length) h += secH('Da caricare (' + due.length + ')') + '<div class="group">' + due.map(battRow).join('') + '</div>';
     if (rest.length) h += secH('Le altre (' + rest.length + ')') + '<div class="group">' + rest.map(battRow).join('') + '</div>';
@@ -11349,7 +11349,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
   var SETT_IC = { nautica: I.boat, officina: svg('<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>'), impianti: I.users };
   var SETT_NOMI = { nautica: 'Nautica', officina: 'Officina', impianti: 'Impianti e artigiani' };
   // sezioni solo nautiche: negli altri settori spariscono (anche da Aspetto dell'app); il gestore può comunque darle «Sempre accesa»
-  var SETT_NO = { officina: ['porto', 'portomio', 'postogiusto', 'vari', 'batterie', 'giro', 'meteo', 'operazioni', 'vernice'],
+  var SETT_NO = { officina: ['porto', 'portomio', 'postogiusto', 'vari', 'giro', 'meteo', 'operazioni', 'vernice'],
     impianti: ['porto', 'portomio', 'postogiusto', 'vari', 'batterie', 'giro', 'meteo', 'operazioni', 'vernice', 'verbale', 'deposito', 'effetto', 'tempimani'] };
   var STATI_SETT = { officina: ['In rimessaggio', 'In lavorazione', 'Consegnata'] }; // si salvano come in Nautica, si leggono «In deposito», «Consegnato»
   var TIPI_SETT = { officina: ['Auto', 'Moto', 'Camper', 'Furgone', 'Macchina agricola', 'Altro'], impianti: ['Privato', 'Azienda', 'Condominio', 'Ente', 'Altro'] };
@@ -11496,7 +11496,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
       SC('es\\. Tagliando motore', 'es. Tagliando motore', 'es. Manutenzione caldaia'),
       SC('per esempio il tagliando di un motore', 'per esempio il tagliando di un motore', 'per esempio una manutenzione completa'),
       SC('es\\. quando è pronta la barca, preventivo tagliando', 'es. quando è pronta la barca, preventivo tagliando', 'es. quando passate a controllare la caldaia, preventivo manutenzione'),
-      SC('Ditta dell’olio', 'Ditta dell’olio', 'Seconda ditta'), SC('ditta dell’olio', 'ditta dell’olio', 'seconda ditta'),
+      SC('Ditta dell’olio', 'Ditta dell’olio', 'Ditta per gli altri rifiuti'), SC('ditta dell’olio', 'ditta dell’olio', 'ditta per gli altri rifiuti'),
       SC('ore dei motori, carburante', 'km, carburante', 'ore di funzionamento, carburante'),
       SC('Vernici, resine, stucchi aperti', 'Vernici, solventi, stucchi aperti', 'Vernici, siliconi, schiume aperti'),
       SC('vernici e resine aperte', 'vernici e solventi aperti', 'vernici e siliconi aperti'),
@@ -12023,7 +12023,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
       ['programma', I.plan, 'ok', 'Programma', 'Chi fa cosa oggi e domani, su quale barca', progOpenCount(todayISO()) ? '<span class="pill acc">' + progOpenCount(todayISO()) + ' oggi</span>' : ''],
       ['pannello', I.chart, '', 'Pannello', 'Ore, tempi dei servizi, cantiere e porto, magazzino: tutto in una pagina', ''],
       ['riepiloghi', I.chart, 'acc', 'Riepiloghi', 'Scadenze, magazzino, porto e rifiuti in numeri e tabelle', ''],
-      ['batterie', I.batt, 'soon', 'Batterie', 'Quante batterie ha ogni barca e quando le avete caricate', battDue().length ? '<span class="pill soon">' + battDue().length + ' da caricare</span>' : ''],
+      ['batterie', I.batt, 'soon', settore() === 'officina' ? 'Batterie dei veicoli' : 'Batterie', settore() === 'officina' ? 'Moto e camper in deposito: quando hai caricato le batterie' : 'Quante batterie ha ogni barca e quando le avete caricate', battDue().length ? '<span class="pill soon">' + battDue().length + ' da caricare</span>' : ''],
       ['giro', I.wind, 'late', 'Giro di controllo', 'Dopo il vento forte: teli, cavalletti e cinghie delle barche a terra', (S.giri || []).some(function (g) { return g.stato === 'aperto'; }) ? '<span class="pill soon">in corso</span>' : ''],
       ['ditte', I.truck, 'acc', 'Ditte esterne', 'Velaio, tappezziere, elettricista…: referente, telefono, email e cosa hanno di vostro', lfList().length ? '<span class="pill soon">' + lfList().length + ' lavori fuori</span>' : ''],
       ['vari', I.updown, 'vio', 'Vari e alaggi', 'Uscite e rientri in acqua programmati', vN ? '<span class="pill vio">' + vN + ' in settimana</span>' : ''],
@@ -12052,12 +12052,13 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
       ['notecolleghi', I.clip, 'acc', 'Note ai colleghi', 'Una nota per un collega, anche su una barca, con «letto»', (ncDaLeggere().length ? '<span class="pill acc">' + ncDaLeggere().length + ' da leggere</span>' : '')],
       ['reperibilita', I.tel, 'vio', 'Reperibilità', 'Chi risponde al telefono nei fine settimana e nei festivi', (repDi(todayISO()) ? '<span class="pill">' + esc(nameOf(repDi(todayISO()).uid)) + '</span>' : '')],
       ['emergenze', I.cross, 'late', 'Emergenze', 'Numeri da chiamare, punto di raccolta e cassetta di primo soccorso', (emKitDaFare().length ? '<span class="pill soon">' + emKitDaFare().length + ' da controllare</span>' : '')],
-      ['backup', I.dl, 'ok', 'Copia dei dati', 'Scarica una copia di tutto o recupera ciò che è stato cancellato', '']
+      S.isOwner ? ['backup', I.dl, 'ok', 'Copia dei dati', 'Scarica una copia di tutto o recupera ciò che è stato cancellato', ''] : null
     ];
-    rows = rows.filter(function (r) { return r && sezOn(r[0]) && (r[0] !== 'richiestecl' || rqcOn()); });
+    var inTab = typeof TAB !== 'undefined' && !!TAB.as; // tablet condiviso dopo il PIN: niente copia dei dati, aspetto o account
+    rows = rows.filter(function (r) { return r && sezOn(r[0]) && (r[0] !== 'richiestecl' || rqcOn()) && !(inTab && (r[0] === 'backup' || r[0] === 'aspetto')); });
     if (!sezOn('porto')) rows.forEach(function (r) { if (r[0] === 'mappa') { r[3] = 'Mappa del cantiere'; r[4] = mapLibera() ? 'La pianta del cantiere in scala' : 'Piazzale e capannone in scala'; r[5] = ''; } });
     var fbRows = window.__NM_FB && window.__NM_FB.altroRows ? window.__NM_FB.altroRows() : [];
-    fbRows.forEach(function (r) { rows.push(['fb:' + r[0], I[r[1]] || I.list, r[2] || '', r[3], r[4], r[5] || '']); });
+    fbRows.forEach(function (r) { if (inTab && (r[0] === 'account' || r[0] === 'utenti' || r[0] === 'cestino')) return; rows.push(['fb:' + r[0], I[r[1]] || I.list, r[2] || '', r[3], r[4], r[5] || '']); });
     return rows;
   }
   // Altro riordinabile: ogni amministratore ha il suo ordine (layout_<uid>.altro), separato da quello del menù del computer
@@ -12124,7 +12125,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
   }
 
   function viewBackup() {
-    if (!S.canWrite) return '<div class="notice" style="margin-top:14px">Copia e ripristino dei dati sono riservati a chi può modificare l’app.</div>';
+    if (!S.isOwner) return '<div class="notice" style="margin-top:14px">Copia e ripristino dei dati sono riservati all’amministratore.</div>';
     var inf = S.bkInfo, c = bkCounts(), h = '';
     var save = S.dl === null
       ? '<p class="cap" style="margin:6px 0 0">Da qui non si possono scaricare file: apri l’app da claude.ai o dall’app Claude.</p>'
@@ -12857,7 +12858,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
   function vistaNome() {
     if (V.tab === 'barche' && V.boatId && boatById(V.boatId)) return 'la barca ' + (boatById(V.boatId).nome || 'senza nome');
     if (V.tab === 'mappa') return M.area === 'porto' ? 'Porto' : 'Mappa del cantiere';
-    return V.tab === 'home' ? 'Home' : TITOLI[V.tab] || V.tab;
+    return V.tab === 'home' ? 'Home' : (V.tab === 'batterie' && settore() === 'officina') ? 'Batterie dei veicoli' : TITOLI[V.tab] || V.tab;
   }
   var HELP_BTN = '<button type="button" class="icon-btn help" data-act="guida" aria-label="Guida all’app">';
   function renderTop() {
