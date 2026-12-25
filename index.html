@@ -3104,9 +3104,9 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     var d = media(sc.filter(function (x) { return !isT(x); }).map(lvl)); if (d != null) v.push(['Scadenze e documenti', d, 'sc']);
     var oggi = todayISO(), la = S.lavori.filter(function (l) { return l.barcaId === b.id && l.stato !== 'fatto' && !l.annullata && l.fonte !== 'scheda'; });
     if (la.length) v.push(['Lavori nei tempi', Math.round(100 * la.filter(function (l) { var z = sbLavDate(l).z; return !z || z >= oggi; }).length / la.length), 'la']);
-    if (b.stato !== 'In acqua' || num(b.batterie) > 0) { var bi = battInfo(b); if (bi.n > 0) v.push(['Batterie', bi.d == null ? 0 : bi.late ? Math.max(0, 100 - (bi.d - battDays() + 1) * 5) : 100, 'at']); }
+    if (naut() && (b.stato !== 'In acqua' || num(b.batterie) > 0)) { var bi = battInfo(b); if (bi.n > 0) v.push(['Batterie', bi.d == null ? 0 : bi.late ? Math.max(0, 100 - (bi.d - battDays() + 1) * 5) : 100, 'at']); }
     var at = S.attr.filter(function (x) { return x.barcaId === b.id && x.stato; }).map(function (x) { return x.stato === 'buono' ? 100 : x.stato === 'sistemare' ? 50 : 0; });
-    if (at.length) v.push(['Attrezzatura', media(at), 'at']);
+    if (naut() && at.length) v.push(['Attrezzatura', media(at), 'at']);
     return { voci: v, tot: media(v.map(function (x) { return x[1]; })) };
   }
   /* ---------- Dotazioni e documenti obbligatori a bordo (idea 3.23, da HullHub) ----------
@@ -3218,10 +3218,10 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
   function sbAvvisi(b) {
     var a = [], oggi = todayISO();
     openScad(b.id).forEach(function (x) { if (x.i.level !== 'ok') a.push([x.i.level, x.s.tipo || 'Scadenza', x.i.text, 'sc']); });
-    if (b.stato !== 'In acqua' || num(b.batterie) > 0) { var bi = battInfo(b); if (bi.late) a.push(['late', 'Batterie da caricare', bi.txt, 'at']); }
+    if (naut() && (b.stato !== 'In acqua' || num(b.batterie) > 0)) { var bi = battInfo(b); if (bi.late) a.push(['late', 'Batterie da caricare', bi.txt, 'at']); }
     var dst = doStato(b);
     dst.manca.forEach(function (x) { a.push(['late', x, 'manca a bordo', 'at']); }); dst.scaduto.forEach(function (x) { a.push(['late', x[0], 'scaduta il ' + fmtDate(x[1]), 'at']); }); dst.scade.forEach(function (x) { a.push(['soon', x[0], 'scade il ' + fmtDate(x[1]), 'at']); });
-    S.attr.filter(function (x) { return x.barcaId === b.id && (x.stato === 'sistemare' || x.stato === 'sostituire'); }).forEach(function (x) { a.push([x.stato === 'sostituire' ? 'late' : 'soon', attrLabel(x), x.stato === 'sostituire' ? 'da sostituire' : 'da sistemare', 'at']); });
+    if (naut()) S.attr.filter(function (x) { return x.barcaId === b.id && (x.stato === 'sistemare' || x.stato === 'sostituire'); }).forEach(function (x) { a.push([x.stato === 'sostituire' ? 'late' : 'soon', attrLabel(x), x.stato === 'sostituire' ? 'da sostituire' : 'da sistemare', 'at']); });
     S.lavori.filter(function (l) { return l.barcaId === b.id && l.stato !== 'fatto' && !l.annullata && l.fonte !== 'scheda'; }).forEach(function (l) {
       var z = sbLavDate(l).z; if (z && z < oggi) a.push(['late', l.titolo || 'Lavoro', (l.fuori && l.fuori.ditta && !l.fuori.rientrato ? 'non ancora rientrato da ' + l.fuori.ditta : 'doveva finire il ' + fmtDate(z)), 'la']);
     });
