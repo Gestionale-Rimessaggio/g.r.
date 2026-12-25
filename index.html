@@ -4318,7 +4318,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
   function crStop() { return S.db.collection('cronometri').doc(S.myId).set({ utente: S.myId, inizio: null, modificato: new Date().toISOString() }); }
   function crAnnulla() {
     var c = crMine(); if (!c) return;
-    openSheet({ title: 'Annulla il cronometro', submitLabel: 'Annulla', body: '<p class="context">' + esc(crDove(c)) + (c.titolo ? ' · ' + esc(c.titolo) : '') + ', avviato ' + esc(crDa(c)) + '. Il tempo segnato (' + crHm(crMs(c)) + ') non diventa una mansione.</p>',
+    openSheet({ title: 'Annulla il cronometro', submitLabel: 'Annulla', closeLabel: 'Indietro', body: '<p class="context">' + esc(crDove(c)) + (c.titolo ? ' · ' + esc(c.titolo) : '') + ', avviato ' + esc(crDa(c)) + '. Il tempo segnato (' + crHm(crMs(c)) + ') non diventa una mansione.</p>',
       onSubmit: async function () { var ok = await w(crStop); if (ok) { toast('Cronometro annullato'); render(); } return ok; } });
   }
   function crFine() {
@@ -13750,7 +13750,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     SHEET.foto = (o.foto || []).slice();
     var del = o.onDelete ? '<div class="danger-zone"><button type="button" class="btn danger-ghost" data-act="ask-del" id="ask-del">' + esc(o.deleteLabel || 'Elimina') + '</button>' +
       '<div id="del-confirm" hidden><p>' + esc(o.deleteText || 'Vuoi eliminarlo definitivamente?') + '</p>' + (window.GT ? '<div data-gt-slide="Scorri per eliminare" data-gt-danger="1" data-gt-ev="del"></div><div class="acts"><button type="button" class="btn sec" data-act="cancel-del">Annulla</button></div>' : '<div class="acts"><button type="button" class="btn sec" data-act="cancel-del">Annulla</button><button type="button" class="btn danger" data-act="do-del">Elimina definitivamente</button></div>') + '</div></div>' : '';
-    var head = '<div class="sheet-head"><button type="button" class="link" data-act="close-sheet">' + (o.menu ? 'Chiudi' : 'Annulla') + '</button><h3>' + esc(o.title) + '</h3>' +
+    var head = '<div class="sheet-head"><button type="button" class="link" data-act="close-sheet">' + (o.menu ? 'Chiudi' : (o.closeLabel || 'Annulla')) + '</button><h3>' + esc(o.title) + '</h3>' +
       (o.menu || (o.slide && window.GT) ? '<span style="width:52px"></span>' : '<button type="submit" class="link save" id="sheet-save">' + esc(o.submitLabel || 'Salva') + '</button>') + '</div>';
     $('#sheet-root').innerHTML = '<div class="sheet-wrap" id="sheet-wrap"><form class="sheet" id="sheet-form" autocomplete="off">' + head +
       '<div class="sheet-body">' + dettaBar(o) + o.body + '<p class="form-err" id="form-err" hidden></p>' + (o.slide && window.GT ? '<div data-gt-slide="' + esc(o.slide) + '"' + (o.slideDanger ? ' data-gt-danger="1"' : '') + ' data-gt-ev="submit"></div>' : '') + del + '</div></form></div>';
