@@ -12876,7 +12876,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
         (S.canWrite && S.status === 'ready' && M.area !== 'porto' ? '<button type="button" class="icon-btn" data-act="m-cfg" aria-label="' + (mapLibera() ? 'Planimetria del cantiere' : 'Misure del cantiere') + '">' + I.ruler + '</button>' : '') + '</div>';
       return;
     }
-    var titles = TITOLI;
+    var titles = settore() === 'officina' ? Object.assign({}, TITOLI, { batterie: 'Batterie dei veicoli' }) : TITOLI;
     var late = S.status === 'ready' ? lateCount() : 0;
     var left = V.tab === 'home' ? '<button type="button" class="icon-btn" data-act="tab" data-tab="scadenze" aria-label="Scadenze scadute: ' + late + '">' + I.bell + (late ? '<span class="dot">' + late + '</span>' : '') + '</button>'
       : V.tab === 'inventario' ? '<button type="button" class="icon-btn blue" data-act="tab" data-tab="magazzino" aria-label="Torna al magazzino">' + I.back + '</button>'
