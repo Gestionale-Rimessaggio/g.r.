@@ -8599,7 +8599,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
       var f = UNDO.fn; UNDO.fn = null; t.hidden = true; if (!f) return;
       try { await f(); toast('Annullato: è tornato com’era'); } catch (e) { toast(e && e.avviso ? e.avviso : 'Non sono riuscito ad annullare', true); }
     };
-    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.hidden = true; UNDO.fn = null; }, 8000);
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.hidden = true; UNDO.fn = null; }, 10000);
   }
 
   // 1.28 Effetto sulla barca: ogni lavorazione aperta dice cosa comporta (nessun effetto, funziona con un limite, non può uscire, ferma)
