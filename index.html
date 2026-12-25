@@ -856,7 +856,10 @@ a.btn { text-decoration: none; }
 
 /* Tabelle e riepiloghi */
 .pc-only { display: none; }
-.tb-wrap { overflow-x: auto; }
+.tb-wrap, .group.tb-wrap { overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--accent) transparent; /* ombra ai lati quando la tabella scorre: segno che c'è altro da vedere */
+  background: linear-gradient(to right, var(--card), var(--card)) left center / 28px 100% no-repeat local, linear-gradient(to left, var(--card), var(--card)) right center / 28px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, color-mix(in srgb, var(--accent) 55%, transparent), transparent) left center / 18px 100% no-repeat scroll, radial-gradient(farthest-side at 100% 50%, color-mix(in srgb, var(--accent) 55%, transparent), transparent) right center / 18px 100% no-repeat scroll, var(--card); }
+.tb-wrap::-webkit-scrollbar { height: 8px; } .tb-wrap::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 4px; }
 .tb { width: 100%; border-collapse: collapse; font-size: .9rem; }
 .tb th { text-align: left; font-weight: 600; color: var(--muted); font-size: .72rem; letter-spacing: .04em; text-transform: uppercase; padding: 11px 12px; background: color-mix(in srgb, var(--cell) 55%, transparent); border-bottom: 1px solid var(--pop-line); white-space: nowrap; }
 .tb td { padding: 10px 12px; border-bottom: 1px solid rgba(80, 120, 170, .15); white-space: nowrap; }
