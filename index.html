@@ -4112,7 +4112,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
      tipi di scadenze e rifiuti preparati dal gestore (pacchetto/attuale, in nm-fb.js). Una volta sola: lo segna in impostazioni/pacchetto. */
   // negli altri settori i tipi proposti sono i loro (quelli nautici restano solo se già scritti in una scadenza)
   var TIPI_SCAD_SETT = { officina: ['Tagliando', 'Revisione', 'Cambio gomme', 'Assicurazione', 'Bollo', 'Cinghia di distribuzione', 'Ricarica clima', 'Fine deposito gomme'],
-    impianti: ['Manutenzione caldaia', 'Controllo fumi', 'Manutenzione condizionatore', 'Verifica impianto elettrico', 'Verifica messa a terra', 'Estintori', 'Fine contratto di manutenzione', 'Garanzia'] };
+    impianti: ['Manutenzione caldaia', 'Controllo fumi', 'Manutenzione condizionatore', 'Verifica impianto elettrico', 'Verifica messa a terra', 'Estintori', 'Prova luci di emergenza', 'Fine contratto di manutenzione', 'Garanzia'] };
   function tipiScad() {
     var x = S.pacCfg && !S.pacCfg._del && Array.isArray(S.pacCfg.tipiScadenza) ? S.pacCfg.tipiScadenza : [], base = TIPI_SCAD_SETT[settore()];
     if (base) return base.concat(x.filter(function (t) { return base.indexOf(t) < 0 && TIPI_SCADENZA.indexOf(t) < 0; }));
@@ -13514,6 +13514,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
       'Dopo qualche servizio il tempo stimato si aggiorna da solo con la media dei tempi veri.'] },
     scadenze: { t: 'Scadenze', p: 'Tagliandi, antivegetativa, assicurazioni, contratti e dotazioni di sicurezza delle barche.', li: [
       'Una scadenza può essere a data, a ore motore (a chilometri, in Officina) o tutte e due, e può ripetersi.',
+      settore() === 'impianti' ? 'La «Prova luci di emergenza» è nell’elenco dei tipi: quando farla (di solito ogni mese e un controllo dell’autonomia ogni anno) dipende dal vostro impianto, per esempio se ha il controllo automatico delle lampade (norma CEI EN 50172). Scegli tu la ripetizione.' : '',
       'In alto scegli come vederle: «Per data» (scadute, entro 30 giorni, più avanti), «Per cliente» o «Per articolo» (tagliando, estintori, zattera…). Dall’elenco sotto prendi un solo cliente o articolo, oppure lascia «Tutti» per vederle raggruppate.',
       'La barra «Cerca nelle note» in alto trova le scadenze, aperte e completate, che hanno quel testo nelle note (es. «Sn»): maiuscole e minuscole contano uguale. Svuotala per tornare all’elenco.',
       'Quando la segni fatta passa da sola alla prossima; puoi registrarla anche tra i lavori fatti.',
@@ -13633,7 +13634,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
   function guidaBody(k) {
     var g = GUIDA[k], adm = !!S.isOwner;
     var lib = mapLibera(); // N| solo con il capannone di Nautica Mare, L| solo con la planimetria
-    var li = g.li.filter(function (s) { var k = s.slice(0, 2); return k === 'A|' ? adm : k === 'D|' ? !adm : k === 'N|' ? !lib : k === 'L|' ? lib : true; }).map(guidaSett).filter(function (s) { return s != null; }).map(function (s) { return '<li>' + esc(s.replace(/^[ADNL]\|/, '')) + '</li>'; }).join('');
+    var li = g.li.filter(Boolean).filter(function (s) { var k = s.slice(0, 2); return k === 'A|' ? adm : k === 'D|' ? !adm : k === 'N|' ? !lib : k === 'L|' ? lib : true; }).map(guidaSett).filter(function (s) { return s != null; }).map(function (s) { return '<li>' + esc(s.replace(/^[ADNL]\|/, '')) + '</li>'; }).join('');
     var gp = guidaSett(lib && g.pL ? g.pL : g.p);
     return (gp ? '<p class="gd-p">' + esc(gp) + '</p>' : '') + '<ul class="gd-list">' + li + '</ul>' +
       '<div class="lbl">Altre sezioni</div><div class="group">' + GUIDA_ORD.filter(function (x) { return x !== k && (x !== 'aspetto' || adm) && sezOn(x); }).map(function (x) {

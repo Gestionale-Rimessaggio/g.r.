@@ -1369,7 +1369,7 @@
     },
     impianti: {
       categorie: ['Manutenzione', 'Installazione', 'Riparazione', 'Pronto intervento', 'Sopralluogo e preventivo', 'Certificazioni', 'Lavori interni'],
-      tipiScadenza: ['Manutenzione caldaia', 'Controllo fumi', 'Manutenzione condizionatore', 'Verifica impianto elettrico', 'Verifica messa a terra', 'Estintori', 'Fine contratto di manutenzione', 'Garanzia'],
+      tipiScadenza: ['Manutenzione caldaia', 'Controllo fumi', 'Manutenzione condizionatore', 'Verifica impianto elettrico', 'Verifica messa a terra', 'Estintori', 'Prova luci di emergenza', 'Fine contratto di manutenzione', 'Garanzia'],
       checklist: [
         { nome: 'Manutenzione caldaia', voci: ['Pulizia bruciatore e scambiatore', 'Pressione dell’impianto', 'Vaso di espansione', 'Analisi dei fumi', 'Tenuta del gas', 'Libretto di impianto compilato', 'Bollino'] },
         { nome: 'Manutenzione condizionatore', voci: ['Pulizia dei filtri', 'Igienizzazione', 'Scarico della condensa', 'Controllo del gas', 'Prova in caldo e in freddo'] },
