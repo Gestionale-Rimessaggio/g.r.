@@ -9190,7 +9190,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     if (sp) list.forEach(function (y) {
       if (y.id === x.id || y.fatto) return; var s2 = progSpan(y); if (!s2 || s2.a >= sp.b || sp.a >= s2.b) return;
       (x.mezzi || []).forEach(function (m) { if ((y.mezzi || []).indexOf(m) >= 0 && w.indexOf(m + ' già impegnato') < 0) w.push(m + ' già impegnato'); });
-      progPers(x).forEach(function (id) { if (progPers(y).indexOf(id) >= 0) { var t = nameOf(id) + ' è già su un altro lavoro'; if (w.indexOf(t) < 0) w.push(t); } });
+      progPers(x).forEach(function (id) { if (progPers(y).indexOf(id) >= 0) { var t = nameOf(id) + ' è già su un altro lavoro' + (y.testo ? ' («' + String(y.testo).slice(0, 40) + '»' + (y.ora ? ', alle ' + y.ora : '') + ')' : (y.ora ? ' (alle ' + y.ora + ')' : '')); if (w.indexOf(t) < 0) w.push(t); } });
     });
     (x.materiali || []).forEach(function (r) { if (!r.articoloId) return; st = st || stockMap(); if ((st[r.articoloId] || 0) < num(r.qta)) w.push('mancano ' + r.nome); });
     if (fuOn()) (x.mezzi || []).forEach(function (n) { if (fuFermo(n)) w.push(n + ' è fuori uso'); });
@@ -11592,7 +11592,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
   }
   function vocApplica(regole, s) { for (var i = 0; i < regole.length; i++) s = s.replace(regole[i][0], regole[i][1]); return s; }
   var VOC = { set: 'nautica', R: null, obs: null };
-  var VOC_T = /barc|cantier|rimessagg|antivegetativ|travel lift|a bordo|ore motore|ore dei motori|alaggio|collegati a lei|tendalini|chiedere il varo|onsegnat|comprata|ripartita|trovi qui|varo|vari del giorno|porto e rifiuti|carena|porto spento|fuoribordo|velaio|zattera|gommone|nautica rossi|yamaha|vele e|porto|pontile|elica|prendisole|di bordo|tender|boatlift|baglio|invernaggio|vari chiesti|assicurazione…|entrobordo|100 ore|girant|volvo|armadio officina|lewmar|sunbrella|poseidon|carteggiatura|velaria|aurora|altra officina|motore sinistro|tagliando motore|tagliando di un motore|dell’olio|resine|per l’officina|anche vp o cat|per cambiare il piede|lulu|lucidatura|sopralluogo|gru, muletto|vari e scadenze|assicurazioni|posto in piazzale|ferme da 12|venduta/i;
+  var VOC_T = /barc|cantier|rimessagg|antivegetativ|travel lift|a bordo|ore motore|ore dei motori|alaggio|collegati a lei|tendalini|chiedere il varo|onsegnat|comprata|ripartita|trovi qui|varo|vari del giorno|porto e rifiuti|carena|porto spento|fuoribordo|velaio|zattera|gommone|nautica rossi|yamaha|vele e|porto|pontile|elica|prendisole|di bordo|tender|boatlift|baglio|invernaggio|vari chiesti|assicurazione…|entrobordo|100 ore|girant|volvo|armadio officina|lewmar|sunbrella|poseidon|carteggiatura|velaria|aurora|altra officina|motore sinistro|tagliando motore|tagliando di un motore|dell’olio|resine|per l’officina|anche vp o cat|per cambiare il piede|lulu|lucidatura|sopralluogo|gru, muletto|vari e scadenze|assicurazioni|posto in piazzale|ferme da 12|venduta|lucidatur/i;
   var VOC_ATTR = ['placeholder', 'aria-label', 'title', 'alt'];
   var VOC_SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, NOSCRIPT: 1, CODE: 1, svg: 1, SVG: 1 };
   function vocT(t) { return VOC.R && t && VOC_T.test(t) ? vocApplica(VOC.R, String(t)) : t; } // anche per Excel, finestre e titoli
