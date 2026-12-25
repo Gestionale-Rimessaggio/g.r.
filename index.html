@@ -3312,7 +3312,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
       var c = x.i.level === 'late' ? 'var(--late)' : x.i.level === 'soon' ? 'var(--soon)' : 'var(--accent)';
       return '<div class="sb-tg"><span class="r"><span>' + esc(x.s.tipo || 'Tagliando') + (x.s.modello ? ' <em>· ' + esc(x.s.modello) + '</em>' : '') + '</span><span class="n" style="color:' + c + '">' + esc(x.txt) + '</span></span><span class="sb-bar"><i style="width:' + Math.round(x.used * 100) + '%;background:' + c + '"></i></span></div>';
     }).join('')) + '<p class="cap" style="margin:8px 0 0">La barra è la parte dell’intervallo già passata, in ore o in mesi (vale la più avanti).</p>'
-      : '<p class="cap" style="margin:0">Nessun tagliando che si ripete. Aggiungi una scadenza con «ogni … ore» o «ogni … mesi»' + (S.canWrite ? ', oppure parti dal <button type="button" class="link" data-act="tg-piano" data-id="' + esc(b.id) + '" style="padding:0">piano tagliandi pronto</button>' : '') + '.</p>';
+      : '<p class="cap" style="margin:0">Nessun tagliando che si ripete. Aggiungi una scadenza con ' + (settore() === 'impianti' ? '«ogni … mesi»' : '«ogni … ore» o «ogni … mesi»') + (S.canWrite && naut() ? ', oppure parti dal <button type="button" class="link" data-act="tg-piano" data-id="' + esc(b.id) + '" style="padding:0">piano tagliandi pronto</button>' : '') + '.</p>';
   }
   function sbOrePts(b) { // le letture delle ore: dalla scheda (oreLog), dai lavori e dai verbali; per i motori conta quello con più ore
     var pts = {};
@@ -8917,9 +8917,10 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
       '</div>') });
     // Magazzino e batterie
     var sl = shopList();
-    B.push({ id: 'magb', t: 'Magazzino e batterie', z: sec, d: 'l', h: fn(secH('Magazzino e batterie') + '<div class="group">' +
+    var mbOn = naut() || sezOn('batterie'); // senza la sezione Batterie (Officina, Impianti) niente «Batterie da caricare»
+    B.push({ id: 'magb', t: mbOn ? 'Magazzino e batterie' : 'Magazzino', z: sec, d: 'l', h: fn(secH(mbOn ? 'Magazzino e batterie' : 'Magazzino') + '<div class="group">' +
       '<button type="button" class="row" data-act="mag-shop"><span class="main"><span class="title">Lista della spesa</span><span class="sub">' + esc(sl.length ? sl.slice(0, 3).map(function (x) { return x.m.nome; }).join(', ') + (sl.length > 3 ? '…' : '') : 'Niente da ordinare') + '</span></span><span class="side"><span class="big" style="font-size:1.2rem">' + sl.length + '</span></span></button>' +
-      '<button type="button" class="row" data-act="tab" data-tab="batterie"><span class="main"><span class="title">Batterie da caricare</span><span class="sub">' + esc(bd ? battDue().slice(0, 3).map(function (b) { return b.nome; }).join(', ') : 'Tutte a posto') + '</span></span><span class="side"><span class="big" style="font-size:1.2rem">' + bd + '</span></span></button>' +
+      (mbOn ? '<button type="button" class="row" data-act="tab" data-tab="batterie"><span class="main"><span class="title">Batterie da caricare</span><span class="sub">' + esc(bd ? battDue().slice(0, 3).map(function (b) { return b.nome; }).join(', ') : 'Tutte a posto') + '</span></span><span class="side"><span class="big" style="font-size:1.2rem">' + bd + '</span></span></button>' : '') +
       '</div>') });
     if (S.isOwner) h += '<button type="button" class="btn sec" data-act="uso-open" style="width:100%;margin-bottom:12px">' + I.list + 'Uso delle sezioni</button>';
     return h + lyRender('pannello', B.concat(LY_W));
@@ -11497,6 +11498,18 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
       SC('\\(vernici, resine, stucchi\\)', '(vernici, solventi, stucchi)', '(vernici, siliconi, schiume)'),
       SC('Strumenti di misura per l’officina', 'Strumenti di misura per l’officina', 'Strumenti di misura per il lavoro')
     ].concat(F);
+    // Testi di sezioni, elenchi ed esempi che nel settore non ci sono (Home, Scadenze, Calendario, Altro)
+    F = [
+      SC('Vuole un sopralluogo', 'Vuole una diagnosi', 'Vuole un sopralluogo'),
+      SC('gru, muletto, furgone e attrezzi', 'ponte sollevatore, carro attrezzi, furgone e attrezzi', 'furgone, scale, trapani e attrezzi'),
+      SC('Lavori, vari e scadenze', 'Lavori e scadenze', 'Lavori e scadenze'),
+      SC('Tagliandi, assicurazioni, contratti', 'Tagliandi, assicurazioni, contratti', 'Manutenzioni, controlli, contratti'),
+      SC('Aggiungi tagliandi, antivegetativa, assicurazioni e contratti', 'Aggiungi tagliandi, revisioni, assicurazioni e contratti', 'Aggiungi manutenzioni, controlli e contratti'),
+      SC('Tagliandi, antivegetativa, assicurazioni, contratti e dotazioni di sicurezza delle barche', 'Tagliandi, revisioni, assicurazioni, contratti e dotazioni di sicurezza dei veicoli', 'Manutenzioni, controlli, contratti e garanzie dei clienti'),
+      SC('tagliandi, riparazioni, lucidature', 'tagliandi, riparazioni, lucidature', 'manutenzioni, installazioni, riparazioni'),
+      SC('Inserisci nome, modello, motore, posto in piazzale e dati del cliente', 'Inserisci targa, marca e modello, km e dati del cliente', 'Inserisci nome, indirizzo, telefono e tipo di cliente'),
+      SC('Le barche già sistemate restano', 'Le barche già sistemate restano', 'I mezzi già sistemati restano')
+    ].concat(F);
     out.push([/Gestionale Rimessaggio/g, 'Gestionale']);
     [['gestionale rimessaggio', 'gestionale'], ['all’alaggio e al varo', 'all’arrivo e alla riconsegna']].concat(F).forEach(function (x) { add(x[0], x[1]); });
     /* ---- barca / barche, con articoli e aggettivi prima ---- */
@@ -11571,7 +11584,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
   }
   function vocApplica(regole, s) { for (var i = 0; i < regole.length; i++) s = s.replace(regole[i][0], regole[i][1]); return s; }
   var VOC = { set: 'nautica', R: null, obs: null };
-  var VOC_T = /barc|cantier|rimessagg|antivegetativ|travel lift|a bordo|ore motore|ore dei motori|alaggio|collegati a lei|tendalini|chiedere il varo|onsegnat|comprata|ripartita|trovi qui|varo|vari del giorno|porto e rifiuti|carena|porto spento|fuoribordo|velaio|zattera|gommone|nautica rossi|yamaha|vele e|porto|pontile|elica|prendisole|di bordo|tender|boatlift|baglio|invernaggio|vari chiesti|assicurazione…|entrobordo|100 ore|girant|volvo|armadio officina|lewmar|sunbrella|poseidon|carteggiatura|velaria|aurora|altra officina|motore sinistro|tagliando motore|tagliando di un motore|dell’olio|resine|per l’officina|anche vp o cat|per cambiare il piede|lulu|lucidatura/i;
+  var VOC_T = /barc|cantier|rimessagg|antivegetativ|travel lift|a bordo|ore motore|ore dei motori|alaggio|collegati a lei|tendalini|chiedere il varo|onsegnat|comprata|ripartita|trovi qui|varo|vari del giorno|porto e rifiuti|carena|porto spento|fuoribordo|velaio|zattera|gommone|nautica rossi|yamaha|vele e|porto|pontile|elica|prendisole|di bordo|tender|boatlift|baglio|invernaggio|vari chiesti|assicurazione…|entrobordo|100 ore|girant|volvo|armadio officina|lewmar|sunbrella|poseidon|carteggiatura|velaria|aurora|altra officina|motore sinistro|tagliando motore|tagliando di un motore|dell’olio|resine|per l’officina|anche vp o cat|per cambiare il piede|lulu|lucidatura|sopralluogo|gru, muletto|vari e scadenze|assicurazioni|posto in piazzale/i;
   var VOC_ATTR = ['placeholder', 'aria-label', 'title', 'alt'];
   var VOC_SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, NOSCRIPT: 1, CODE: 1, svg: 1, SVG: 1 };
   function vocT(t) { return VOC.R && t && VOC_T.test(t) ? vocApplica(VOC.R, String(t)) : t; } // anche per Excel, finestre e titoli
@@ -12112,7 +12125,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
       '<p>Ogni domenica notte il servizio salva da solo una copia dei dati dell’azienda, chiusa con una password. Le copie restano 8 settimane: se ti serve, chiedila al gestore del servizio e recuperala qui sotto.</p>' +
       '<p class="cap" style="margin:6px 0 0">' + (au && au.ultima ? 'Ultima copia automatica: ' + esc(fmtWhen(au.ultima)) + (au.voci ? ' · ' + esc(nVoci(au.voci)) : '') : 'Nessuna copia automatica ancora.') + '</p></div>';
 
-    var BK_SEZ = { vari: 'vari', posti: 'porto', operazioni: 'operazioni', opModelli: 'operazioni', barattoli: 'vernice', deposito: 'deposito', verbali: 'verbale' }; // fuori dalla Nautica: le sezioni che non ci sono, se vuote, non si elencano
+    var BK_SEZ = { vari: 'vari', posti: 'porto', operazioni: 'operazioni', opModelli: 'operazioni', barattoli: 'vernice', deposito: 'deposito', verbali: 'verbale', cariche: 'batterie', giri: 'giro', richieste: 'porto' }; // fuori dalla Nautica: le sezioni che non ci sono, se vuote, non si elencano
     var rows = BK_COLL.filter(function (x) { return x[0] !== 'impostazioni' && (c[x[0]] || (BK_OLD.indexOf(x[0]) < 0 && (naut() || !BK_SEZ[x[0]] || sezOn(BK_SEZ[x[0]])))); }).map(function (x) {
       return '<div class="kv-row"><span class="k">' + esc(x[1]) + '</span><span class="v">' + fmtNum(c[x[0]] || 0) + '</span></div>';
     });
@@ -13559,7 +13572,9 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     [', vari e alaggi, cariche delle batterie, scadenze fatte, servizi, preventivi, giri dopo il vento e lavori dati fuori', ', scadenze fatte, preventivi e lavori dati fuori'],
     ['senza lavori né vari da 12 mesi, contratti del posto scaduti,', 'senza lavori da 12 mesi,'], ['Barche senza misure o senza proprietario', 'Barche senza proprietario'], [', posti al porto senza contratto.', '.'],
     ['(porto, rifiuti, batterie…)', '(rifiuti, preventivi, magazzino…)'], ['(preventivi, servizi, scadenze del cantiere e giro di controllo anche', '(preventivi e scadenze del cantiere anche'],
-    [', servizio, varo, programma', ', programma'], [', piedi, pollici, miglia nautiche)', ', piedi, pollici)']];
+    [', servizio, varo, programma', ', programma'], [', piedi, pollici, miglia nautiche)', ', piedi, pollici)'],
+    ['Compaiono anche il cronometro acceso, i lavori dati fuori in ritardo e, dopo il vento forte, il giro di controllo delle barche a terra.', 'Compaiono anche il cronometro acceso e i lavori dati fuori in ritardo.'],
+    [' Le barre del porto hanno il loro binario grigio: si vede quanto manca al pieno.', ''], ['Magazzino da riordinare e batterie da caricare.', 'Magazzino da riordinare.']];
   // Impianti: la mappa ha solo i mezzi (le righe sui clienti da sistemare si tolgono o si riscrivono)
   var GUIDA_IMP = [['con le barche disegnate con le loro misure', 'con i vostri mezzi disegnati con le loro misure'], ['Trascina una barca dove si trova davvero', 'Trascina un mezzo dove si trova davvero'],
     ['L’app segnala barche sovrapposte', 'L’app segnala mezzi sovrapposti'], ['Puoi mettere anche mezzi e carrelli', null], ['«barca di prova»', null], ['L’elenco «Da posizionare»', null],
