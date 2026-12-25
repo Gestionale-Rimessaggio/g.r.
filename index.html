@@ -1440,22 +1440,27 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
   var MARCHE = [['Volvo Penta', ['volvo penta', 'volvo', 'vp']], ['Yanmar', ['yanmar']], ['Yamaha', ['yamaha']], ['Suzuki', ['suzuki']], ['Honda', ['honda']],
     ['Mercury Quicksilver', ['mercury quicksilver', 'mercury', 'quicksilver', 'mercruiser']], ['Caterpillar', ['caterpillar', 'cat']], ['Cummins', ['cummins']],
     ['Pattex', ['pattex']], ['Sika', ['sikaflex', 'sika']], ['Boero', ['boero']], ['Raymarine', ['raymarine']], ['Ultraflex', ['ultraflex']]];
+  // marche per mestiere (Officina: ricambi; Impianti: caldaie e componenti idraulici). Fonti nella ricerca del 25/12: Auto-Doc, Altroconsumo, cataloghi Caleffi, Giacomini, Bosch e Buderus
+  var MARCHE_SETT = {
+    officina: [['Brembo', ['brembo']], ['Mann-Filter', ['mann-filter', 'mann filter', 'mann']], ['Denso', ['denso']], ['Magneti Marelli', ['magneti marelli', 'marelli']], ['TRW', ['trw']], ['Ferodo', ['ferodo']], ['Delphi', ['delphi']], ['Bilstein', ['bilstein']], ['Motul', ['motul']]],
+    impianti: [['Baxi', ['baxi']], ['Immergas', ['immergas']], ['Vaillant', ['vaillant']], ['Caleffi', ['caleffi']], ['Giacomini', ['giacomini']], ['Bosch', ['bosch']], ['Buderus', ['buderus']]] };
+  function marche() { return MARCHE_SETT[settore()] || MARCHE; }
   function marcaRe(a) { return new RegExp('(^|[^a-z0-9])' + a.replace(/ /g, '\\s+') + '($|[^a-z0-9])', 'i'); }
-  function guessMarca(t) { t = String(t || ''); for (var i = 0; i < MARCHE.length; i++) if (MARCHE[i][1].some(function (a) { return marcaRe(a).test(t); })) return MARCHE[i][0]; return ''; }
+  function guessMarca(t) { t = String(t || ''); for (var i = 0; i < marche().length; i++) if (marche()[i][1].some(function (a) { return marcaRe(a).test(t); })) return marche()[i][0]; return ''; }
   // Toglie la marca dal nome (scelta di Torcio: la marca sta solo nel campo Marca). Se il nome comincia con la marca (Pattex SP101, Sikaflex 295) la lascia: è il nome del prodotto.
   function marcaTogli(nome, marca) {
-    var g = MARCHE.filter(function (x) { return x[0] === marca; })[0]; if (!g) return nome;
+    var g = marche().filter(function (x) { return x[0] === marca; })[0]; if (!g) return nome;
     var t = String(nome || ''); g[1].forEach(function (a) { t = t.replace(new RegExp('\\s*\\(\\s*' + a.replace(/ /g, '\\s+') + '\\s*\\)', 'gi'), ''); t = t.replace(new RegExp('(\\S)\\s+' + a.replace(/ /g, '\\s+') + '(?=$|[^a-z0-9])', 'gi'), '$1'); });
     t = t.replace(/\(\s*\)/g, '').replace(/\s+/g, ' ').trim(); return t || nome;
   }
-  function magMarche() { var o = {}; MARCHE.forEach(function (x) { o[x[0].toLowerCase()] = x[0]; }); S.mag.forEach(function (m) { var v = String(m.marca || '').trim(); if (v) o[v.toLowerCase()] = v; }); return Object.keys(o).sort().map(function (k) { return o[k]; }); }
+  function magMarche() { var o = {}; marche().forEach(function (x) { o[x[0].toLowerCase()] = x[0]; }); S.mag.forEach(function (m) { var v = String(m.marca || '').trim(); if (v) o[v.toLowerCase()] = v; }); return Object.keys(o).sort().map(function (k) { return o[k]; }); }
   // Ricerca nel magazzino: ogni parola cercata deve esserci; una sigla o un nome di marca trova anche gli altri modi di scriverla
   function magOpt(m) { var l = [m.marca, m.codice].filter(Boolean).join(' · '); return '<option value="' + esc(m.nome) + '"' + (l ? ' label="' + esc(l) + '"' : '') + '>'; }
   function magMatch(m, q) {
     var hay = [m.nome, m.marca, m.note, m.categoria, m.fornitore, m.codice, tipoLabel(m.tipo)].filter(Boolean).join(' · ').toLowerCase();
     return q.split(/\s+/).filter(Boolean).every(function (w) {
       if (hay.indexOf(w) >= 0) return true;
-      var g = MARCHE.filter(function (x) { return x[1].indexOf(w) >= 0 || x[0].toLowerCase() === w; })[0];
+      var g = marche().filter(function (x) { return x[1].indexOf(w) >= 0 || x[0].toLowerCase() === w; })[0];
       return !!g && g[1].some(function (a) { return marcaRe(a).test(hay); });
     });
   }
@@ -3980,7 +3985,8 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
   }
   function consOn() { return strOn('consumo'); }
   var CONS_REP = ['Cantiere', 'Officina', 'Verniciatura', 'Vetroresina e carpenteria', 'Pulizie'];
-  function consReparti() { var o = CONS_REP.slice(); S.mov.forEach(function (x) { if (x.reparto && o.indexOf(x.reparto) < 0) o.push(x.reparto); }); return o; }
+  var CONS_REP_SETT = { officina: ['Meccanica', 'Carrozzeria', 'Verniciatura', 'Gomme', 'Elettrauto', 'Pulizie'], impianti: ['Idraulica', 'Elettrico', 'Climatizzazione', 'Pulizie'] };
+  function consReparti() { var o = (CONS_REP_SETT[settore()] || CONS_REP).slice(); S.mov.forEach(function (x) { if (x.reparto && o.indexOf(x.reparto) < 0) o.push(x.reparto); }); return o; }
   function consSheet() {
     var mesi = [], t = todayISO(); for (var i = 0; i < 6; i++) { var d = new Date(Date.UTC(+t.slice(0, 4), +t.slice(5, 7) - 1 - i, 1)); mesi.push(utcToISO(d.getTime()).slice(0, 7)); }
     var mk = V.consMese && mesi.indexOf(V.consMese) >= 0 ? V.consMese : mesi[0], by = {}, n = 0;
@@ -10639,6 +10645,14 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
   }
 
   /* ---------- Attrezzatura di bordo: elenco per barca, campi a scelta ---------- */
+  // componenti per mestiere (fonti: Alvolante, Sky TG24, Sicurauto; Caleffi Idraulica 45, Altroconsumo)
+  var COMP_TIPI_SETT = {
+    officina: ['Batteria', 'Olio e filtri', 'Candele', 'Freni', 'Sospensioni', 'Trasmissione', 'Climatizzazione', 'Marmitta', 'Luci', 'Localizzatore GPS', 'Pneumatici', 'Caricabatterie'],
+    impianti: ['Caldaia a condensazione', 'Pompa di circolazione', 'Separatore idraulico', 'Defangatore', 'Disaeratore', 'Valvola miscelatrice', 'Vaso d’espansione', 'Valvola di sicurezza', 'Boiler o bollitore', 'Pompa di calore', 'Pannelli solari termici', 'Condizionatore'] };
+  function compTipi() { return COMP_TIPI_SETT[settore()] || COMP_TIPI; }
+  function attrTipi() { return naut() ? ATTR_TIPI : compTipi(); } // fuori da Nautica l'attrezzatura coincide con i componenti
+  var DEPO_TIPI_SETT = { officina: ['Gomme (con o senza cerchi)', 'Batterie (moto, camper)'], impianti: [] };
+  function depoTipi() { return DEPO_TIPI_SETT[settore()] || DEPO_TIPI; }
   var ATTR_TIPI = ['Salpancora', 'Verricello', 'Cuscineria', 'Tendalino o bimini', 'Cappottina', 'Telo di copertura', 'Copertura consolle o sedili', 'Passerella', 'Plancetta o scaletta', 'Gruetta', 'Tientibene e pulpiti', 'Parabordi', 'Ancora e catena', 'Vele e sartiame', 'Elica di prua', 'Zattera e dotazioni'];
   var ATTR_GRP = { mm: 'Marca e modello', mis: 'Misure', col: 'Colore e tessuto', st: 'Stato', ft: 'Foto', nt: 'Note' };
   var ATTR_STATI = [['', '—'], ['buono', 'Buono'], ['sistemare', 'Da sistemare'], ['sostituire', 'Da sostituire']];
@@ -10653,7 +10667,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
   function attrFields(a, px, withFoto) {
     var has = { mm: a.marca || a.modello, mis: a.misure, col: a.colore || a.tessuto, st: a.stato, nt: a.note, ft: (a.foto || []).length };
     function g(k, inner) { return '<div class="attr-g" data-g="' + k + '"' + (has[k] ? '' : ' hidden') + '>' + inner + '</div>'; }
-    var h = '<datalist id="' + px + 'tipi">' + ATTR_TIPI.map(function (t) { return '<option value="' + esc(t) + '">'; }).join('') + '</datalist>' +
+    var h = '<datalist id="' + px + 'tipi">' + attrTipi().map(function (t) { return '<option value="' + esc(t) + '">'; }).join('') + '</datalist>' +
       '<div class="grid2">' + field(lab(px + 'tipo', 'Tipo'), inp(px + 'tipo', a.tipo, 'type="text" list="' + px + 'tipi" placeholder="es. Cuscineria"')) + field(lab(px + 'nome', 'Descrizione (facoltativa)'), inp(px + 'nome', a.nome, 'type="text" placeholder="es. Prendisole di poppa"')) + '</div>' +
       g('mm', '<div class="grid2">' + field(lab(px + 'marca', 'Marca'), inp(px + 'marca', a.marca, 'type="text" placeholder="es. Lewmar, Quick"')) + field(lab(px + 'modello', 'Modello'), inp(px + 'modello', a.modello, 'type="text" placeholder="es. V700, Genius 1000"')) + '</div>') +
       g('mis', field(lab(px + 'mis', 'Misure'), inp(px + 'mis', a.misure, 'type="text" placeholder="' + esc(attrMisPh(a.tipo)) + '"'))) +
@@ -10704,7 +10718,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     openSheet({
       title: isNew ? 'Nuovo componente' : [x.tipo, x.modello].filter(Boolean).join(' · ') || 'Componente', foto: x.foto, deleteLabel: 'Elimina', deleteText: 'Lo togli dai componenti della barca.',
       body: '<p class="context">' + esc(b ? boatLabel(b) : '') + '</p>' + (strOn('targhetta') ? aiFillBtn('comp', 'Leggi la targhetta dalla foto') : '') +
-        field(lab('fc-tipo', 'Cosa è'), inp('fc-tipo', x.tipo, 'list="fc-tipi" placeholder="es. Motore, Generatore, Dissalatore" autocomplete="off" required') + '<datalist id="fc-tipi">' + COMP_TIPI.map(function (t) { return '<option value="' + esc(t) + '">'; }).join('') + '</datalist>') +
+        field(lab('fc-tipo', 'Cosa è'), inp('fc-tipo', x.tipo, 'list="fc-tipi" placeholder="es. ' + (naut() ? 'Motore, Generatore, Dissalatore' : compTipi().slice(0, 3).join(', ')) + '" autocomplete="off" required') + '<datalist id="fc-tipi">' + compTipi().map(function (t) { return '<option value="' + esc(t) + '">'; }).join('') + '</datalist>') +
         '<div class="grid2">' + field(lab('fc-mod', 'Marca e modello'), inp('fc-mod', x.modello, 'placeholder="es. Volvo Penta D4-300"')) + field(lab('fc-mat', 'Matricola'), inp('fc-mat', x.matricola, 'autocapitalize="characters" placeholder="numero di serie"')) + '</div>' +
         '<div class="grid2">' + field(lab('fc-anno', 'Anno'), inp('fc-anno', x.anno, 'type="text" inputmode="numeric" maxlength="4" placeholder="es. 2019"')) + field(lab('fc-pot', 'Potenza o misura'), inp('fc-pot', x.misura, 'placeholder="es. 300 cv, 8 kW, 60 l/h"')) + '</div>' +
         '<div class="grid2">' + field(lab('fc-chi', 'Montato da'), inp('fc-chi', x.montatoDa, 'list="fc-chil" placeholder="es. noi, una ditta, il cantiere costruttore"') + '<datalist id="fc-chil"><option value="Noi">' + lfDitte().map(function (d) { return '<option value="' + esc(d.nome) + '">'; }).join('') + '</datalist>') + field(lab('fc-il', 'Montato il'), inp('fc-il', x.montatoIl, 'type="date"')) + '</div>' +
@@ -10745,7 +10759,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     openSheet({
       detta: DT_ES.deposito, title: isNew ? 'Roba in deposito' : x.cosa || 'Roba in deposito', foto: x.foto, deleteLabel: 'Elimina', deleteText: 'La togli dall’elenco della barca. Se è stata restituita, meglio spuntare «Restituita».',
       body: '<p class="context">' + esc(b ? boatLabel(b) : '') + '</p>' +
-        field(lab('fd-cosa', 'Cosa'), inp('fd-cosa', x.cosa, 'list="fd-cosa-l" placeholder="es. Tender, fuoribordo, cuscini, tendalino" autocomplete="off" required') + '<datalist id="fd-cosa-l">' + DEPO_TIPI.map(function (t) { return '<option value="' + esc(t) + '">'; }).join('') + '</datalist>') +
+        field(lab('fd-cosa', 'Cosa'), inp('fd-cosa', x.cosa, 'list="fd-cosa-l" placeholder="' + (naut() ? 'es. Tender, fuoribordo, cuscini, tendalino' : settore() === 'officina' ? 'es. Gomme invernali, batteria della moto' : 'es. materiale lasciato dal cliente') + '" autocomplete="off" required') + '<datalist id="fd-cosa-l">' + depoTipi().map(function (t) { return '<option value="' + esc(t) + '">'; }).join('') + '</datalist>') +
         '<div class="grid2">' + field(lab('fd-q', 'Quanti'), inp('fd-q', x.quanti, 'type="number" min="1" step="1" inputmode="numeric" placeholder="1"')) + field(lab('fd-dove', 'Dove è riposta'), inp('fd-dove', x.dove, 'placeholder="es. capannone, scaffale 3"')) + '</div>' +
         field(lab('fd-note', 'Note'), '<textarea id="fd-note" placeholder="es. tender grigio con sacca e pompa">' + esc(x.note || '') + '</textarea>') +
         photoBlock(x.foto) +
@@ -15344,7 +15358,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     var data = { articoloId: m.id, qta: tipo === 'scarico' ? -q : q, tipo: tipo, data: todayISO(), utente: S.myId || '', creato: now, creatoDa: S.myId || '' };
     if (b) { data.barcaId = b.id; if (num(b.oreMotore) != null) data.oreMotore = num(b.oreMotore); }
     if (depOn()) { var dp = val(f, 'f-mvd'); if (dp && dp !== depMain()) data.dep = dp; V.movDep = dp; }
-    if (consOn() && tipo === 'scarico' && !b) data.reparto = val(f, 'f-mvr') || 'Cantiere';
+    if (consOn() && tipo === 'scarico' && !b) data.reparto = val(f, 'f-mvr') || consReparti()[0];
     if (tipo === 'sposta') {
       var da = val(f, 'f-mvd') || depMain(), a2 = val(f, 'f-mva') || depMain();
       if (da === a2) { formErr('Scegli due depositi diversi.'); return false; }
@@ -15788,7 +15802,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
   function aiPrompt(k) {
     var SX = settore();
     if (k === 'comp') return 'Nella foto c’è la targhetta (o l’etichetta) ' + (SX === 'officina' ? 'di un veicolo, di un motore o di un componente' : SX === 'impianti' ? 'di una caldaia, di un condizionatore, di un quadro o di un altro apparecchio' : 'di un motore, di un apparecchio di bordo o di una barca') + '. Leggi i dati scritti. ' +
-      'Rispondi SOLO con un JSON: {"tipo": cosa è in italiano tra ' + COMP_TIPI.join(', ') + ' o "", "marca": marca, "modello": modello, "matricola": numero di serie o matricola (S/N, Serial, N°), "anno": anno a 4 cifre se scritto, "misura": potenza o portata con unità (es. "300 cv", "8 kW") se scritta}. Non inventare: se non leggi un dato metti "".';
+      'Rispondi SOLO con un JSON: {"tipo": cosa è in italiano tra ' + compTipi().join(', ') + ' o "", "marca": marca, "modello": modello, "matricola": numero di serie o matricola (S/N, Serial, N°), "anno": anno a 4 cifre se scritto, "misura": potenza o portata con unità (es. "300 cv", "8 kW") se scritta}. Non inventare: se non leggi un dato metti "".';
     if (k === 'scad' || k === 'scadC') return 'Nella foto c’è un’etichetta, un cartellino, un certificato o un documento con una scadenza (' + (SX === 'officina' ? 'revisione, tagliando, bollo, assicurazione, cambio gomme, estintore, verifica periodica' : SX === 'impianti' ? 'manutenzione della caldaia, controllo fumi, revisione dell’impianto, estintore, contratto di assistenza, verifica periodica' : 'estintore, razzi, zattera, giubbotti, cassetta di pronto soccorso, assicurazione, revisione, tagliando, verifica periodica') + '). Oggi è il ' + todayISO() + '. ' +
       'Rispondi SOLO con un JSON: {"tipo": cosa scade, breve in italiano (es. "Revisione estintore"), "data": data di scadenza come AAAA-MM-GG (se c’è solo mese e anno usa l’ultimo giorno del mese; se c’è solo l’ultima revisione e la periodicità è scritta, calcola la prossima), ' +
       '"ricorrenzaMesi": ogni quanti mesi si ripete, solo se scritto, "modello": marca e modello dell’articolo se scritti (es. ' + (SX === 'officina' ? '"Fiat Panda 1.2", "Michelin Alpin 6"' : SX === 'impianti' ? '"Vaillant ecoTEC plus", "Daikin Perfera"' : '"Yamaha F150", "Eurovinil Ocean 6 posti"') + '), "dettagli": matricola o altri dati utili in poche parole}. Non inventare: se non leggi la data metti "".';
