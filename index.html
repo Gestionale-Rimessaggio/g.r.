@@ -8884,10 +8884,10 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
       { id: 'prog', t: 'Programma di oggi', z: tl, d: 's', h: fn(panTile('tab', 'programma', I.plan, 'ok', 'Programma di oggi', pt.length ? ptDone + ' <small>su ' + pt.length + '</small>' : '–', pt.length ? 'cose fatte' : 'Niente in programma')) },
       { id: 'conf', t: 'Giornate da confermare', z: tl, d: 's', h: fn(panTile('tab', 'ore', I.check, pend ? 'soon' : 'ok', 'Giornate da confermare', String(pend), pend ? 'fino a ieri' : 'Tutte confermate')) },
       { id: 'lav', t: 'Lavorazioni aperte', z: tl, d: 's', h: fn(panTile('tab', 'lavori', I.wrench, 'acc', 'Lavorazioni aperte', String(lavOpen.length), inCorso + ' in corso' + (opsOn() ? ' · ' + opsOpen + (opsOpen === 1 ? ' servizio aperto' : ' servizi aperti') : ''))) },
-      { id: 'contr', t: 'Contratti in scadenza', z: tl, d: 's', h: fn(panTile('go-porto-tab', '', I.map, ps.due ? 'soon' : 'ok', 'Contratti in scadenza', String(ps.due), 'entro 30 giorni al porto')) },
+      sezOn('porto') ? { id: 'contr', t: 'Contratti in scadenza', z: tl, d: 's', h: fn(panTile('go-porto-tab', '', I.map, ps.due ? 'soon' : 'ok', 'Contratti in scadenza', String(ps.due), 'entro 30 giorni al porto')) } : null,
       sezOn('batterie') ? { id: 'riord', t: 'Da riordinare · batterie', z: tl, d: 's', h: fn(panTile('tab', low ? 'magazzino' : 'batterie', I.box, low || bd ? 'soon' : 'ok', 'Da riordinare · batterie', low + ' <small>· ' + bd + '</small>', 'articoli sotto scorta · barche da caricare')) }
         : { id: 'riord', t: 'Da riordinare', z: tl, d: 's', h: fn(panTile('tab', 'magazzino', I.box, low ? 'soon' : 'ok', 'Da riordinare', String(low), 'articoli sotto scorta')) }
-    ];
+    ].filter(Boolean);
     // Ore
     var r = panRange(V.panPer), E = panEntries(r), tot = E.reduce(function (a, l) { return a + num(l.oreLavoro); }, 0), cant = E.filter(function (l) { return !l.barcaId && !l.clienteNome; }).reduce(function (a, l) { return a + num(l.oreLavoro); }, 0);
     var o = secH('Ore lavorate') + '<div class="chips" role="group" aria-label="Periodo" style="margin-top:0;flex-wrap:wrap">' + [['sett', 'Settimana'], ['mese', 'Mese'], ['scorso', 'Mese scorso'], ['anno', 'Quest’anno'], ['annoPrima', 'Anno scorso']].map(function (o) { return '<button type="button" data-act="pan-per" data-p="' + o[0] + '" aria-pressed="' + (V.panPer === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>';
@@ -9603,7 +9603,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
         if (lref) { var gl = guessCatInfo(r.testo || '', '', false, b.id); ok = await w(function () { return lref.set({ barcaId: b.id, titolo: String(r.testo || 'Lavoro chiesto dal cliente').slice(0, 200), data: '', stato: 'da_fare', categoria: gl.cat || 'Altro', descr: 'Chiesto dal cliente dal portale (scadenza)', oreStima: null, oreLavoro: null, importo: null, oreMotore: null, ricambi: [], foto: [], creato: now, modificato: now }); }); }
         if (vref) ok = await w(function () { return vref.set({ tipo: 'varo', barcaId: b.id, data: r.data, ora: '', note: 'Chiesto dal cliente dal portale' + (r.testo ? ': ' + r.testo.slice(0, 200) : ''), fatto: false, creato: now, creatoDa: S.myId || '', utente: S.myId || '', modificato: now }); });
         if (ok) ok = await w(function () { return S.db.collection('richiesteCliente').doc(r.id).update(d); });
-        if (ok) toast(vref ? 'Risposto e varo messo in programma' : lref ? 'Risposto e lavoro messo tra le lavorazioni' : 'Risposto al cliente');
+        if (ok) toast(vref ? (naut() ? 'Risposto e varo messo in programma' : 'Risposto e richiesta messa in programma') : lref ? 'Risposto e lavoro messo tra le lavorazioni' : 'Risposto al cliente');
         return ok;
       } : null });
   }
@@ -9872,7 +9872,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
       deleteLabel: canDel ? 'Elimina preventivo' : null, deleteText: 'Stai eliminando il preventivo. Le lavorazioni già create restano.',
       item: p, onDelete: canDel ? async function () { if (await delSeq([S.db.collection('preventivi').doc(p.id)])) { closeSheet(); toast('Preventivo eliminato'); } } : null,
       body: field(lab('f-barca', 'Barca'), boatSelect(p.barcaId)) +
-        field(lab('f-pvt', 'Titolo'), inp('f-pvt', p.titolo, 'type="text" placeholder="es. Rimessaggio e tagliando 2027"')) +
+        field(lab('f-pvt', 'Titolo'), inp('f-pvt', p.titolo, 'type="text" placeholder="' + (settore() === 'officina' ? 'es. Tagliando e gomme 2027' : settore() === 'impianti' ? 'es. Manutenzione caldaia 2027' : 'es. Rimessaggio e tagliando 2027') + '"')) +
         '<div class="grid2">' + field(lab('f-pvn', 'Numero dell’ufficio (facoltativo)'), inp('f-pvn', p.numero, 'type="text" placeholder="es. 112/2026"')) + field(lab('f-pvd', 'Data'), inp('f-pvd', p.data, 'type="date"')) + '</div>' +
         field(lab('f-pvs', 'Stato'), '<select id="f-pvs">' + opts(PREV_STATI, p.stato) + '</select>', wasOk ? '' : 'Quando lo metti su «Accettato», i lavori qui sotto diventano lavorazioni da fare con le ore previste.') +
         photoBlock(p.foto).replace('Foto (facoltative)', 'Foto del preventivo') +
