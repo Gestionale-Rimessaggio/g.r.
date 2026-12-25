@@ -1442,7 +1442,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     ['Pattex', ['pattex']], ['Sika', ['sikaflex', 'sika']], ['Boero', ['boero']], ['Raymarine', ['raymarine']], ['Ultraflex', ['ultraflex']]];
   // marche per mestiere (Officina: ricambi; Impianti: caldaie e componenti idraulici). Fonti nella ricerca del 25/12: Auto-Doc, Altroconsumo, cataloghi Caleffi, Giacomini, Bosch e Buderus
   var MARCHE_SETT = {
-    officina: [['Brembo', ['brembo']], ['Mann-Filter', ['mann-filter', 'mann filter', 'mann']], ['Denso', ['denso']], ['Magneti Marelli', ['magneti marelli', 'marelli']], ['TRW', ['trw']], ['Ferodo', ['ferodo']], ['Delphi', ['delphi']], ['Bilstein', ['bilstein']], ['Motul', ['motul']]],
+    officina: [['Brembo', ['brembo']], ['Mann-Filter', ['mann-filter', 'mann filter']], ['Denso', ['denso']], ['Magneti Marelli', ['magneti marelli', 'marelli']], ['TRW', ['trw']], ['Ferodo', ['ferodo']], ['Delphi', ['delphi']], ['Bilstein', ['bilstein']], ['Motul', ['motul']]],
     impianti: [['Baxi', ['baxi']], ['Immergas', ['immergas']], ['Vaillant', ['vaillant']], ['Caleffi', ['caleffi']], ['Giacomini', ['giacomini']], ['Bosch', ['bosch']], ['Buderus', ['buderus']]] };
   function marche() { return MARCHE_SETT[settore()] || MARCHE; }
   function marcaRe(a) { return new RegExp('(^|[^a-z0-9])' + a.replace(/ /g, '\\s+') + '($|[^a-z0-9])', 'i'); }
@@ -1503,6 +1503,8 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
   function fmtOre(n) { return num(n) == null ? '' : fmtNum(n) + ' h'; }
   function fmtEuro(n, noDec) { return num(n) == null ? '' : new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', maximumFractionDigits: noDec ? 0 : 2 }).format(n); }
   function parseDec(s) { s = String(s == null ? '' : s).trim().replace(/€|\s/g, ''); if (!s) return null; if (s.indexOf(',') >= 0) s = s.replace(/\./g, '').replace(',', '.'); var n = parseFloat(s); return isFinite(n) ? n : null; }
+  function kmNum(v) { var t = String(v == null ? '' : v).replace(/[^0-9]/g, ''); return t ? parseInt(t, 10) : null; } // i km del veicolo sono testo: «15.000» vale 15000
+  var SOGLIA_KM = 500; // sotto questi km la scadenza diventa «in arrivo» (come le 20 ore); lo stesso numero usa l'avviso sul telefono
   function parseIntS(s) { s = String(s == null ? '' : s).replace(/[.\s]/g, ''); if (!s) return null; var n = parseInt(s, 10); return isFinite(n) ? n : null; }
   function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
   function opts(list, cur) { return list.map(function (o) { var v = typeof o === 'string' ? o : o[0], l = typeof o === 'string' ? o : o[1]; return '<option value="' + esc(v) + '"' + (String(v) === String(cur) ? ' selected' : '') + '>' + esc(l) + '</option>'; }).join(''); }
@@ -1571,18 +1573,21 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     var days = s.data ? daysUntil(s.data) : null;
     var oreS = num(s.oreScadenza);
     var oreLeft = (oreS != null && ore != null) ? oreS - ore : null;
+    var kmS = num(s.kmScadenza), kmB = b ? kmNum(b.km) : null, kmLeft = (kmS != null && kmB != null) ? kmS - kmB : null;
     var level = 'ok';
-    if ((days != null && days < 0) || (oreLeft != null && oreLeft <= 0)) level = 'late';
-    else if ((days != null && days <= 30) || (oreLeft != null && oreLeft <= 20)) level = 'soon';
+    if ((days != null && days < 0) || (oreLeft != null && oreLeft <= 0) || (kmLeft != null && kmLeft <= 0)) level = 'late';
+    else if ((days != null && days <= 30) || (oreLeft != null && oreLeft <= 20) || (kmLeft != null && kmLeft <= SOGLIA_KM)) level = 'soon';
     var parts = [];
     if (days != null) parts.push(days < 0 ? 'scaduta da ' + (-days) + (days === -1 ? ' giorno' : ' giorni') : days === 0 ? 'scade oggi' : days === 1 ? 'scade domani' : 'tra ' + days + ' giorni');
     if (oreLeft != null) parts.push(oreLeft <= 0 ? (oreLeft === 0 ? 'ore motore raggiunte' : 'superata di ' + fmtNum(-oreLeft) + ' h motore') : 'mancano ' + fmtNum(oreLeft) + ' h motore');
     else if (oreS != null) parts.push('a ' + fmtOre(oreS));
+    if (kmLeft != null) parts.push(kmLeft <= 0 ? (kmLeft === 0 ? 'km raggiunti' : 'superata di ' + fmtNum(-kmLeft) + ' km') : 'mancano ' + fmtNum(kmLeft) + ' km');
+    else if (kmS != null) parts.push('a ' + fmtNum(kmS) + ' km');
     if (oreLeft != null && oreLeft > 0 && days == null && slOn()) { var es0 = slStima(b, oreLeft); if (es0) parts.push(es0.t); }
     if (oreLeft != null && oreLeft <= 0 && parts.length === 2 && days >= 0) parts.reverse();
     var rank = level === 'late' ? 0 : level === 'soon' ? 1 : 2;
-    var key = days != null ? days : (oreLeft != null ? oreLeft : 99999);
-    return { level: level, text: cap(parts.join(' · ')), boat: b, rank: rank, key: key, oreLeft: oreLeft };
+    var key = days != null ? days : (oreLeft != null ? oreLeft : (kmLeft != null ? kmLeft / 50 : 99999));
+    return { level: level, text: cap(parts.join(' · ')), boat: b, rank: rank, key: key, oreLeft: oreLeft, kmLeft: kmLeft };
   }
   function openScad(filterBoat) {
     return S.scadenze.filter(function (s) { return !s.fatta && (!filterBoat || s.barcaId === filterBoat); })
@@ -1880,8 +1885,8 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     if (s.modello && !(V.tab === 'scadenze' && V.scadBy === 'modello')) sub.push(esc(s.modello));
     if (showBoat) sub.push(esc(boatLabel(i.boat)));
     if (showOwner && i.boat && i.boat.proprietario) sub.push(esc(i.boat.proprietario));
-    if (num(s.ricorrenzaMesi) || num(s.ricorrenzaOre)) {
-      var r = []; if (num(s.ricorrenzaMesi)) r.push('ogni ' + s.ricorrenzaMesi + ' mesi'); if (num(s.ricorrenzaOre)) r.push('ogni ' + fmtNum(s.ricorrenzaOre) + ' h');
+    if (num(s.ricorrenzaMesi) || num(s.ricorrenzaOre) || num(s.ricorrenzaKm)) {
+      var r = []; if (num(s.ricorrenzaMesi)) r.push('ogni ' + s.ricorrenzaMesi + ' mesi'); if (num(s.ricorrenzaOre)) r.push('ogni ' + fmtNum(s.ricorrenzaOre) + ' h'); if (num(s.ricorrenzaKm)) r.push('ogni ' + fmtNum(s.ricorrenzaKm) + ' km');
       sub.push('si ripete ' + r.join(' o '));
     }
     var status = done ? '<span class="status ok">Fatta il ' + esc(fmtDate(s.fattaIl)) + '</span>' : (i.text ? '<span class="status ' + lvl + '">' + esc(i.text + (strip && s.data ? ' · ' + fmtDate(s.data) : '')) + '</span>' : '');
@@ -8559,6 +8564,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
       .map(function (l) { var b = boatById(l.barcaId); return { act: 'edit-lav', id: l.id, t: l.titolo || 'Lavorazione', s: (b ? b.nome + ' · ' : '') + 'fatta ' + fmtDate(l.data) }; }));
     add('scad', 'Scadenze a ore senza ore motore', S.scadenze.filter(function (s) { var b = boatById(s.barcaId); return !s.fatta && !s.data && num(s.oreScadenza) != null && b && num(b.oreMotore) == null; })
       .map(function (s) { var b = boatById(s.barcaId); return { act: 'open-boat', id: s.barcaId, t: s.tipo || 'Scadenza', s: (b ? b.nome : '') + ' · non so quando scade: mancano le ore motore della barca' }; }));
+    if (settore() === 'officina') add('scad', 'Scadenze a km senza chilometri del veicolo', S.scadenze.filter(function (s) { var b = boatById(s.barcaId); return !s.fatta && !s.data && num(s.kmScadenza) != null && b && kmNum(b.km) == null; }).map(function (s) { var b = boatById(s.barcaId); return { act: 'open-boat', id: b.id, t: boatLabel(b), s: (s.tipo || 'Scadenza') + ': mancano i km del veicolo' }; }));
     if (typeof S.posti === 'object' && S.posti && (typeof sezOn !== 'function' || sezOn('porto'))) add('posti', 'Posti al porto senza contratto', Object.keys(S.posti).filter(function (k) { var p = S.posti[k]; return p && !p._del && p.barcaId && boatById(p.barcaId) && !p.fino; })
       .map(function (k) { var b = boatById(S.posti[k].barcaId); return { act: 'open-boat', id: b.id, t: (Porto.berthLabel(b.id) || k) + ' · ' + (b.nome || 'Barca'), s: 'manca la scadenza del contratto' }; }));
     var vuoti = [];
@@ -8869,11 +8875,11 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     }
     if (nuove) toast(nuove === 1 ? 'Una scadenza vicina è diventata una lavorazione da fare' : nuove + ' scadenze vicine sono diventate lavorazioni da fare');
   }
-  async function slFatto(l, dF, oreF) { // la lavorazione della scadenza è fatta: la scadenza riparte (o si chiude se non si ripete)
+  async function slFatto(l, dF, oreF, kmF) { // la lavorazione della scadenza è fatta: la scadenza riparte (o si chiude se non si ripete)
     var s = l.scadId ? S.scadenze.find(function (x) { return x.id === l.scadId; }) : null; if (!s || s.fatta || !slOn()) return null;
-    var ricM = num(s.ricorrenzaMesi), ricO = num(s.ricorrenzaOre), b = boatById(s.barcaId), ore = oreF != null ? oreF : b ? num(b.oreMotore) : null, now = new Date().toISOString();
-    var prima = { data: s.data || null, oreScadenza: s.oreScadenza == null ? null : s.oreScadenza, fatta: !!s.fatta, fattaIl: s.fattaIl || '', ultimaEsecuzione: s.ultimaEsecuzione || '', lavFatto: s.lavFatto || '', modificato: now };
-    var u = ricM || ricO ? { data: ricM ? addMonths(dF, ricM) : null, oreScadenza: ricO ? (ore != null ? ore : num(s.oreScadenza) || 0) + ricO : null, ultimaEsecuzione: dF, lavFatto: '', modificato: now } : { fatta: true, fattaIl: dF, lavFatto: (s.data || '') + '|' + (s.oreScadenza || ''), modificato: now };
+    var ricM = num(s.ricorrenzaMesi), ricO = num(s.ricorrenzaOre), ricK = num(s.ricorrenzaKm), b = boatById(s.barcaId), ore = oreF != null ? oreF : b ? num(b.oreMotore) : null, kmA = kmF != null ? kmF : b ? kmNum(b.km) : null, now = new Date().toISOString();
+    var prima = { data: s.data || null, oreScadenza: s.oreScadenza == null ? null : s.oreScadenza, kmScadenza: s.kmScadenza == null ? null : s.kmScadenza, fatta: !!s.fatta, fattaIl: s.fattaIl || '', ultimaEsecuzione: s.ultimaEsecuzione || '', lavFatto: s.lavFatto || '', modificato: now };
+    var u = ricM || ricO || ricK ? { data: ricM ? addMonths(dF, ricM) : null, oreScadenza: ricO ? (ore != null ? ore : num(s.oreScadenza) || 0) + ricO : null, kmScadenza: ricK ? (kmA != null ? kmA : num(s.kmScadenza) || 0) + ricK : null, ultimaEsecuzione: dF, lavFatto: '', modificato: now } : { fatta: true, fattaIl: dF, lavFatto: (s.data || '') + '|' + (s.oreScadenza || ''), modificato: now };
     var r = S.db.collection('scadenze').doc(s.id); if (!(await w(function () { return r.update(u); }))) return null;
     var undo = function () { return r.update(prima); }; undo.sid = s.id; undo.now = now; return undo; // sid e now servono all'Annulla per controllare che la scadenza non sia cambiata
   }
@@ -10647,7 +10653,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
   /* ---------- Attrezzatura di bordo: elenco per barca, campi a scelta ---------- */
   // componenti per mestiere (fonti: Alvolante, Sky TG24, Sicurauto; Caleffi Idraulica 45, Altroconsumo)
   var COMP_TIPI_SETT = {
-    officina: ['Batteria', 'Olio e filtri', 'Candele', 'Freni', 'Sospensioni', 'Trasmissione', 'Climatizzazione', 'Marmitta', 'Luci', 'Localizzatore GPS', 'Pneumatici', 'Caricabatterie'],
+    officina: ['Batteria', 'Olio e filtri', 'Candele', 'Freni', 'Sospensioni', 'Trasmissione', 'Climatizzazione', 'Marmitta', 'Luci', 'Localizzatore GPS', 'Pneumatici'],
     impianti: ['Caldaia a condensazione', 'Pompa di circolazione', 'Separatore idraulico', 'Defangatore', 'Disaeratore', 'Valvola miscelatrice', 'Vaso d’espansione', 'Valvola di sicurezza', 'Boiler o bollitore', 'Pompa di calore', 'Pannelli solari termici', 'Condizionatore'] };
   function compTipi() { return COMP_TIPI_SETT[settore()] || COMP_TIPI; }
   function attrTipi() { return naut() ? ATTR_TIPI : compTipi(); } // fuori da Nautica l'attrezzatura coincide con i componenti
@@ -11175,7 +11181,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
   /* ---------- Notifiche sul telefono ----------
      Il telefono si iscrive (Firebase Cloud Messaging) e salva il suo «indirizzo» in notifiche/{utente}.
      Ogni mattina un controllo automatico su GitHub (.github/workflows/notifiche.yml) legge le scadenze e manda il riepilogo. */
-  var NT_DEF = { ora: '07:30', chi: 'tutti', avvisi: 'settimana', preavviso: 30, ripetiScadute: true, sogliaOre: 20, cantiere: true, weekend: false };
+  var NT_DEF = { ora: '07:30', chi: 'tutti', avvisi: 'settimana', preavviso: 30, ripetiScadute: true, sogliaOre: 20, sogliaKm: 500, cantiere: true, weekend: false };
   function ntCfg() { return Object.assign({}, NT_DEF, S.notifCfg || {}); }
   function ntMine() { return (S.notif || {})[S.myId] || null; }
   function ntDevTok() { try { return localStorage.getItem('nm-push-token') || ''; } catch (e) { return ''; } }
@@ -14717,6 +14723,11 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     return true;
   }
 
+  async function bumpKm(boatId, km) { // i km del veicolo salgono solo se il nuovo numero è più alto
+    var b = boatById(boatId);
+    if (!b || km == null || (kmNum(b.km) != null && km <= kmNum(b.km))) return true;
+    return w(function () { return S.db.collection('barche').doc(boatId).update({ km: km, modificato: new Date().toISOString() }); });
+  }
   async function bumpOre(boatId, ore) {
     var b = boatById(boatId);
     if (!b || ore == null || (num(b.oreMotore) != null && ore <= b.oreMotore)) return true;
@@ -14748,6 +14759,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
       '<div class="grid2">' + field(lab('f-oreStima', 'Tempo stimato (ore)'), inp('f-oreStima', num(l.oreStima) != null ? String(l.oreStima).replace('.', ',') : '', 'type="text" inputmode="decimal" placeholder="es. 3"') + '<span class="hint" id="f-stimaHint" hidden></span>') + field(lab('f-oreLavoro', 'Ore di manodopera'), inp('f-oreLavoro', num(l.oreLavoro) != null ? String(l.oreLavoro).replace('.', ',') : '', 'type="text" inputmode="decimal"')) + '</div>' +
       '<div class="grid2">' + field(lab('f-importo', 'Importo (€)'), inp('f-importo', num(l.importo) != null ? String(l.importo).replace('.', ',') : '', 'type="text" inputmode="decimal" placeholder="es. 540,00"')) + '</div>' +
       field(lab('f-oreMotoreL', 'Ore motore al momento del lavoro'), inp('f-oreMotoreL', l.oreMotore, 'type="text" inputmode="numeric"'), 'Se sono più di quelle in scheda, la scheda si aggiorna.') +
+      (settore() === 'officina' ? field(lab('f-kmL', 'Chilometri del veicolo'), inp('f-kmL', l.km, 'type="text" inputmode="numeric" placeholder="i km sul contachilometri"'), 'Se sono più di quelli in scheda, la scheda si aggiorna: servono alle scadenze a chilometri.') : '') +
       rcBlock(l.ricambi) + photoBlock(l.foto);
     openSheet({
       detta: DT_ES.lavorazione, bozza: isNew ? 'lav:' + (presetBoat || '') : '', title: isNew ? 'Nuova lavorazione' : 'Modifica lavorazione', body: body, deleteLabel: 'Elimina lavorazione', foto: l.foto,
@@ -14789,7 +14801,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
         var data = {
           barcaId: val(f, 'f-barca'), titolo: val(f, 'f-titolo'), data: val(f, 'f-statoL') === 'fatto' ? val(f, 'f-data') || todayISO() : '', stato: val(f, 'f-statoL'),
           categoria: val(f, 'f-categoria'), descr: val(f, 'f-descr'), oreStima: parseDec(val(f, 'f-oreStima')), oreLavoro: parseDec(val(f, 'f-oreLavoro')),
-          importo: parseDec(val(f, 'f-importo')), oreMotore: parseIntS(val(f, 'f-oreMotoreL')), ricambi: rcRead(f), foto: SHEET.foto.slice(), modificato: new Date().toISOString()
+          importo: parseDec(val(f, 'f-importo')), oreMotore: parseIntS(val(f, 'f-oreMotoreL')), km: f.querySelector('#f-kmL') ? kmNum(val(f, 'f-kmL')) : (l.km == null ? null : l.km), ricambi: rcRead(f), foto: SHEET.foto.slice(), modificato: new Date().toISOString()
         };
         if (!data.barcaId) { formErr('Scegli la barca.'); return false; }
         if (!data.titolo) { formErr('Scrivi che lavorazione è.'); return false; }
@@ -14803,7 +14815,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
         var lid = null;
         if (isNew) { data.creato = data.modificato; var ref = S.db.collection('lavori').doc(); lid = ref.id; ok = await w(function () { return ref.set(data); }); }
         else { lid = l.id; var r2 = S.db.collection('lavori').doc(l.id); ok = await w(function () { return r2.update(data); }); if (ok) await syncProg(Object.assign({ id: l.id }, data)); }
-        if (ok) { await bumpOre(data.barcaId, data.oreMotore); toast(isNew ? 'Lavorazione aggiunta' : 'Lavorazione salvata'); if (!isNew && data.stato === 'fatto' && l.stato !== 'fatto' && l.scadId) { var sR2 = await slFatto(Object.assign({}, l, data), data.data, data.oreMotore); if (sR2) toast('Lavorazione salvata: la scadenza riparte'); } if (data.stato === 'fatto') rifSuggest(data, lid, isNew ? [] : l.ricambi, isNew || l.stato !== 'fatto'); }
+        if (ok) { await bumpOre(data.barcaId, data.oreMotore); await bumpKm(data.barcaId, data.km); toast(isNew ? 'Lavorazione aggiunta' : 'Lavorazione salvata'); if (!isNew && data.stato === 'fatto' && l.stato !== 'fatto' && l.scadId) { var sR2 = await slFatto(Object.assign({}, l, data), data.data, data.oreMotore, data.km); if (sR2) toast('Lavorazione salvata: la scadenza riparte'); } if (data.stato === 'fatto') rifSuggest(data, lid, isNew ? [] : l.ricambi, isNew || l.stato !== 'fatto'); }
         return ok;
       }
     });
@@ -14825,6 +14837,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
       field(lab('f-modS', 'Modello dell’articolo'), inp('f-modS', s.modello, 'type="text" list="mod-scad" maxlength="80" placeholder="es. Yamaha F150, zattera Eurovinil 6 posti"'), 'Il modello di quello che va revisionato: motore, zattera, estintore… Serve per raggruppare le scadenze per modello.') +
       '<div class="grid2">' + field(lab('f-dataS', 'Entro il'), inp('f-dataS', s.data, 'type="date"')) + field(lab('f-oreS', 'Oppure a ore motore'), inp('f-oreS', s.oreScadenza, 'type="text" inputmode="numeric" placeholder="es. 500"')) + '</div>' +
       '<span class="hint" id="hint-ore" style="margin-top:-8px"></span>' +
+      (settore() === 'officina' ? '<div id="km-blocco"><div class="grid2">' + field(lab('f-kmS', 'Oppure a chilometri'), inp('f-kmS', s.kmScadenza, 'type="text" inputmode="numeric" placeholder="es. 120000"')) + field(lab('f-ricK', 'Si ripete ogni (km)'), inp('f-ricK', s.ricorrenzaKm, 'type="text" inputmode="numeric" placeholder="es. 15000"')) + '</div><span class="hint" id="hint-km" style="margin-top:-8px"></span></div>' : '') +
       '<div class="grid2">' + field(lab('f-ricM', 'Si ripete ogni (mesi)'), inp('f-ricM', s.ricorrenzaMesi, 'type="text" inputmode="numeric" placeholder="es. 12"')) + field(lab('f-ricO', 'Si ripete ogni (ore)'), inp('f-ricO', s.ricorrenzaOre, 'type="text" inputmode="numeric" placeholder="es. 100"')) + '</div>' +
       field(lab('f-preS', 'Avvisami prima (giorni)'), inp('f-preS', num(s.preavviso) != null ? String(s.preavviso) : '', 'type="text" inputmode="numeric" placeholder="30"'), 'Notifica sul telefono: se lo lasci vuoto vale l’anticipo scelto in Altro › Notifiche (di solito 30 giorni).') +
       field(lab('f-noteS', 'Note'), '<textarea id="f-noteS" placeholder="es. kit tagliando già ordinato">' + esc(s.note || '') + '</textarea>') +
@@ -14834,17 +14847,24 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
       deleteText: 'Elimini “' + (s.tipo || 'questa scadenza') + '”. Non si può annullare.',
       item: s, onDelete: isNew ? null : async function () { if (await delSeq([S.db.collection('scadenze').doc(s.id)])) { closeSheet(); toast('Scadenza eliminata'); } },
       onOpen: function (f) {
-        function upd() { var b = boatById(val(f, 'f-barca')); $('#hint-ore').textContent = b && num(b.oreMotore) != null ? 'Ore motore attuali di ' + (b.nome || 'questa barca') + ': ' + fmtOre(b.oreMotore) : ''; }
+        function upd() {
+          var b = boatById(val(f, 'f-barca')); $('#hint-ore').textContent = b && num(b.oreMotore) != null ? 'Ore motore attuali di ' + (b.nome || 'questa barca') + ': ' + fmtOre(b.oreMotore) : '';
+          if (settore() === 'officina') { // chilometri per auto, moto, camper e furgone; ore per le macchine agricole; «Altro» tutti e due
+            var agr = b && b.tipo === 'Macchina agricola', altro = !b || b.tipo === 'Altro' || !b.tipo, kb = $('#km-blocco'), hk = $('#hint-km');
+            if (kb) kb.hidden = agr && !altro; if (hk) hk.textContent = b && kmNum(b.km) != null ? 'Chilometri attuali di ' + (b.nome || 'questo veicolo') + ': ' + fmtNum(kmNum(b.km)) + ' km' : (b ? 'Scrivi i chilometri del veicolo nella sua scheda: senza, «quanto manca» non si calcola.' : '');
+            var ob = f.querySelector('#f-oreS'), rb = f.querySelector('#f-ricO'), hide = !agr && !altro; [ob, rb].forEach(function (el) { var w2 = el && el.closest('.field, label, div'); if (w2) w2.hidden = hide; });
+          }
+        }
         f.querySelector('#f-barca').addEventListener('change', upd); upd();
       },
       onSubmit: async function (f) {
         var data = {
           barcaId: val(f, 'f-barca'), tipo: val(f, 'f-tipoS'), modello: val(f, 'f-modS'), data: val(f, 'f-dataS') || null, oreScadenza: parseIntS(val(f, 'f-oreS')),
-          ricorrenzaMesi: parseIntS(val(f, 'f-ricM')), ricorrenzaOre: parseIntS(val(f, 'f-ricO')), note: val(f, 'f-noteS'), preavviso: parseIntS(val(f, 'f-preS')), modificato: new Date().toISOString()
+          ricorrenzaMesi: parseIntS(val(f, 'f-ricM')), ricorrenzaOre: parseIntS(val(f, 'f-ricO')), kmScadenza: f.querySelector('#f-kmS') ? parseIntS(val(f, 'f-kmS')) : null, ricorrenzaKm: f.querySelector('#f-ricK') ? parseIntS(val(f, 'f-ricK')) : null, note: val(f, 'f-noteS'), preavviso: parseIntS(val(f, 'f-preS')), modificato: new Date().toISOString()
         };
         if (!data.barcaId) { formErr('Scegli la barca.'); return false; }
         if (!data.tipo) { formErr('Scrivi che scadenza è.'); return false; }
-        if (!data.data && data.oreScadenza == null) { formErr('Indica una data oppure le ore motore della scadenza.'); return false; }
+        if (!data.data && data.oreScadenza == null && data.kmScadenza == null) { formErr(settore() === 'officina' ? 'Indica una data, i chilometri o le ore della scadenza.' : 'Indica una data oppure le ore motore della scadenza.'); return false; }
         var ok;
         if (isNew) { data.fatta = false; data.creato = data.modificato; var ref = S.db.collection('scadenze').doc(); ok = await w(function () { return ref.set(data); }); }
         else {
@@ -14860,17 +14880,19 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
 
   function doneScadSheet(s) {
     var b = boatById(s.barcaId), hasMotor = b && b.motoreTipo !== 'Nessuno';
-    var ricM = num(s.ricorrenzaMesi), ricO = num(s.ricorrenzaOre), rec = !!(ricM || ricO);
+    var ricM = num(s.ricorrenzaMesi), ricO = num(s.ricorrenzaOre), ricK = num(s.ricorrenzaKm), rec = !!(ricM || ricO || ricK), conKm = settore() === 'officina' && !!b;
     var body =
       '<p class="context">' + esc(s.tipo || 'Scadenza') + ' · ' + esc(boatLabel(b)) + '</p>' +
       '<div class="grid2">' + field(lab('f-dataF', 'Fatta il'), inp('f-dataF', todayISO(), 'type="date"')) +
       (hasMotor ? field(lab('f-oreF', 'Ore motore adesso'), inp('f-oreF', b.oreMotore, 'type="text" inputmode="numeric"')) : '<span></span>') + '</div>' +
+      (conKm ? field(lab('f-kmF', 'Chilometri adesso'), inp('f-kmF', b.km, 'type="text" inputmode="numeric" placeholder="i km del veicolo"'), 'Servono per la prossima scadenza a chilometri e restano nella scheda del veicolo.') : '') +
       '<div class="preview" id="next-prev"></div>' +
       '<label class="check"><input type="checkbox" id="f-reg" checked> Registra anche tra i lavori fatti</label>' +
       field(lab('f-impF', 'Importo (€)'), inp('f-impF', '', 'type="text" inputmode="decimal" placeholder="facoltativo"'));
     function nextVals(f) {
       var dF = val(f, 'f-dataF') || todayISO(), oreF = hasMotor ? parseIntS(val(f, 'f-oreF')) : null;
-      return { dF: dF, oreF: oreF, data: ricM ? addMonths(dF, ricM) : null, ore: ricO ? ((oreF != null ? oreF : num(s.oreScadenza) || 0) + ricO) : null };
+      var kmF = conKm ? kmNum(val(f, 'f-kmF')) : null;
+      return { dF: dF, oreF: oreF, kmF: kmF, data: ricM ? addMonths(dF, ricM) : null, ore: ricO ? ((oreF != null ? oreF : num(s.oreScadenza) || 0) + ricO) : null, km: ricK ? ((kmF != null ? kmF : num(s.kmScadenza) || 0) + ricK) : null };
     }
     openSheet({
       title: 'Segna come fatta', submitLabel: 'Conferma', slide: 'Scorri per segnare come fatta', body: body,
@@ -14878,16 +14900,17 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
         function upd() {
           var n = nextVals(f), p = $('#next-prev');
           if (!rec) { p.textContent = 'Non si ripete: passa tra le scadenze completate.'; return; }
-          var parts = []; if (n.data) parts.push(fmtDate(n.data)); if (n.ore != null) parts.push(fmtOre(n.ore));
+          var parts = []; if (n.data) parts.push(fmtDate(n.data)); if (n.ore != null) parts.push(fmtOre(n.ore)); if (n.km != null) parts.push(fmtNum(n.km) + ' km');
           p.innerHTML = 'Prossima scadenza: <b>' + esc(parts.join(' oppure a ')) + '</b>';
         }
         f.addEventListener('input', upd); f.addEventListener('change', upd); upd();
       },
       onSubmit: async function (f) {
         var n = nextVals(f), ref = S.db.collection('scadenze').doc(s.id);
-        var upd = rec ? { data: n.data, oreScadenza: n.ore, ultimaEsecuzione: n.dF, modificato: new Date().toISOString() } : { fatta: true, fattaIl: n.dF, modificato: new Date().toISOString() };
+        var upd = rec ? { data: n.data, oreScadenza: n.ore, kmScadenza: n.km, ultimaEsecuzione: n.dF, modificato: new Date().toISOString() } : { fatta: true, fattaIl: n.dF, modificato: new Date().toISOString() };
         if (!(await w(function () { return ref.update(upd); }))) return false;
         if (b && n.oreF != null) await bumpOre(b.id, n.oreF);
+        if (b && n.kmF != null && (kmNum(b.km) == null || n.kmF > kmNum(b.km))) await w(function () { return S.db.collection('barche').doc(b.id).update({ km: n.kmF, modificato: new Date().toISOString() }); }); // i km del veicolo restano aggiornati
         var lrefU = null;
         if ($('#f-reg') && $('#f-reg').checked && !slOpenLav(s.id)) {
           var lref = S.db.collection('lavori').doc(), now = new Date().toISOString(); lrefU = lref;
@@ -14895,7 +14918,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
           await w(function () { return lref.set(ld); });
         }
         var slL = slOpenLav(s.id); if (slL) { var rsl = S.db.collection('lavori').doc(slL.id); await w(function () { return rsl.update({ stato: 'fatto', data: n.dF, oreMotore: n.oreF, modificato: new Date().toISOString() }); }); }
-        var sPrima = { data: s.data || null, oreScadenza: s.oreScadenza == null ? null : s.oreScadenza, ultimaEsecuzione: s.ultimaEsecuzione || '', fatta: !!s.fatta, fattaIl: s.fattaIl || '', modificato: new Date().toISOString() };
+        var sPrima = { data: s.data || null, oreScadenza: s.oreScadenza == null ? null : s.oreScadenza, kmScadenza: s.kmScadenza == null ? null : s.kmScadenza, ultimaEsecuzione: s.ultimaEsecuzione || '', fatta: !!s.fatta, fattaIl: s.fattaIl || '', modificato: new Date().toISOString() };
         undoToast(rec ? 'Fatto: scadenza rinnovata' : 'Fatto', async function () { await ref.update(sPrima); if (lrefU) await lrefU.delete(); if (slL) await S.db.collection('lavori').doc(slL.id).update({ stato: slL.stato, data: slL.data || '' }); });
         return true;
       }
@@ -15345,7 +15368,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
       (barOn() ? barAvviso(m.id) : '') +
       field(lab('f-mvq', 'Quantità (' + (m.um || 'pz') + ')'), inp('f-mvq', '1', 'type="text" inputmode="decimal" required')) +
       (depOn() ? '<div class="grid2">' + depSel('f-mvd', V.movDep || depMain(), 'Deposito') + '<div id="f-mvaW"' + (tipo === 'sposta' ? '' : ' hidden') + '>' + depSel('f-mva', depList()[1] || depMain(), 'Verso') + '</div></div>' : '') +
-      '<div id="f-mvbW"' + (tipo !== 'scarico' ? ' hidden' : '') + '>' + field(lab('f-barca', 'Per quale barca (facoltativo)'), '<select id="f-barca"><option value="">Nessuna, uso di cantiere</option>' + boats.map(function (b) { return '<option value="' + esc(b.id) + '">' + esc(boatLabel(b)) + '</option>'; }).join('') + '</select>', 'Se scegli la barca, il pezzo entra nel suo storico ricambi.') + (consOn() ? '<div id="f-mvrW">' + field(lab('f-mvr', 'Reparto (se è materiale di consumo)'), inp('f-mvr', '', 'list="f-mvrl" placeholder="Cantiere" autocomplete="off"') + '<datalist id="f-mvrl">' + consReparti().map(function (r) { return '<option value="' + esc(r) + '">'; }).join('') + '</datalist>') + '</div>' : '') + '</div>' +
+      '<div id="f-mvbW"' + (tipo !== 'scarico' ? ' hidden' : '') + '>' + field(lab('f-barca', 'Per quale barca (facoltativo)'), '<select id="f-barca"><option value="">Nessuna, uso di cantiere</option>' + boats.map(function (b) { return '<option value="' + esc(b.id) + '">' + esc(boatLabel(b)) + '</option>'; }).join('') + '</select>', 'Se scegli la barca, il pezzo entra nel suo storico ricambi.') + (consOn() ? '<div id="f-mvrW">' + field(lab('f-mvr', 'Reparto (se è materiale di consumo)'), inp('f-mvr', '', 'list="f-mvrl" placeholder="' + esc(consReparti()[0]) + '" autocomplete="off"') + '<datalist id="f-mvrl">' + consReparti().map(function (r) { return '<option value="' + esc(r) + '">'; }).join('') + '</datalist>') + '</div>' : '') + '</div>' +
       '<button type="button" class="btn sec" data-act="mv-next" style="width:100%;margin-top:6px">' + I.camera + 'Salva e inquadra il prossimo</button>' +
       '<button type="button" class="link" data-act="mv-open" data-id="' + esc(m.id) + '" style="margin-top:12px">Apri la scheda dell’articolo</button>';
     openSheet({ title: m.nome, body: body, submitLabel: 'Salva', onSubmit: function (f) { return movSave(f, m); } });
@@ -16190,11 +16213,22 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     var ta = $('#copy-ta'); if (ta) { ta.focus(); ta.select(); }
   }
 
-  async function markLavDone(l) {
+  function markLavDone(l) { // Officina: prima si chiedono i km del veicolo (servono alle scadenze a chilometri)
+    var b = boatById(l.barcaId);
+    if (settore() !== 'officina' || !b) return markLavDoneCore(l);
+    return new Promise(function (res) {
+      openSheet({
+        title: 'Lavorazione fatta', submitLabel: 'Segna come fatta',
+        body: '<p class="context">' + esc(l.titolo || 'Lavorazione') + ' · ' + esc(boatLabel(b)) + '</p>' + field(lab('f-kmQ', 'Chilometri adesso'), inp('f-kmQ', b.km, 'type="text" inputmode="numeric" placeholder="i km sul contachilometri"'), 'Se non li sai, lasciali come sono.'),
+        onSubmit: async function (f) { var km = kmNum(val(f, 'f-kmQ')); if (km != null) { await bumpKm(b.id, km); l = Object.assign({}, l, { km: km }); await w(function () { return S.db.collection('lavori').doc(l.id).update({ km: km }); }); } res(await markLavDoneCore(l)); return true; }
+      });
+    });
+  }
+  async function markLavDoneCore(l) {
     var r = S.db.collection('lavori').doc(l.id);
     var u = { stato: 'fatto', modificato: new Date().toISOString() }; if (!l.data) u.data = todayISO(); // senza data prende il giorno in cui è fatta
     if (await w(function () { return r.update(u); })) {
-      await syncProg(Object.assign({}, l, u)); var sR = await slFatto(l, u.data || l.data || todayISO(), num(l.oreMotore));
+      await syncProg(Object.assign({}, l, u)); var sR = await slFatto(l, u.data || l.data || todayISO(), num(l.oreMotore), kmNum(l.km));
       undoToast('Lavorazione segnata come fatta' + (sR ? ': la scadenza riparte' : ''), async function () { // Annulla: solo se nessuno l'ha toccata dopo di noi
         var cur = S.lavori.find(function (x) { return x.id === l.id; });
         if (!cur || cur.stato !== 'fatto' || cur.modificato !== u.modificato) { var e1 = new Error('lavorazione cambiata'); e1.avviso = 'La lavorazione è cambiata: non annullo niente.'; throw e1; }

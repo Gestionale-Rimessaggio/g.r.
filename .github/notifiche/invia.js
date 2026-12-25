@@ -5,7 +5,7 @@
 'use strict';
 var gestore = require('./gestore');
 
-var DEF = { ora: '07:30', chi: 'tutti', avvisi: 'settimana', preavviso: 30, ripetiScadute: true, sogliaOre: 20, cantiere: true, weekend: false };
+var DEF = { ora: '07:30', chi: 'tutti', avvisi: 'settimana', preavviso: 30, ripetiScadute: true, sogliaOre: 20, sogliaKm: 500, cantiere: true, weekend: false };
 var STAFF = ['base', 'editor', 'admin'];
 
 function num(v) { var n = typeof v === 'number' ? v : parseFloat(v); return isFinite(n) ? n : null; }
@@ -27,7 +27,7 @@ function scegli(cfg, oggi, scadenze, scadC, barche, avvisate) {
     if (cfg.avvisi === 'tre') return d === 1 || d === 0 || !last;
     return !last || giorni(last, oggi) >= 7 || d === 0; // una a settimana, e il giorno stesso
   }
-  function valuta(id, data, preS, oreLeft) {
+  function valuta(id, data, preS, oreLeft, kmLeft) {
     var pre = num(preS) != null ? num(preS) : cfg.preavviso, d = data ? giorni(oggi, data) : null, testo = null, late = false;
     if (d != null && d < 0) { if (cfg.ripetiScadute || !avvisate[id]) { testo = quando(d); late = true; } else nuove[id] = avvisate[id]; }
     else if (d != null && d <= pre) { if (ripeti(id, d)) testo = quando(d); else nuove[id] = avvisate[id]; }
@@ -35,13 +35,17 @@ function scegli(cfg, oggi, scadenze, scadC, barche, avvisate) {
       if (oreLeft <= 0 ? (cfg.ripetiScadute || !avvisate[id]) : ripeti(id, null)) { testo = oreLeft <= 0 ? 'ore motore superate' : 'mancano ' + oreLeft + ' h motore'; late = oreLeft <= 0; }
       else nuove[id] = avvisate[id];
     }
+    else if (kmLeft != null && kmLeft <= (num(cfg.sogliaKm) != null ? num(cfg.sogliaKm) : 500)) {
+      if (kmLeft <= 0 ? (cfg.ripetiScadute || !avvisate[id]) : ripeti(id, null)) { testo = kmLeft <= 0 ? 'chilometri superati' : 'mancano ' + kmLeft + ' km'; late = kmLeft <= 0; }
+      else nuove[id] = avvisate[id];
+    }
     if (testo != null) nuove[id] = oggi;
     return testo == null ? null : { testo: testo, late: late, d: d == null ? 0 : d };
   }
   scadenze.forEach(function (s) {
     if (s.fatta) return;
-    var b = barche[s.barcaId] || {}, oreS = num(s.oreScadenza), ore = num(b.oreMotore);
-    var v = valuta(s.id, s.data, s.preavviso, oreS != null && ore != null ? oreS - ore : null);
+    var b = barche[s.barcaId] || {}, oreS = num(s.oreScadenza), ore = num(b.oreMotore), kmS = num(s.kmScadenza), kmT = String(b.km == null ? '' : b.km).replace(/[^0-9]/g, ''), kmB = kmT ? parseInt(kmT, 10) : null;
+    var v = valuta(s.id, s.data, s.preavviso, oreS != null && ore != null ? oreS - ore : null, kmS != null && kmB != null ? kmS - kmB : null);
     if (v) out.push({ late: v.late, t: (b.nome || 'Barca') + ' · ' + (s.tipo || 'scadenza') + ': ' + v.testo, d: v.d });
   });
   if (cfg.cantiere) scadC.forEach(function (s) {
