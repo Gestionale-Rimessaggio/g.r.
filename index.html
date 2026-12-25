@@ -1504,7 +1504,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
   function fmtEuro(n, noDec) { return num(n) == null ? '' : new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', maximumFractionDigits: noDec ? 0 : 2 }).format(n); }
   function parseDec(s) { s = String(s == null ? '' : s).trim().replace(/€|\s/g, ''); if (!s) return null; if (s.indexOf(',') >= 0) s = s.replace(/\./g, '').replace(',', '.'); var n = parseFloat(s); return isFinite(n) ? n : null; }
   function kmNum(v) { var t = String(v == null ? '' : v).replace(/[^0-9]/g, ''); return t ? parseInt(t, 10) : null; } // i km del veicolo sono testo: «15.000» vale 15000
-  var SOGLIA_KM = 500; // sotto questi km la scadenza diventa «in arrivo» (come le 20 ore); lo stesso numero usa l'avviso sul telefono
+  function sogliaKm() { var c = S.notifCfg, n = c ? num(c.sogliaKm) : null; return n != null && n >= 0 ? n : 500; } // sotto questi km la scadenza diventa «in arrivo» (come le 20 ore); lo stesso numero usa l'avviso sul telefono
   function parseIntS(s) { s = String(s == null ? '' : s).replace(/[.\s]/g, ''); if (!s) return null; var n = parseInt(s, 10); return isFinite(n) ? n : null; }
   function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
   function opts(list, cur) { return list.map(function (o) { var v = typeof o === 'string' ? o : o[0], l = typeof o === 'string' ? o : o[1]; return '<option value="' + esc(v) + '"' + (String(v) === String(cur) ? ' selected' : '') + '>' + esc(l) + '</option>'; }).join(''); }
@@ -1576,7 +1576,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     var kmS = num(s.kmScadenza), kmB = b ? kmNum(b.km) : null, kmLeft = (kmS != null && kmB != null) ? kmS - kmB : null;
     var level = 'ok';
     if ((days != null && days < 0) || (oreLeft != null && oreLeft <= 0) || (kmLeft != null && kmLeft <= 0)) level = 'late';
-    else if ((days != null && days <= 30) || (oreLeft != null && oreLeft <= 20) || (kmLeft != null && kmLeft <= SOGLIA_KM)) level = 'soon';
+    else if ((days != null && days <= 30) || (oreLeft != null && oreLeft <= 20) || (kmLeft != null && kmLeft <= sogliaKm())) level = 'soon';
     var parts = [];
     if (days != null) parts.push(days < 0 ? 'scaduta da ' + (-days) + (days === -1 ? ' giorno' : ' giorni') : days === 0 ? 'scade oggi' : days === 1 ? 'scade domani' : 'tra ' + days + ' giorni');
     if (oreLeft != null) parts.push(oreLeft <= 0 ? (oreLeft === 0 ? 'ore motore raggiunte' : 'superata di ' + fmtNum(-oreLeft) + ' h motore') : 'mancano ' + fmtNum(oreLeft) + ' h motore');
@@ -8869,7 +8869,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
       var s = S.scadenze[i]; if (s.fatta || s._del || slOpenLav(s.id)) continue;
       var inf = scadInfo(s), b = inf.boat; if (!b) continue;
       var es = !s.data && inf.oreLeft != null ? slStima(b, inf.oreLeft) : null;
-      var vicino = (s.data && daysUntil(s.data) <= 30) || (inf.oreLeft != null && inf.oreLeft <= 20) || (inf.kmLeft != null && inf.kmLeft <= SOGLIA_KM) || (es && es.gg <= 30); if (!vicino) continue;
+      var vicino = (s.data && daysUntil(s.data) <= 30) || (inf.oreLeft != null && inf.oreLeft <= 20) || (inf.kmLeft != null && inf.kmLeft <= sogliaKm()) || (es && es.gg <= 30); if (!vicino) continue;
       if (s.lavFatto && s.lavFatto === (s.data || '') + '|' + (s.oreScadenza || '')) continue; // già fatto per questa scadenza
       var tit = (s.tipo || 'Scadenza') + (s.modello ? ' · ' + s.modello : ''), now = new Date().toISOString(), r = S.db.collection('lavori').doc();
       var d = { barcaId: s.barcaId, titolo: tit, stato: 'da_fare', data: '', categoria: catFor(s.tipo), descr: 'Creata dalla scadenza' + (s.data ? ' del ' + fmtDate(s.data) : s.oreScadenza ? ' a ' + fmtOre(s.oreScadenza) : s.kmScadenza ? ' a ' + fmtNum(kmNum(s.kmScadenza)) + ' km' : '') + '.', entro: s.data || (es ? es.data : ''), creato: now, modificato: now, scadId: s.id, daScadenza: true };
@@ -12021,6 +12021,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
         '<div class="grid2">' + field(lab('nt-ora', 'Ora dell’avviso'), '<input id="nt-ora" type="time" value="' + esc(c.ora) + '">') + field(lab('nt-chi', 'Le scadenze arrivano a'), '<select id="nt-chi">' + opts([['tutti', 'Tutti i dipendenti'], ['admin', 'Solo amministratori']], c.chi) + '</select>') + '</div>' +
         field(lab('nt-avv', 'Quando avvisare prima della scadenza'), '<select id="nt-avv">' + opts([['settimana', 'Una volta a settimana, e il giorno stesso'], ['tre', 'Il primo giorno, il giorno prima e il giorno stesso'], ['ogni', 'Ogni mattina fino alla scadenza']], c.avvisi) + '</select>') +
         '<div class="grid2">' + field(lab('nt-pre', 'Inizia ad avvisare (giorni prima)'), '<input id="nt-pre" type="text" inputmode="numeric" value="' + esc(String(c.preavviso)) + '">') + field(lab('nt-soglia', 'Ore motore: avvisa quando ne mancano'), '<input id="nt-soglia" type="text" inputmode="numeric" value="' + esc(String(c.sogliaOre)) + '">') + '</div>' +
+        (settore() === 'officina' ? field(lab('nt-km', 'Chilometri: avvisa quando ne mancano'), '<input id="nt-km" type="text" inputmode="numeric" value="' + esc(String(c.sogliaKm != null ? c.sogliaKm : NT_DEF.sogliaKm)) + '">') : '') +
         '<span class="hint" style="margin-top:-6px">Vale per le scadenze senza un anticipo scritto; su ogni scadenza puoi metterne uno diverso.</span>' +
         '<label class="check"><input type="checkbox" id="nt-rip"' + (c.ripetiScadute ? ' checked' : '') + '> Ricorda ogni mattina le scadenze superate, finché non sono fatte</label>' +
         '<label class="check"><input type="checkbox" id="nt-can"' + (c.cantiere ? ' checked' : '') + '> Anche le scadenze del cantiere (mezzi, attrezzature, sicurezza)</label>' +
@@ -12030,8 +12031,8 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     return h;
   }
   async function ntCfgSave() {
-    var g = function (id) { return document.getElementById(id); }, so = parseIntS(g('nt-soglia').value), pr = parseIntS(g('nt-pre').value);
-    var d = { ora: g('nt-ora').value || NT_DEF.ora, chi: g('nt-chi').value, avvisi: g('nt-avv').value, sogliaOre: so != null && so >= 0 ? so : NT_DEF.sogliaOre, preavviso: pr != null && pr >= 0 ? pr : NT_DEF.preavviso, ripetiScadute: g('nt-rip').checked, cantiere: g('nt-can').checked, weekend: g('nt-we').checked, modificato: new Date().toISOString() };
+    var g = function (id) { return document.getElementById(id); }, so = parseIntS(g('nt-soglia').value), pr = parseIntS(g('nt-pre').value), kmI = g('nt-km') ? parseIntS(g('nt-km').value) : null;
+    var d = { ora: g('nt-ora').value || NT_DEF.ora, chi: g('nt-chi').value, avvisi: g('nt-avv').value, sogliaOre: so != null && so >= 0 ? so : NT_DEF.sogliaOre, sogliaKm: kmI != null && kmI >= 0 ? kmI : (S.notifCfg && S.notifCfg.sogliaKm != null ? S.notifCfg.sogliaKm : NT_DEF.sogliaKm), preavviso: pr != null && pr >= 0 ? pr : NT_DEF.preavviso, ripetiScadute: g('nt-rip').checked, cantiere: g('nt-can').checked, weekend: g('nt-we').checked, modificato: new Date().toISOString() };
     var r = S.db.collection('impostazioni').doc('notifiche');
     if (await w(function () { return r.set(Object.assign({}, S.notifCfg || {}, d)); })) toast('Regole delle notifiche salvate');
   }
