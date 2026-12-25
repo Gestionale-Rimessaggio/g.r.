@@ -11457,6 +11457,46 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     F = [
       SC('La prima scadenza \\(tagliando, assicurazione…\\)', 'La prima scadenza (tagliando, assicurazione…)', 'La prima scadenza (controllo fumi, contratto…)')
     ].concat(F);
+    // Esempi, segnaposti e guide che parlavano di barche o di un altro mestiere
+    F = [
+      SC('Segna qui tender, fuoribordo, cuscini e tendalini del cliente', 'Segna qui gomme, portapacchi, seggiolini e catene del cliente', 'Segna qui apparecchi e materiale del cliente'),
+      SC('es\\. Tender, fuoribordo, cuscini, tendalino', 'es. Gomme invernali, portapacchi, seggiolino, catene', 'es. Scaldabagno, valvole, tubi'),
+      SC('es\\. tender grigio con sacca e pompa', 'es. quattro gomme invernali con i cerchi', 'es. caldaia vecchia da smaltire'),
+      SC('\\(tender, cuscini, tendalini…\\)', '(gomme, portapacchi, seggiolini…)', '(apparecchi e materiale del cliente…)'),
+      SC('es\\. Tagliando entrobordo', 'es. Tagliando completo', 'es. Manutenzione caldaia'),
+      SC('es\\. Tagliando 100 ore', 'es. Tagliando 30.000 km', 'es. Manutenzione caldaia'),
+      SC('es\\. olio 15W-40, filtro olio, girante, anodi', 'es. olio 5W-30, filtro olio, filtro aria', 'es. raccordi, guarnizioni, silicone'),
+      SC('es\\. girante cambiata nel 2025, codice filtro gasolio', 'es. pastiglie cambiate nel 2025, codice filtro olio', 'es. guarnizione cambiata nel 2025, codice filtro'),
+      SC('es\\. Volvo Penta D4-300', 'es. Bosch S4 74Ah', 'es. Vaillant ecoTEC 24 kW'),
+      SC('es\\. Volvo Penta, Yanmar, Sika', 'es. Bosch, Mann, Brembo', 'es. Grundfos, Vaillant, Daikin'),
+      SC('Se nel nome c’è la marca \\(anche VP o Cat\\)', 'Se nel nome c’è la marca', 'Se nel nome c’è la marca'),
+      SC('es\\. Scaffale A, Armadio officina, Container', 'es. Scaffale A, Armadio officina, Container', 'es. Scaffale A, Armadietto, Container'),
+      SC('filtri, giranti, anodi, cinghie, candele, fusibili, pompe, guarnizioni', 'filtri, pastiglie, dischi, cinghie, candele, fusibili, pompe, guarnizioni', 'raccordi, valvole, guarnizioni, fusibili, pompe, cavi, rubinetti'),
+      SC('es\\. Prendisole di poppa', 'es. Sedili posteriori', 'es. Valvola di sicurezza'),
+      SC('es\\. Lewmar, Quick', 'es. Bosch, Brembo', 'es. Grundfos, Caleffi'),
+      SC('es\\. Sunbrella, skai, acrilico, inox', 'es. pelle, tessuto, alcantara, inox', 'es. rame, acciaio, PVC, multistrato'),
+      SC('Codice Poseidon', 'Codice antifurto', 'Codice impianto'),
+      SC('es\\. il cliente vuole anche il preventivo per la lucidatura', 'es. il cliente vuole anche il preventivo per la lucidatura', 'es. il cliente vuole anche il preventivo per la caldaia nuova'),
+      SC('es\\. aspettiamo il sì per cambiare il piede', 'es. aspettiamo il sì per cambiare le pastiglie', 'es. aspettiamo il sì per cambiare la pompa'),
+      SC('es\\. dal tagliando dei due Volvo', 'es. dal tagliando dei due furgoni', 'es. dalla manutenzione dei due condizionatori'),
+      SC('la chiave della Lulu è nel cassetto', 'la chiave della Panda è nel cassetto', 'la chiave del cantiere è nel cassetto'),
+      SC('carteggiatura: 2 dischi abrasivi ogni ora', 'stuccatura: 2 dischi abrasivi ogni ora', 'saldatura: 2 elettrodi ogni ora'),
+      SC('es\\. carteggiatura', 'es. cambio olio', 'es. foratura'),
+      SC('es\\. Velaria Rossi', 'es. Carrozzeria Rossi', 'es. Idraulica Rossi'),
+      SC('es\\. info@velaria\\.it', 'es. info@carrozzeriarossi.it', 'es. info@idraulicarossi.it'),
+      SC('es\\. tagliando su Aurora', 'es. tagliando della Panda di Rossi', 'es. lavoro dal cliente Rossi'),
+      SC('prestato a un’altra officina', 'prestato a un’altra officina', 'prestato a un’altra ditta'),
+      SC('non avviare il motore sinistro', 'non guidare, freni da controllare', 'non accendere, perdita di gas'),
+      SC('es\\. Tagliando motore', 'es. Tagliando motore', 'es. Manutenzione caldaia'),
+      SC('per esempio il tagliando di un motore', 'per esempio il tagliando di un motore', 'per esempio una manutenzione completa'),
+      SC('es\\. quando è pronta la barca, preventivo tagliando', 'es. quando è pronta la barca, preventivo tagliando', 'es. quando passate a controllare la caldaia, preventivo manutenzione'),
+      SC('Ditta dell’olio', 'Ditta dell’olio', 'Seconda ditta'), SC('ditta dell’olio', 'ditta dell’olio', 'seconda ditta'),
+      SC('ore dei motori, carburante', 'km, carburante', 'ore di funzionamento, carburante'),
+      SC('Vernici, resine, stucchi aperti', 'Vernici, solventi, stucchi aperti', 'Vernici, siliconi, schiume aperti'),
+      SC('vernici e resine aperte', 'vernici e solventi aperti', 'vernici e siliconi aperti'),
+      SC('\\(vernici, resine, stucchi\\)', '(vernici, solventi, stucchi)', '(vernici, siliconi, schiume)'),
+      SC('Strumenti di misura per l’officina', 'Strumenti di misura per l’officina', 'Strumenti di misura per il lavoro')
+    ].concat(F);
     out.push([/Gestionale Rimessaggio/g, 'Gestionale']);
     [['gestionale rimessaggio', 'gestionale'], ['all’alaggio e al varo', 'all’arrivo e alla riconsegna']].concat(F).forEach(function (x) { add(x[0], x[1]); });
     /* ---- barca / barche, con articoli e aggettivi prima ---- */
@@ -11531,7 +11571,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
   }
   function vocApplica(regole, s) { for (var i = 0; i < regole.length; i++) s = s.replace(regole[i][0], regole[i][1]); return s; }
   var VOC = { set: 'nautica', R: null, obs: null };
-  var VOC_T = /barc|cantier|rimessagg|antivegetativ|travel lift|a bordo|ore motore|ore dei motori|alaggio|collegati a lei|tendalini|chiedere il varo|onsegnat|comprata|ripartita|trovi qui|varo|vari del giorno|porto e rifiuti|carena|porto spento|fuoribordo|velaio|zattera|gommone|nautica rossi|yamaha|vele e|porto|pontile|elica|prendisole|di bordo|tender|boatlift|baglio|invernaggio|vari chiesti|assicurazione…/i;
+  var VOC_T = /barc|cantier|rimessagg|antivegetativ|travel lift|a bordo|ore motore|ore dei motori|alaggio|collegati a lei|tendalini|chiedere il varo|onsegnat|comprata|ripartita|trovi qui|varo|vari del giorno|porto e rifiuti|carena|porto spento|fuoribordo|velaio|zattera|gommone|nautica rossi|yamaha|vele e|porto|pontile|elica|prendisole|di bordo|tender|boatlift|baglio|invernaggio|vari chiesti|assicurazione…|entrobordo|100 ore|girant|volvo|armadio officina|lewmar|sunbrella|poseidon|carteggiatura|velaria|aurora|altra officina|motore sinistro|tagliando motore|tagliando di un motore|dell’olio|resine|per l’officina|anche vp o cat|per cambiare il piede|lulu|lucidatura/i;
   var VOC_ATTR = ['placeholder', 'aria-label', 'title', 'alt'];
   var VOC_SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, NOSCRIPT: 1, CODE: 1, svg: 1, SVG: 1 };
   function vocT(t) { return VOC.R && t && VOC_T.test(t) ? vocApplica(VOC.R, String(t)) : t; } // anche per Excel, finestre e titoli
@@ -11571,9 +11611,17 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     var c0 = window.confirm; if (typeof c0 === 'function') window.confirm = function (m) { return c0.call(window, vocT(m)); };
   })();
   // applica il settore: parole, icona, segno sulla pagina; true se è cambiato (poi si ridisegna)
+  // Misure e unità: le miglia nautiche e l’esempio dei piedi di barca solo in Nautica
+  var MIS_NMI = ['nmi', 'Miglia nautiche', 1852], MIS_LUNG_NOTA = MIS_UN.lung.nota;
+  function misSettore(x) {
+    var u = MIS_UN.lung.u.filter(function (y) { return y[0] !== 'nmi'; });
+    if (x === 'nautica') { u.push(MIS_NMI); MIS_UN.lung.nota = MIS_LUNG_NOTA; }
+    else MIS_UN.lung.nota = 'Per i piedi: 1 piede = 0,3048 m = 12 pollici. Si può scrivere anche 5\'6" nei piedi.';
+    MIS_UN.lung.u = u;
+  }
   function settApplica() {
     var x = settore(); if (x === VOC.set) return false;
-    VOC.set = x; I.boat = SETT_IC[x]; VOC.R = null;
+    VOC.set = x; I.boat = SETT_IC[x]; VOC.R = null; misSettore(x);
     if (x !== 'nautica') { try { VOC.R = vocRegole(x); } catch (e) { VOC.R = null; } } // telefoni molto vecchi (iOS prima del 16.4): restano le parole nautiche
     document.documentElement.setAttribute('data-settore', x);
     if (VOC.R) { vocAvvia(); vocAlbero(document.body); document.title = vocT(document.title); }
@@ -13511,7 +13559,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     [', vari e alaggi, cariche delle batterie, scadenze fatte, servizi, preventivi, giri dopo il vento e lavori dati fuori', ', scadenze fatte, preventivi e lavori dati fuori'],
     ['senza lavori né vari da 12 mesi, contratti del posto scaduti,', 'senza lavori da 12 mesi,'], ['Barche senza misure o senza proprietario', 'Barche senza proprietario'], [', posti al porto senza contratto.', '.'],
     ['(porto, rifiuti, batterie…)', '(rifiuti, preventivi, magazzino…)'], ['(preventivi, servizi, scadenze del cantiere e giro di controllo anche', '(preventivi e scadenze del cantiere anche'],
-    [', servizio, varo, programma', ', programma']];
+    [', servizio, varo, programma', ', programma'], [', piedi, pollici, miglia nautiche)', ', piedi, pollici)']];
   // Impianti: la mappa ha solo i mezzi (le righe sui clienti da sistemare si tolgono o si riscrivono)
   var GUIDA_IMP = [['con le barche disegnate con le loro misure', 'con i vostri mezzi disegnati con le loro misure'], ['Trascina una barca dove si trova davvero', 'Trascina un mezzo dove si trova davvero'],
     ['L’app segnala barche sovrapposte', 'L’app segnala mezzi sovrapposti'], ['Puoi mettere anche mezzi e carrelli', null], ['«barca di prova»', null], ['L’elenco «Da posizionare»', null],
