@@ -3011,7 +3011,8 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     return o.map(function (k) { return { k: k, t: all[keys.indexOf(k)][1], off: (off || []).indexOf(k) >= 0 }; });
   }
   function sbTabs() {
-    var c = sbCfg(), l = sbList(SB_TABS, c.tabs, c.tabsOff).filter(function (x) { return x.k !== 'cr' && (x.k !== 'de' || depoOn()) && (naut() || (x.k !== 'mo' && x.k !== 'at')); });
+    var c = sbCfg(), l = sbList(SB_TABS, c.tabs, c.tabsOff).filter(function (x) { return x.k !== 'cr' && (x.k !== 'de' || depoOn()) && (naut() || x.k !== 'mo'); });
+    if (!naut()) l.forEach(function (x) { if (x.k === 'at') x.t = settore() === 'officina' ? 'Componenti' : 'Apparecchi'; }); // fuori dalla Nautica la scheda tiene solo i componenti
     return [{ k: 'cr', t: 'Cruscotto', off: false }].concat(l);
   }
   function sbGen(b) { return compOf(b.id).filter(function (x) { return /generator|gruppo elettrogeno/i.test(x.tipo || ''); }); }
@@ -3501,9 +3502,9 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     if (nrOn() && b.notaRis) P.da += secH('Nota riservata') + '<div class="group notes nr">' + esc(b.notaRis) + '<br><span class="cap">Non compare mai nel portale del cliente.</span></div>';
 
     var atb = S.attr.filter(function (x) { return x.barcaId === b.id; }).sort(function (x, y) { return String(x.tipo || x.nome || '').localeCompare(String(y.tipo || y.nome || ''), 'it'); });
-    P.at += doCard(b);
-    P.at += secH('Attrezzatura di bordo', S.canWrite ? 'new-attr' : '', '+ Aggiungi', ' data-boat="' + esc(b.id) + '"');
-    P.at += atb.length ? '<div class="group">' + atb.map(attrRow).join('') + '</div>' : '<div class="notice">Niente segnato. Aggiungi salpancora, verricelli, cuscineria, tendalino, teli e coperture: marca, misure e colori restano qui per la prossima volta.</div>';
+    if (naut()) P.at += doCard(b);
+    if (naut()) P.at += secH('Attrezzatura di bordo', S.canWrite ? 'new-attr' : '', '+ Aggiungi', ' data-boat="' + esc(b.id) + '"');
+    if (naut()) P.at += atb.length ? '<div class="group">' + atb.map(attrRow).join('') + '</div>' : '<div class="notice">Niente segnato. Aggiungi salpancora, verricelli, cuscineria, tendalino, teli e coperture: marca, misure e colori restano qui per la prossima volta.</div>';
 
     if (ncOn()) {
     var ncb = ncTutte().filter(function (n) { return n.barcaId === b.id && (n.per === S.myId || n.creatoDa === S.myId); }).slice(0, 6);
@@ -3512,8 +3513,8 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     }
 
     var cpb = compOf(b.id);
-    P.at += secH('Componenti a bordo' + (cpb.length ? ' (' + cpb.length + ')' : ''), S.canWrite ? 'new-comp' : '', '+ Aggiungi', ' data-boat="' + esc(b.id) + '"');
-    P.at += cpb.length ? '<div class="group">' + cpb.map(compRow).join('') + '</div>' : '<div class="notice">Niente segnato. Motori, generatore, dissalatore, pompe, elica, elettronica: modello, matricola, anno e chi li ha montati' + (strOn('targhetta') ? ', anche dalla foto della targhetta' : '') + '.</div>';
+    P.at += secH((naut() ? 'Componenti a bordo' : settore() === 'officina' ? 'Componenti del veicolo' : 'Apparecchi dell’impianto') + (cpb.length ? ' (' + cpb.length + ')' : ''), S.canWrite ? 'new-comp' : '', '+ Aggiungi', ' data-boat="' + esc(b.id) + '"');
+    P.at += cpb.length ? '<div class="group">' + cpb.map(compRow).join('') + '</div>' : '<div class="notice">Niente segnato. ' + (naut() ? 'Motori, generatore, dissalatore, pompe, elica, elettronica' : (function (t) { return t.charAt(0).toUpperCase() + t.slice(1); })(compTipi().slice(0, 6).join(', ').toLowerCase())) + ': modello, matricola, anno e chi li ha montati' + (strOn('targhetta') ? ', anche dalla foto della targhetta' : '') + '.</div>';
 
     if (depoOn()) {
     var dpb = depoOf(b.id), dpr = depoOf(b.id, true).filter(function (x) { return x.stato === 'restituito'; });
@@ -3528,7 +3529,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     P.mo += ricB.length ? '<div class="group">' + ricB.slice(0, V.boatRicAll ? 999 : 8).map(ricRow).join('') + '</div>' + (ricB.length > 8 && !V.boatRicAll ? '<button type="button" class="link" data-act="ric-all" style="margin:8px 4px">Mostra tutti i ' + ricB.length + '</button>' : '')
       : '<div class="notice">Nessun ricambio segnato. Si riempie da solo con i ricambi delle mansioni e con gli scarichi dal magazzino per questa barca.</div>';
 
-    if (b.stato !== 'In acqua' || num(b.batterie) > 0) {
+    if (naut() && (b.stato !== 'In acqua' || num(b.batterie) > 0)) {
       var bi = battInfo(b);
       P.at += secH('Batterie', S.canWrite ? 'batt-open' : '', 'Segna carica', ' data-id="' + esc(b.id) + '"');
       P.at += '<div class="group">' + battRow(b) + '</div>';
