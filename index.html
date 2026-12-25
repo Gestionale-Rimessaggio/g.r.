@@ -13822,7 +13822,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
       (hit ? '<button type="button" data-act="' + esc(hit.getAttribute('data-act')) + '" data-id="' + esc(hit.getAttribute('data-id')) + '"><span class="ic-circle">' + I.wrench + '</span><span class="main"><span class="title">Modifica</span><span class="sub">Apre la scheda per cambiarla</span></span></button>' : '') + '</div>' });
   }
   function sheetSnap(form) { return Array.prototype.map.call(form.querySelectorAll('input,select,textarea'), function (el) { return el.type === 'checkbox' || el.type === 'radio' ? (el.checked ? 1 : 0) : el.value; }).join('|'); }
-  function formErr(msg) { var p = $('#form-err'); p.textContent = msg; p.hidden = false; }
+  function formErr(msg) { var p = $('#form-err'); p.textContent = msg; p.hidden = false; try { p.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { } } // il messaggio sta in fondo al modulo: lo porta in vista
   function val(form, id) { var el = form.querySelector('#' + id); return el ? String(el.value).trim() : ''; }
   function field(label, input, hint) { return '<div class="field">' + label + input + (hint ? '<span class="hint">' + esc(hint) + '</span>' : '') + '</div>'; }
   function lab(id, t) { return '<label for="' + id + '">' + esc(t) + '</label>'; }
