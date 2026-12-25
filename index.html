@@ -8700,7 +8700,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
         g.sort(function (a, b) { return a.dal.localeCompare(b.dal); });
         var r = S.db.collection('impostazioni').doc('chiusure');
         if (!(await w(function () { return r.set({ giorni: g, modificato: new Date().toISOString() }); }))) return false;
-        toast(g.length ? 'Salvati ' + g.length + (g.length === 1 ? ' periodo di chiusura' : ' periodi di chiusura') : 'Nessuna chiusura'); return true;
+        toast(g.length ? (g.length === 1 ? 'Salvato ' : 'Salvati ') + g.length + (g.length === 1 ? ' periodo di chiusura' : ' periodi di chiusura') : 'Nessuna chiusura'); return true;
       } });
   }
   function chHome(push) {
@@ -8805,7 +8805,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
       body: (ch ? field(lab('f-chvC', 'Quali chiavi'), '<select id="f-chvC">' + CHV_BASE.map(function (n) { return '<option value="c:' + esc(n) + '">' + esc(n) + '</option>'; }).join('') + '<optgroup label="Barche">' + boats.map(function (b) { return '<option value="b:' + esc(b.id) + '">' + esc(boatLabel(b)) + '</option>'; }).join('') + '</optgroup></select>')
         : '<datalist id="chv-att">' + Object.keys(att).map(function (n) { return '<option value="' + esc(n) + '">'; }).join('') + '</datalist>' + field(lab('f-chvA', 'Quale attrezzo'), inp('f-chvA', '', 'type="text" list="chv-att" required maxlength="80" placeholder="es. trapano a batteria, crimpatrice"'))) +
         field(lab('f-chvP', 'Per cosa (facoltativo)'), inp('f-chvP', '', 'type="text" maxlength="120" placeholder="es. tagliando su Aurora"')) +
-        field(lab('f-chvW', 'Chi le prende'), '<select id="f-chvW">' + progPeople().map(function (id) { return '<option value="' + esc(id) + '"' + (id === S.myId ? ' selected' : '') + '>' + esc(nameOf(id)) + '</option>'; }).join('') + '</select>') +
+        field(lab('f-chvW', ch ? 'Chi le prende' : 'Chi lo prende'), '<select id="f-chvW">' + progPeople().map(function (id) { return '<option value="' + esc(id) + '"' + (id === S.myId ? ' selected' : '') + '>' + esc(nameOf(id)) + '</option>'; }).join('') + '</select>') +
         '<label class="check"><input type="checkbox" id="f-chvF"> Prestato a un’altra officina</label><div id="f-chvFW" hidden><div class="grid2">' + field(lab('f-chvD', 'A chi'), inp('f-chvD', '', 'type="text" maxlength="80" autocapitalize="words"')) + field(lab('f-chvR', 'Torna il'), inp('f-chvR', '', 'type="date"')) + '</div></div>',
       onOpen: function (f) { var c = f.querySelector('#f-chvF'); c.addEventListener('change', function () { f.querySelector('#f-chvFW').hidden = !c.checked; }); },
       onSubmit: async function (f) {
@@ -9864,7 +9864,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     var c = !isNew && wasOk ? prevConfronto(p) : null, lavs = !isNew ? prevLavori(p) : [];
     openSheet({
       detta: DT_ES.preventivo, dettaRighe: 'preventivo', bozza: isNew ? 'prev:' + (presetBoat || '') : '', title: isNew ? 'Nuovo preventivo' : 'Preventivo', submitLabel: 'Salva', foto: p.foto,
-      deleteLabel: canDel ? 'Elimina preventivo' : null, deleteText: 'Elimini il preventivo. Le lavorazioni già create restano.',
+      deleteLabel: canDel ? 'Elimina preventivo' : null, deleteText: 'Stai eliminando il preventivo. Le lavorazioni già create restano.',
       item: p, onDelete: canDel ? async function () { if (await delSeq([S.db.collection('preventivi').doc(p.id)])) { closeSheet(); toast('Preventivo eliminato'); } } : null,
       body: field(lab('f-barca', 'Barca'), boatSelect(p.barcaId)) +
         field(lab('f-pvt', 'Titolo'), inp('f-pvt', p.titolo, 'type="text" placeholder="es. Rimessaggio e tagliando 2027"')) +
@@ -11229,7 +11229,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
       if (S.canWrite) h += '<button type="button" class="btn" data-act="inv-start" style="width:100%;margin-top:12px">' + I.check + 'Inizia l’inventario</button>';
       var old = (S.inv || []).filter(function (x) { return x.tipo === 'sessione' && x.stato === 'chiuso'; }).sort(function (a, b) { return String(b.chiusoIl || '').localeCompare(String(a.chiusoIl || '')); });
       if (old.length) h += secH('Inventari fatti') + '<div class="group">' + old.slice(0, 10).map(function (x) {
-        return '<div class="row"><span class="main"><span class="title">' + esc(fmtDate(String(x.chiusoIl || x.creato || '').slice(0, 10))) + '</span><span class="sub">' + esc((x.contati || 0) + ' articoli contati · ' + (x.correzioni || 0) + ' giacenze corrette' + (x.chiusoDa ? ' · ' + nameOf(x.chiusoDa) : '')) + '</span></span></div>';
+        return '<div class="row"><span class="main"><span class="title">' + esc(fmtDate(String(x.chiusoIl || x.creato || '').slice(0, 10))) + '</span><span class="sub">' + esc((x.contati || 0) + ((x.contati || 0) === 1 ? ' articolo contato · ' : ' articoli contati · ') + (x.correzioni || 0) + ((x.correzioni || 0) === 1 ? ' giacenza corretta' : ' giacenze corrette') + (x.chiusoDa ? ' · ' + nameOf(x.chiusoDa) : '')) + '</span></span></div>';
       }).join('') + '</div>';
       return h;
     }
@@ -11510,6 +11510,13 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
       SC('Inserisci nome, modello, motore, posto in piazzale e dati del cliente', 'Inserisci targa, marca e modello, km e dati del cliente', 'Inserisci nome, indirizzo, telefono e tipo di cliente'),
       SC('Le barche già sistemate restano', 'Le barche già sistemate restano', 'I mezzi già sistemati restano')
     ].concat(F);
+    // Grammatica: maschile e femminile nei settori
+    F = [
+      SC('Ferme da 12 mesi', 'Fermi da 12 mesi', 'Fermi da 12 mesi'),
+      SC('Nessuna / cantiere', 'Nessuno / officina', 'Nessuno / azienda'),
+      SC('lavorazione · consegnate', 'lavorazione · consegnati', 'lavorazione · consegnati'),
+      SC('Venduta il', 'Venduto il', 'Venduto il'), SC('Venduta: da', 'Venduto: da', 'Venduto: da')
+    ].concat(F);
     out.push([/Gestionale Rimessaggio/g, 'Gestionale']);
     [['gestionale rimessaggio', 'gestionale'], ['all’alaggio e al varo', 'all’arrivo e alla riconsegna']].concat(F).forEach(function (x) { add(x[0], x[1]); });
     /* ---- barca / barche, con articoli e aggettivi prima ---- */
@@ -11584,7 +11591,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
   }
   function vocApplica(regole, s) { for (var i = 0; i < regole.length; i++) s = s.replace(regole[i][0], regole[i][1]); return s; }
   var VOC = { set: 'nautica', R: null, obs: null };
-  var VOC_T = /barc|cantier|rimessagg|antivegetativ|travel lift|a bordo|ore motore|ore dei motori|alaggio|collegati a lei|tendalini|chiedere il varo|onsegnat|comprata|ripartita|trovi qui|varo|vari del giorno|porto e rifiuti|carena|porto spento|fuoribordo|velaio|zattera|gommone|nautica rossi|yamaha|vele e|porto|pontile|elica|prendisole|di bordo|tender|boatlift|baglio|invernaggio|vari chiesti|assicurazione…|entrobordo|100 ore|girant|volvo|armadio officina|lewmar|sunbrella|poseidon|carteggiatura|velaria|aurora|altra officina|motore sinistro|tagliando motore|tagliando di un motore|dell’olio|resine|per l’officina|anche vp o cat|per cambiare il piede|lulu|lucidatura|sopralluogo|gru, muletto|vari e scadenze|assicurazioni|posto in piazzale/i;
+  var VOC_T = /barc|cantier|rimessagg|antivegetativ|travel lift|a bordo|ore motore|ore dei motori|alaggio|collegati a lei|tendalini|chiedere il varo|onsegnat|comprata|ripartita|trovi qui|varo|vari del giorno|porto e rifiuti|carena|porto spento|fuoribordo|velaio|zattera|gommone|nautica rossi|yamaha|vele e|porto|pontile|elica|prendisole|di bordo|tender|boatlift|baglio|invernaggio|vari chiesti|assicurazione…|entrobordo|100 ore|girant|volvo|armadio officina|lewmar|sunbrella|poseidon|carteggiatura|velaria|aurora|altra officina|motore sinistro|tagliando motore|tagliando di un motore|dell’olio|resine|per l’officina|anche vp o cat|per cambiare il piede|lulu|lucidatura|sopralluogo|gru, muletto|vari e scadenze|assicurazioni|posto in piazzale|ferme da 12|venduta/i;
   var VOC_ATTR = ['placeholder', 'aria-label', 'title', 'alt'];
   var VOC_SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, NOSCRIPT: 1, CODE: 1, svg: 1, SVG: 1 };
   function vocT(t) { return VOC.R && t && VOC_T.test(t) ? vocApplica(VOC.R, String(t)) : t; } // anche per Excel, finestre e titoli
@@ -13434,7 +13441,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
       'D|L’amministratore approva o rifiuta e lo vedi in Home. Puoi cancellare una tua richiesta finché non è decisa.',
       'A|Le richieste da approvare compaiono qui e in Home: approva o rifiuta con un tocco.'] },
     richiestecl: { t: 'Richieste dei clienti', p: 'Vari chiesti e problemi segnalati dai clienti dal portale.', li: [
-      'Il cliente, dal suo portale, chiede il varo per un giorno o segnala un problema (anche con fino a 3 foto).',
+      'Il cliente, dal suo portale, chiede il varo per un giorno o segnala un problema (anche con un massimo di 3 foto).',
       'Le richieste nuove compaiono in Home e qui. Aprendola il cliente vede «Ricevuta».',
       'Scrivi la risposta e scegli l’esito: Ricevuta, Confermata o Non possibile. Il cliente vede risposta e stato nel portale.',
       'Confermando un varo puoi metterlo direttamente in Vari e alaggi, col giorno chiesto.'] },
