@@ -1857,7 +1857,7 @@
     var d = CL.docs[bid] || {}, s = (d.scadenze || []).find(function (x) { return x.id === sid; }); if (!s) return;
     btn.disabled = true; btn.textContent = 'Invio…';
     try {
-      await fs.collection('richiesteCliente').doc(rid('r')).set({ cliente: ME.uid, nome: ME.nome || '', barcaId: bid, tipo: 'lavoro', data: s.data, testo: s.tipo + (s.modello ? ' (' + s.modello + ')' : ''), scadId: sid, foto: [], stato: 'inviata', creato: nowISO() });
+      await AC('richiesteCliente').doc(rid('r')).set({ cliente: ME.uid, nome: ME.nome || '', barcaId: bid, tipo: 'lavoro', data: s.data, testo: s.tipo + (s.modello ? ' (' + s.modello + ')' : ''), scadId: sid, foto: [], stato: 'inviata', creato: nowISO() });
       toast('Richiesta inviata al cantiere');
     } catch (e) { btn.disabled = false; btn.textContent = 'Richiedi il lavoro'; toast('Non sono riuscito a inviarla: controlla la connessione e riprova.'); }
   }
