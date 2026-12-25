@@ -12956,7 +12956,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     var feat = $('#feat'); if (!feat) return;
     if (V.feat) feat.scrollLeft = V.feat * feat.clientWidth;
     // stile Firma: l'altezza è quella della scheda che si vede, senza vuoto sotto quelle più basse
-    function fit() { var w = feat.children[V.feat || 0]; if (w && w.offsetHeight) feat.style.height = w.offsetHeight + 'px'; }
+    function fit() { var fr = feat.getBoundingClientRect(), h = 0; Array.prototype.forEach.call(feat.children, function (w) { var r = w.getBoundingClientRect(); if (r.left < fr.right - 4 && r.right > fr.left + 4) h = Math.max(h, w.offsetHeight); }); if (h) feat.style.height = h + 'px'; } // su computer si vedono due schede: serve la più alta delle due
     fit(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
     feat.addEventListener('scroll', function () {
       var i = Math.round(feat.scrollLeft / Math.max(1, feat.clientWidth));
