@@ -838,6 +838,7 @@ a.btn { text-decoration: none; }
 .dup-ask .acts { display: flex; gap: 8px; flex-wrap: wrap; }
 .danger-zone { border-top: 1px solid var(--line); padding-top: 16px; margin-top: 6px; display: flex; flex-direction: column; gap: 10px; }
 .danger-zone p { margin: 0; font-size: .92rem; }
+.danger-zone .btn[hidden] { display: none; } /* senza questa riga .btn{display:inline-flex} batte «hidden» e «Elimina» restava visibile */
 .danger-zone .acts { display: flex; gap: 8px; flex-wrap: wrap; }
 .menu { display: flex; flex-direction: column; }
 .menu button { display: flex; align-items: center; gap: 14px; border: 0; background: none; color: var(--ink); text-align: left; padding: 12px 4px; font-size: 1rem; font-weight: 500; }
@@ -855,7 +856,10 @@ a.btn { text-decoration: none; }
 
 /* Tabelle e riepiloghi */
 .pc-only { display: none; }
-.tb-wrap { overflow-x: auto; }
+.tb-wrap, .group.tb-wrap { overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--accent) transparent; /* ombra ai lati quando la tabella scorre: segno che c'è altro da vedere */
+  background: linear-gradient(to right, var(--card), var(--card)) left center / 28px 100% no-repeat local, linear-gradient(to left, var(--card), var(--card)) right center / 28px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, color-mix(in srgb, var(--accent) 55%, transparent), transparent) left center / 18px 100% no-repeat scroll, radial-gradient(farthest-side at 100% 50%, color-mix(in srgb, var(--accent) 55%, transparent), transparent) right center / 18px 100% no-repeat scroll, var(--card); }
+.tb-wrap::-webkit-scrollbar { height: 8px; } .tb-wrap::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 4px; }
 .tb { width: 100%; border-collapse: collapse; font-size: .9rem; }
 .tb th { text-align: left; font-weight: 600; color: var(--muted); font-size: .72rem; letter-spacing: .04em; text-transform: uppercase; padding: 11px 12px; background: color-mix(in srgb, var(--cell) 55%, transparent); border-bottom: 1px solid var(--pop-line); white-space: nowrap; }
 .tb td { padding: 10px 12px; border-bottom: 1px solid rgba(80, 120, 170, .15); white-space: nowrap; }
@@ -1171,6 +1175,7 @@ body { margin: 0; background: var(--body-bg) fixed var(--bg); }
 .cpy-alt a { color: var(--muted); text-decoration: none; }
 .toast.undo { display: flex; align-items: center; gap: 14px; pointer-events: auto; padding: 8px 8px 8px 16px; }
 .toast.undo button { flex: none; font: inherit; font-weight: 700; color: var(--accent); background: none; border: 0; padding: 6px 10px; border-radius: 999px; cursor: pointer; }
+.toast[hidden] { display: none; } /* senza questa riga «.toast.undo» (display:flex) batteva «hidden» e l'avviso con «Annulla» restava a schermo */
 .cal .day.chiuso { background-image: repeating-linear-gradient(135deg, transparent 0 6px, var(--late-bg) 6px 9px); }
 .cw-col.chiuso { background-image: repeating-linear-gradient(135deg, transparent 0 6px, var(--late-bg) 6px 9px); }
 .ch-r { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px 2px; margin-bottom: 10px; }
@@ -1435,22 +1440,27 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
   var MARCHE = [['Volvo Penta', ['volvo penta', 'volvo', 'vp']], ['Yanmar', ['yanmar']], ['Yamaha', ['yamaha']], ['Suzuki', ['suzuki']], ['Honda', ['honda']],
     ['Mercury Quicksilver', ['mercury quicksilver', 'mercury', 'quicksilver', 'mercruiser']], ['Caterpillar', ['caterpillar', 'cat']], ['Cummins', ['cummins']],
     ['Pattex', ['pattex']], ['Sika', ['sikaflex', 'sika']], ['Boero', ['boero']], ['Raymarine', ['raymarine']], ['Ultraflex', ['ultraflex']]];
+  // marche per mestiere (Officina: ricambi; Impianti: caldaie e componenti idraulici). Fonti nella ricerca del 25/12: Auto-Doc, Altroconsumo, cataloghi Caleffi, Giacomini, Bosch e Buderus
+  var MARCHE_SETT = {
+    officina: [['Brembo', ['brembo']], ['Mann-Filter', ['mann-filter', 'mann filter']], ['Denso', ['denso']], ['Magneti Marelli', ['magneti marelli', 'marelli']], ['TRW', ['trw']], ['Ferodo', ['ferodo']], ['Delphi', ['delphi']], ['Bilstein', ['bilstein']], ['Motul', ['motul']]],
+    impianti: [['Baxi', ['baxi']], ['Immergas', ['immergas']], ['Vaillant', ['vaillant']], ['Caleffi', ['caleffi']], ['Giacomini', ['giacomini']], ['Bosch', ['bosch']], ['Buderus', ['buderus']]] };
+  function marche() { return MARCHE_SETT[settore()] || MARCHE; }
   function marcaRe(a) { return new RegExp('(^|[^a-z0-9])' + a.replace(/ /g, '\\s+') + '($|[^a-z0-9])', 'i'); }
-  function guessMarca(t) { t = String(t || ''); for (var i = 0; i < MARCHE.length; i++) if (MARCHE[i][1].some(function (a) { return marcaRe(a).test(t); })) return MARCHE[i][0]; return ''; }
+  function guessMarca(t) { t = String(t || ''); for (var i = 0; i < marche().length; i++) if (marche()[i][1].some(function (a) { return marcaRe(a).test(t); })) return marche()[i][0]; return ''; }
   // Toglie la marca dal nome (scelta di Torcio: la marca sta solo nel campo Marca). Se il nome comincia con la marca (Pattex SP101, Sikaflex 295) la lascia: è il nome del prodotto.
   function marcaTogli(nome, marca) {
-    var g = MARCHE.filter(function (x) { return x[0] === marca; })[0]; if (!g) return nome;
+    var g = marche().filter(function (x) { return x[0] === marca; })[0]; if (!g) return nome;
     var t = String(nome || ''); g[1].forEach(function (a) { t = t.replace(new RegExp('\\s*\\(\\s*' + a.replace(/ /g, '\\s+') + '\\s*\\)', 'gi'), ''); t = t.replace(new RegExp('(\\S)\\s+' + a.replace(/ /g, '\\s+') + '(?=$|[^a-z0-9])', 'gi'), '$1'); });
     t = t.replace(/\(\s*\)/g, '').replace(/\s+/g, ' ').trim(); return t || nome;
   }
-  function magMarche() { var o = {}; MARCHE.forEach(function (x) { o[x[0].toLowerCase()] = x[0]; }); S.mag.forEach(function (m) { var v = String(m.marca || '').trim(); if (v) o[v.toLowerCase()] = v; }); return Object.keys(o).sort().map(function (k) { return o[k]; }); }
+  function magMarche() { var o = {}; marche().forEach(function (x) { o[x[0].toLowerCase()] = x[0]; }); S.mag.forEach(function (m) { var v = String(m.marca || '').trim(); if (v) o[v.toLowerCase()] = v; }); return Object.keys(o).sort().map(function (k) { return o[k]; }); }
   // Ricerca nel magazzino: ogni parola cercata deve esserci; una sigla o un nome di marca trova anche gli altri modi di scriverla
   function magOpt(m) { var l = [m.marca, m.codice].filter(Boolean).join(' · '); return '<option value="' + esc(m.nome) + '"' + (l ? ' label="' + esc(l) + '"' : '') + '>'; }
   function magMatch(m, q) {
     var hay = [m.nome, m.marca, m.note, m.categoria, m.fornitore, m.codice, tipoLabel(m.tipo)].filter(Boolean).join(' · ').toLowerCase();
     return q.split(/\s+/).filter(Boolean).every(function (w) {
       if (hay.indexOf(w) >= 0) return true;
-      var g = MARCHE.filter(function (x) { return x[1].indexOf(w) >= 0 || x[0].toLowerCase() === w; })[0];
+      var g = marche().filter(function (x) { return x[1].indexOf(w) >= 0 || x[0].toLowerCase() === w; })[0];
       return !!g && g[1].some(function (a) { return marcaRe(a).test(hay); });
     });
   }
@@ -1493,6 +1503,8 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
   function fmtOre(n) { return num(n) == null ? '' : fmtNum(n) + ' h'; }
   function fmtEuro(n, noDec) { return num(n) == null ? '' : new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', maximumFractionDigits: noDec ? 0 : 2 }).format(n); }
   function parseDec(s) { s = String(s == null ? '' : s).trim().replace(/€|\s/g, ''); if (!s) return null; if (s.indexOf(',') >= 0) s = s.replace(/\./g, '').replace(',', '.'); var n = parseFloat(s); return isFinite(n) ? n : null; }
+  function kmNum(v) { var t = String(v == null ? '' : v).replace(/[^0-9]/g, ''); return t ? parseInt(t, 10) : null; } // i km del veicolo sono testo: «15.000» vale 15000
+  function sogliaKm() { var c = S.notifCfg, n = c ? num(c.sogliaKm) : null; return n != null && n >= 0 ? n : 500; } // sotto questi km la scadenza diventa «in arrivo» (come le 20 ore); lo stesso numero usa l'avviso sul telefono
   function parseIntS(s) { s = String(s == null ? '' : s).replace(/[.\s]/g, ''); if (!s) return null; var n = parseInt(s, 10); return isFinite(n) ? n : null; }
   function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
   function opts(list, cur) { return list.map(function (o) { var v = typeof o === 'string' ? o : o[0], l = typeof o === 'string' ? o : o[1]; return '<option value="' + esc(v) + '"' + (String(v) === String(cur) ? ' selected' : '') + '>' + esc(l) + '</option>'; }).join(''); }
@@ -1561,18 +1573,21 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     var days = s.data ? daysUntil(s.data) : null;
     var oreS = num(s.oreScadenza);
     var oreLeft = (oreS != null && ore != null) ? oreS - ore : null;
+    var kmS = num(s.kmScadenza), kmB = b ? kmNum(b.km) : null, kmLeft = (kmS != null && kmB != null) ? kmS - kmB : null;
     var level = 'ok';
-    if ((days != null && days < 0) || (oreLeft != null && oreLeft <= 0)) level = 'late';
-    else if ((days != null && days <= 30) || (oreLeft != null && oreLeft <= 20)) level = 'soon';
+    if ((days != null && days < 0) || (oreLeft != null && oreLeft <= 0) || (kmLeft != null && kmLeft <= 0)) level = 'late';
+    else if ((days != null && days <= 30) || (oreLeft != null && oreLeft <= 20) || (kmLeft != null && kmLeft <= sogliaKm())) level = 'soon';
     var parts = [];
     if (days != null) parts.push(days < 0 ? 'scaduta da ' + (-days) + (days === -1 ? ' giorno' : ' giorni') : days === 0 ? 'scade oggi' : days === 1 ? 'scade domani' : 'tra ' + days + ' giorni');
     if (oreLeft != null) parts.push(oreLeft <= 0 ? (oreLeft === 0 ? 'ore motore raggiunte' : 'superata di ' + fmtNum(-oreLeft) + ' h motore') : 'mancano ' + fmtNum(oreLeft) + ' h motore');
     else if (oreS != null) parts.push('a ' + fmtOre(oreS));
+    if (kmLeft != null) parts.push(kmLeft <= 0 ? (kmLeft === 0 ? 'km raggiunti' : 'superata di ' + fmtNum(-kmLeft) + ' km') : 'mancano ' + fmtNum(kmLeft) + ' km');
+    else if (kmS != null) parts.push('a ' + fmtNum(kmS) + ' km');
     if (oreLeft != null && oreLeft > 0 && days == null && slOn()) { var es0 = slStima(b, oreLeft); if (es0) parts.push(es0.t); }
     if (oreLeft != null && oreLeft <= 0 && parts.length === 2 && days >= 0) parts.reverse();
     var rank = level === 'late' ? 0 : level === 'soon' ? 1 : 2;
-    var key = days != null ? days : (oreLeft != null ? oreLeft : 99999);
-    return { level: level, text: cap(parts.join(' · ')), boat: b, rank: rank, key: key, oreLeft: oreLeft };
+    var key = days != null ? days : (oreLeft != null ? oreLeft : (kmLeft != null ? kmLeft / 50 : 99999));
+    return { level: level, text: cap(parts.join(' · ')), boat: b, rank: rank, key: key, oreLeft: oreLeft, kmLeft: kmLeft };
   }
   function openScad(filterBoat) {
     return S.scadenze.filter(function (s) { return !s.fatta && (!filterBoat || s.barcaId === filterBoat); })
@@ -1854,7 +1869,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
 
 
   /* ---------- Componenti ---------- */
-  function dateBlock(iso, level, oreFallback) {
+  function dateBlock(iso, level, oreFallback, kmFallback) {
     var cls = 'dblock' + (level ? ' ' + level : ''), t = isoToUTC(iso);
     if (t != null) {
       var d = new Date(t), y = d.getUTCFullYear();
@@ -1862,6 +1877,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
       return '<span class="' + cls + '"><b>' + d.getUTCDate() + '</b><small>' + MESI[d.getUTCMonth()] + yy + '</small></span>';
     }
     if (num(oreFallback) != null) return '<span class="' + cls + '"><b class="sm">' + fmtNum(oreFallback) + '</b><small>ore</small></span>';
+    if (kmNum(kmFallback) != null) return '<span class="' + cls + '"><b class="sm">' + fmtNum(kmNum(kmFallback)) + '</b><small>km</small></span>';
     return '<span class="' + cls + '"><b>–</b></span>';
   }
   function scadRow(x, showBoat, showOwner, noteHtml, strip) {
@@ -1870,14 +1886,14 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     if (s.modello && !(V.tab === 'scadenze' && V.scadBy === 'modello')) sub.push(esc(s.modello));
     if (showBoat) sub.push(esc(boatLabel(i.boat)));
     if (showOwner && i.boat && i.boat.proprietario) sub.push(esc(i.boat.proprietario));
-    if (num(s.ricorrenzaMesi) || num(s.ricorrenzaOre)) {
-      var r = []; if (num(s.ricorrenzaMesi)) r.push('ogni ' + s.ricorrenzaMesi + ' mesi'); if (num(s.ricorrenzaOre)) r.push('ogni ' + fmtNum(s.ricorrenzaOre) + ' h');
+    if (num(s.ricorrenzaMesi) || num(s.ricorrenzaOre) || num(s.ricorrenzaKm)) {
+      var r = []; if (num(s.ricorrenzaMesi)) r.push('ogni ' + s.ricorrenzaMesi + ' mesi'); if (num(s.ricorrenzaOre)) r.push('ogni ' + fmtNum(s.ricorrenzaOre) + ' h'); if (num(s.ricorrenzaKm)) r.push('ogni ' + fmtNum(s.ricorrenzaKm) + ' km');
       sub.push('si ripete ' + r.join(' o '));
     }
     var status = done ? '<span class="status ok">Fatta il ' + esc(fmtDate(s.fattaIl)) + '</span>' : (i.text ? '<span class="status ' + lvl + '">' + esc(i.text + (strip && s.data ? ' · ' + fmtDate(s.data) : '')) + '</span>' : '');
     var btn = (!done && S.canWrite) ? '<button type="button" class="chk q" data-act="done-scad" data-id="' + esc(s.id) + '" aria-label="Fatto">' + I.check + 'Fatto</button>' : '';
     return '<div class="row' + (strip ? ' rs' : '') + '"><button type="button" class="hit" data-act="edit-scad" data-id="' + esc(s.id) + '">' +
-      (strip ? '<i class="bar4 ' + (lvl || '') + '"></i>' : dateBlock(done ? s.fattaIl : s.data, lvl, s.oreScadenza)) +
+      (strip ? '<i class="bar4 ' + (lvl || '') + '"></i>' : dateBlock(done ? s.fattaIl : s.data, lvl, s.oreScadenza, s.kmScadenza)) +
       '<span class="main"><span class="title">' + esc(s.tipo || 'Scadenza') + '</span>' +
       (sub.length ? '<span class="sub">' + sub.join(' · ') + '</span>' : '') + (noteHtml ? '<span class="sub nq">' + noteHtml + '</span>' : '') + status + '</span></button>' + btn + '</div>';
   }
@@ -2995,7 +3011,8 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     return o.map(function (k) { return { k: k, t: all[keys.indexOf(k)][1], off: (off || []).indexOf(k) >= 0 }; });
   }
   function sbTabs() {
-    var c = sbCfg(), l = sbList(SB_TABS, c.tabs, c.tabsOff).filter(function (x) { return x.k !== 'cr' && (x.k !== 'de' || depoOn()) && (naut() || (x.k !== 'mo' && x.k !== 'at')); });
+    var c = sbCfg(), l = sbList(SB_TABS, c.tabs, c.tabsOff).filter(function (x) { return x.k !== 'cr' && (x.k !== 'de' || depoOn()) && (naut() || x.k !== 'mo'); });
+    if (!naut()) l.forEach(function (x) { if (x.k === 'at') x.t = settore() === 'officina' ? 'Componenti' : 'Apparecchi'; }); // fuori dalla Nautica la scheda tiene solo i componenti
     return [{ k: 'cr', t: 'Cruscotto', off: false }].concat(l);
   }
   function sbGen(b) { return compOf(b.id).filter(function (x) { return /generator|gruppo elettrogeno/i.test(x.tipo || ''); }); }
@@ -3087,9 +3104,9 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     var d = media(sc.filter(function (x) { return !isT(x); }).map(lvl)); if (d != null) v.push(['Scadenze e documenti', d, 'sc']);
     var oggi = todayISO(), la = S.lavori.filter(function (l) { return l.barcaId === b.id && l.stato !== 'fatto' && !l.annullata && l.fonte !== 'scheda'; });
     if (la.length) v.push(['Lavori nei tempi', Math.round(100 * la.filter(function (l) { var z = sbLavDate(l).z; return !z || z >= oggi; }).length / la.length), 'la']);
-    if (b.stato !== 'In acqua' || num(b.batterie) > 0) { var bi = battInfo(b); if (bi.n > 0) v.push(['Batterie', bi.d == null ? 0 : bi.late ? Math.max(0, 100 - (bi.d - battDays() + 1) * 5) : 100, 'at']); }
+    if (naut() && (b.stato !== 'In acqua' || num(b.batterie) > 0)) { var bi = battInfo(b); if (bi.n > 0) v.push(['Batterie', bi.d == null ? 0 : bi.late ? Math.max(0, 100 - (bi.d - battDays() + 1) * 5) : 100, 'at']); }
     var at = S.attr.filter(function (x) { return x.barcaId === b.id && x.stato; }).map(function (x) { return x.stato === 'buono' ? 100 : x.stato === 'sistemare' ? 50 : 0; });
-    if (at.length) v.push(['Attrezzatura', media(at), 'at']);
+    if (naut() && at.length) v.push(['Attrezzatura', media(at), 'at']);
     return { voci: v, tot: media(v.map(function (x) { return x[1]; })) };
   }
   /* ---------- Dotazioni e documenti obbligatori a bordo (idea 3.23, da HullHub) ----------
@@ -3201,10 +3218,10 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
   function sbAvvisi(b) {
     var a = [], oggi = todayISO();
     openScad(b.id).forEach(function (x) { if (x.i.level !== 'ok') a.push([x.i.level, x.s.tipo || 'Scadenza', x.i.text, 'sc']); });
-    if (b.stato !== 'In acqua' || num(b.batterie) > 0) { var bi = battInfo(b); if (bi.late) a.push(['late', 'Batterie da caricare', bi.txt, 'at']); }
+    if (naut() && (b.stato !== 'In acqua' || num(b.batterie) > 0)) { var bi = battInfo(b); if (bi.late) a.push(['late', 'Batterie da caricare', bi.txt, 'at']); }
     var dst = doStato(b);
     dst.manca.forEach(function (x) { a.push(['late', x, 'manca a bordo', 'at']); }); dst.scaduto.forEach(function (x) { a.push(['late', x[0], 'scaduta il ' + fmtDate(x[1]), 'at']); }); dst.scade.forEach(function (x) { a.push(['soon', x[0], 'scade il ' + fmtDate(x[1]), 'at']); });
-    S.attr.filter(function (x) { return x.barcaId === b.id && (x.stato === 'sistemare' || x.stato === 'sostituire'); }).forEach(function (x) { a.push([x.stato === 'sostituire' ? 'late' : 'soon', attrLabel(x), x.stato === 'sostituire' ? 'da sostituire' : 'da sistemare', 'at']); });
+    if (naut()) S.attr.filter(function (x) { return x.barcaId === b.id && (x.stato === 'sistemare' || x.stato === 'sostituire'); }).forEach(function (x) { a.push([x.stato === 'sostituire' ? 'late' : 'soon', attrLabel(x), x.stato === 'sostituire' ? 'da sostituire' : 'da sistemare', 'at']); });
     S.lavori.filter(function (l) { return l.barcaId === b.id && l.stato !== 'fatto' && !l.annullata && l.fonte !== 'scheda'; }).forEach(function (l) {
       var z = sbLavDate(l).z; if (z && z < oggi) a.push(['late', l.titolo || 'Lavoro', (l.fuori && l.fuori.ditta && !l.fuori.rientrato ? 'non ancora rientrato da ' + l.fuori.ditta : 'doveva finire il ' + fmtDate(z)), 'la']);
     });
@@ -3312,7 +3329,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
       var c = x.i.level === 'late' ? 'var(--late)' : x.i.level === 'soon' ? 'var(--soon)' : 'var(--accent)';
       return '<div class="sb-tg"><span class="r"><span>' + esc(x.s.tipo || 'Tagliando') + (x.s.modello ? ' <em>· ' + esc(x.s.modello) + '</em>' : '') + '</span><span class="n" style="color:' + c + '">' + esc(x.txt) + '</span></span><span class="sb-bar"><i style="width:' + Math.round(x.used * 100) + '%;background:' + c + '"></i></span></div>';
     }).join('')) + '<p class="cap" style="margin:8px 0 0">La barra è la parte dell’intervallo già passata, in ore o in mesi (vale la più avanti).</p>'
-      : '<p class="cap" style="margin:0">Nessun tagliando che si ripete. Aggiungi una scadenza con «ogni … ore» o «ogni … mesi»' + (S.canWrite ? ', oppure parti dal <button type="button" class="link" data-act="tg-piano" data-id="' + esc(b.id) + '" style="padding:0">piano tagliandi pronto</button>' : '') + '.</p>';
+      : '<p class="cap" style="margin:0">Nessun tagliando che si ripete. Aggiungi una scadenza con ' + (settore() === 'impianti' ? '«ogni … mesi»' : '«ogni … ore» o «ogni … mesi»') + (S.canWrite && naut() ? ', oppure parti dal <button type="button" class="link" data-act="tg-piano" data-id="' + esc(b.id) + '" style="padding:0">piano tagliandi pronto</button>' : '') + '.</p>';
   }
   function sbOrePts(b) { // le letture delle ore: dalla scheda (oreLog), dai lavori e dai verbali; per i motori conta quello con più ore
     var pts = {};
@@ -3485,9 +3502,9 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     if (nrOn() && b.notaRis) P.da += secH('Nota riservata') + '<div class="group notes nr">' + esc(b.notaRis) + '<br><span class="cap">Non compare mai nel portale del cliente.</span></div>';
 
     var atb = S.attr.filter(function (x) { return x.barcaId === b.id; }).sort(function (x, y) { return String(x.tipo || x.nome || '').localeCompare(String(y.tipo || y.nome || ''), 'it'); });
-    P.at += doCard(b);
-    P.at += secH('Attrezzatura di bordo', S.canWrite ? 'new-attr' : '', '+ Aggiungi', ' data-boat="' + esc(b.id) + '"');
-    P.at += atb.length ? '<div class="group">' + atb.map(attrRow).join('') + '</div>' : '<div class="notice">Niente segnato. Aggiungi salpancora, verricelli, cuscineria, tendalino, teli e coperture: marca, misure e colori restano qui per la prossima volta.</div>';
+    if (naut()) P.at += doCard(b);
+    if (naut()) P.at += secH('Attrezzatura di bordo', S.canWrite ? 'new-attr' : '', '+ Aggiungi', ' data-boat="' + esc(b.id) + '"');
+    if (naut()) P.at += atb.length ? '<div class="group">' + atb.map(attrRow).join('') + '</div>' : '<div class="notice">Niente segnato. Aggiungi salpancora, verricelli, cuscineria, tendalino, teli e coperture: marca, misure e colori restano qui per la prossima volta.</div>';
 
     if (ncOn()) {
     var ncb = ncTutte().filter(function (n) { return n.barcaId === b.id && (n.per === S.myId || n.creatoDa === S.myId); }).slice(0, 6);
@@ -3496,8 +3513,8 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     }
 
     var cpb = compOf(b.id);
-    P.at += secH('Componenti a bordo' + (cpb.length ? ' (' + cpb.length + ')' : ''), S.canWrite ? 'new-comp' : '', '+ Aggiungi', ' data-boat="' + esc(b.id) + '"');
-    P.at += cpb.length ? '<div class="group">' + cpb.map(compRow).join('') + '</div>' : '<div class="notice">Niente segnato. Motori, generatore, dissalatore, pompe, elica, elettronica: modello, matricola, anno e chi li ha montati' + (strOn('targhetta') ? ', anche dalla foto della targhetta' : '') + '.</div>';
+    P.at += secH((naut() ? 'Componenti a bordo' : settore() === 'officina' ? 'Componenti del veicolo' : 'Apparecchi dell’impianto') + (cpb.length ? ' (' + cpb.length + ')' : ''), S.canWrite ? 'new-comp' : '', '+ Aggiungi', ' data-boat="' + esc(b.id) + '"');
+    P.at += cpb.length ? '<div class="group">' + cpb.map(compRow).join('') + '</div>' : '<div class="notice">Niente segnato. ' + (naut() ? 'Motori, generatore, dissalatore, pompe, elica, elettronica' : (function (t) { return t.charAt(0).toUpperCase() + t.slice(1); })(compTipi().slice(0, 6).join(', ').toLowerCase())) + ': modello, matricola, anno e chi li ha montati' + (strOn('targhetta') ? ', anche dalla foto della targhetta' : '') + '.</div>';
 
     if (depoOn()) {
     var dpb = depoOf(b.id), dpr = depoOf(b.id, true).filter(function (x) { return x.stato === 'restituito'; });
@@ -3512,7 +3529,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     P.mo += ricB.length ? '<div class="group">' + ricB.slice(0, V.boatRicAll ? 999 : 8).map(ricRow).join('') + '</div>' + (ricB.length > 8 && !V.boatRicAll ? '<button type="button" class="link" data-act="ric-all" style="margin:8px 4px">Mostra tutti i ' + ricB.length + '</button>' : '')
       : '<div class="notice">Nessun ricambio segnato. Si riempie da solo con i ricambi delle mansioni e con gli scarichi dal magazzino per questa barca.</div>';
 
-    if (b.stato !== 'In acqua' || num(b.batterie) > 0) {
+    if (naut() && (b.stato !== 'In acqua' || num(b.batterie) > 0)) {
       var bi = battInfo(b);
       P.at += secH('Batterie', S.canWrite ? 'batt-open' : '', 'Segna carica', ' data-id="' + esc(b.id) + '"');
       P.at += '<div class="group">' + battRow(b) + '</div>';
@@ -3975,7 +3992,8 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
   }
   function consOn() { return strOn('consumo'); }
   var CONS_REP = ['Cantiere', 'Officina', 'Verniciatura', 'Vetroresina e carpenteria', 'Pulizie'];
-  function consReparti() { var o = CONS_REP.slice(); S.mov.forEach(function (x) { if (x.reparto && o.indexOf(x.reparto) < 0) o.push(x.reparto); }); return o; }
+  var CONS_REP_SETT = { officina: ['Meccanica', 'Carrozzeria', 'Verniciatura', 'Gomme', 'Elettrauto', 'Pulizie'], impianti: ['Idraulica', 'Elettrico', 'Climatizzazione', 'Pulizie'] };
+  function consReparti() { var o = (CONS_REP_SETT[settore()] || CONS_REP).slice(); S.mov.forEach(function (x) { if (x.reparto && o.indexOf(x.reparto) < 0) o.push(x.reparto); }); return o; }
   function consSheet() {
     var mesi = [], t = todayISO(); for (var i = 0; i < 6; i++) { var d = new Date(Date.UTC(+t.slice(0, 4), +t.slice(5, 7) - 1 - i, 1)); mesi.push(utcToISO(d.getTime()).slice(0, 7)); }
     var mk = V.consMese && mesi.indexOf(V.consMese) >= 0 ? V.consMese : mesi[0], by = {}, n = 0;
@@ -4095,7 +4113,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
      tipi di scadenze e rifiuti preparati dal gestore (pacchetto/attuale, in nm-fb.js). Una volta sola: lo segna in impostazioni/pacchetto. */
   // negli altri settori i tipi proposti sono i loro (quelli nautici restano solo se già scritti in una scadenza)
   var TIPI_SCAD_SETT = { officina: ['Tagliando', 'Revisione', 'Cambio gomme', 'Assicurazione', 'Bollo', 'Cinghia di distribuzione', 'Ricarica clima', 'Fine deposito gomme'],
-    impianti: ['Manutenzione caldaia', 'Controllo fumi', 'Manutenzione condizionatore', 'Verifica impianto elettrico', 'Verifica messa a terra', 'Estintori', 'Fine contratto di manutenzione', 'Garanzia'] };
+    impianti: ['Manutenzione caldaia', 'Controllo fumi', 'Manutenzione condizionatore', 'Verifica impianto elettrico', 'Verifica messa a terra', 'Estintori', 'Prova luci di emergenza', 'Fine contratto di manutenzione', 'Garanzia'] };
   function tipiScad() {
     var x = S.pacCfg && !S.pacCfg._del && Array.isArray(S.pacCfg.tipiScadenza) ? S.pacCfg.tipiScadenza : [], base = TIPI_SCAD_SETT[settore()];
     if (base) return base.concat(x.filter(function (t) { return base.indexOf(t) < 0 && TIPI_SCADENZA.indexOf(t) < 0; }));
@@ -4314,7 +4332,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
   function crStop() { return S.db.collection('cronometri').doc(S.myId).set({ utente: S.myId, inizio: null, modificato: new Date().toISOString() }); }
   function crAnnulla() {
     var c = crMine(); if (!c) return;
-    openSheet({ title: 'Annulla il cronometro', submitLabel: 'Annulla', body: '<p class="context">' + esc(crDove(c)) + (c.titolo ? ' · ' + esc(c.titolo) : '') + ', avviato ' + esc(crDa(c)) + '. Il tempo segnato (' + crHm(crMs(c)) + ') non diventa una mansione.</p>',
+    openSheet({ title: 'Annulla il cronometro', submitLabel: 'Annulla', closeLabel: 'Indietro', body: '<p class="context">' + esc(crDove(c)) + (c.titolo ? ' · ' + esc(c.titolo) : '') + ', avviato ' + esc(crDa(c)) + '. Il tempo segnato (' + crHm(crMs(c)) + ') non diventa una mansione.</p>',
       onSubmit: async function () { var ok = await w(crStop); if (ok) { toast('Cronometro annullato'); render(); } return ok; } });
   }
   function crFine() {
@@ -8509,7 +8527,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     var nb = S.boats.filter(function (b) { return !b._del; }).length;
     return [
       ['Nome, colori e logo dell’azienda', !aspNuovo(), '<button type="button" class="btn sec" data-act="tab" data-tab="aspetto">Aspetto dell’app</button>'],
-      ['Il porto o il piazzale', !sezOn('porto') || Object.keys(S.posti || {}).length > 0 || !!S.portoMio || (S.mezzi || []).length > 0, '<button type="button" class="btn sec" data-act="tab" data-tab="mappa">Mappa</button>'],
+      [naut() ? 'Il porto o il piazzale' : settore() === 'officina' ? 'Il piazzale' : 'La sede o il capannone', !sezOn('porto') || Object.keys(S.posti || {}).length > 0 || !!S.portoMio || (S.mezzi || []).length > 0, '<button type="button" class="btn sec" data-act="tab" data-tab="mappa">Mappa</button>'],
       ['Fai entrare i colleghi', nP >= 2, '<button type="button" class="btn sec" data-act="fb" data-k="utenti">Utenti e permessi</button>'],
       ['Almeno 3 barche' + (nb && nb < 3 ? ' (ora ' + nb + ')' : ''), nb >= 3, '<button type="button" class="btn sec" data-act="new-boat">Aggiungi barca</button>'],
       ['Il primo lavoro', (S.lavoriAll || S.lavori || []).some(function (l) { return !l._del; }), '<button type="button" class="btn sec" data-act="tab" data-tab="lavori">Lavorazioni</button>'],
@@ -8548,6 +8566,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
       .map(function (l) { var b = boatById(l.barcaId); return { act: 'edit-lav', id: l.id, t: l.titolo || 'Lavorazione', s: (b ? b.nome + ' · ' : '') + 'fatta ' + fmtDate(l.data) }; }));
     add('scad', 'Scadenze a ore senza ore motore', S.scadenze.filter(function (s) { var b = boatById(s.barcaId); return !s.fatta && !s.data && num(s.oreScadenza) != null && b && num(b.oreMotore) == null; })
       .map(function (s) { var b = boatById(s.barcaId); return { act: 'open-boat', id: s.barcaId, t: s.tipo || 'Scadenza', s: (b ? b.nome : '') + ' · non so quando scade: mancano le ore motore della barca' }; }));
+    if (settore() === 'officina') add('scad', 'Scadenze a km senza chilometri del veicolo', S.scadenze.filter(function (s) { var b = boatById(s.barcaId); return !s.fatta && !s.data && num(s.kmScadenza) != null && b && kmNum(b.km) == null; }).map(function (s) { var b = boatById(s.barcaId); return { act: 'open-boat', id: b.id, t: boatLabel(b), s: (s.tipo || 'Scadenza') + ': mancano i km del veicolo' }; }));
     if (typeof S.posti === 'object' && S.posti && (typeof sezOn !== 'function' || sezOn('porto'))) add('posti', 'Posti al porto senza contratto', Object.keys(S.posti).filter(function (k) { var p = S.posti[k]; return p && !p._del && p.barcaId && boatById(p.barcaId) && !p.fino; })
       .map(function (k) { var b = boatById(S.posti[k].barcaId); return { act: 'open-boat', id: b.id, t: (Porto.berthLabel(b.id) || k) + ' · ' + (b.nome || 'Barca'), s: 'manca la scadenza del contratto' }; }));
     var vuoti = [];
@@ -8700,7 +8719,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
         g.sort(function (a, b) { return a.dal.localeCompare(b.dal); });
         var r = S.db.collection('impostazioni').doc('chiusure');
         if (!(await w(function () { return r.set({ giorni: g, modificato: new Date().toISOString() }); }))) return false;
-        toast(g.length ? 'Salvati ' + g.length + (g.length === 1 ? ' periodo di chiusura' : ' periodi di chiusura') : 'Nessuna chiusura'); return true;
+        toast(g.length ? (g.length === 1 ? 'Salvato ' : 'Salvati ') + g.length + (g.length === 1 ? ' periodo di chiusura' : ' periodi di chiusura') : 'Nessuna chiusura'); return true;
       } });
   }
   function chHome(push) {
@@ -8805,7 +8824,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
       body: (ch ? field(lab('f-chvC', 'Quali chiavi'), '<select id="f-chvC">' + CHV_BASE.map(function (n) { return '<option value="c:' + esc(n) + '">' + esc(n) + '</option>'; }).join('') + '<optgroup label="Barche">' + boats.map(function (b) { return '<option value="b:' + esc(b.id) + '">' + esc(boatLabel(b)) + '</option>'; }).join('') + '</optgroup></select>')
         : '<datalist id="chv-att">' + Object.keys(att).map(function (n) { return '<option value="' + esc(n) + '">'; }).join('') + '</datalist>' + field(lab('f-chvA', 'Quale attrezzo'), inp('f-chvA', '', 'type="text" list="chv-att" required maxlength="80" placeholder="es. trapano a batteria, crimpatrice"'))) +
         field(lab('f-chvP', 'Per cosa (facoltativo)'), inp('f-chvP', '', 'type="text" maxlength="120" placeholder="es. tagliando su Aurora"')) +
-        field(lab('f-chvW', 'Chi le prende'), '<select id="f-chvW">' + progPeople().map(function (id) { return '<option value="' + esc(id) + '"' + (id === S.myId ? ' selected' : '') + '>' + esc(nameOf(id)) + '</option>'; }).join('') + '</select>') +
+        field(lab('f-chvW', ch ? 'Chi le prende' : 'Chi lo prende'), '<select id="f-chvW">' + progPeople().map(function (id) { return '<option value="' + esc(id) + '"' + (id === S.myId ? ' selected' : '') + '>' + esc(nameOf(id)) + '</option>'; }).join('') + '</select>') +
         '<label class="check"><input type="checkbox" id="f-chvF"> Prestato a un’altra officina</label><div id="f-chvFW" hidden><div class="grid2">' + field(lab('f-chvD', 'A chi'), inp('f-chvD', '', 'type="text" maxlength="80" autocapitalize="words"')) + field(lab('f-chvR', 'Torna il'), inp('f-chvR', '', 'type="date"')) + '</div></div>',
       onOpen: function (f) { var c = f.querySelector('#f-chvF'); c.addEventListener('change', function () { f.querySelector('#f-chvFW').hidden = !c.checked; }); },
       onSubmit: async function (f) {
@@ -8850,19 +8869,19 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
       var s = S.scadenze[i]; if (s.fatta || s._del || slOpenLav(s.id)) continue;
       var inf = scadInfo(s), b = inf.boat; if (!b) continue;
       var es = !s.data && inf.oreLeft != null ? slStima(b, inf.oreLeft) : null;
-      var vicino = (s.data && daysUntil(s.data) <= 30) || (inf.oreLeft != null && inf.oreLeft <= 20) || (es && es.gg <= 30); if (!vicino) continue;
+      var vicino = (s.data && daysUntil(s.data) <= 30) || (inf.oreLeft != null && inf.oreLeft <= 20) || (inf.kmLeft != null && inf.kmLeft <= sogliaKm()) || (es && es.gg <= 30); if (!vicino) continue;
       if (s.lavFatto && s.lavFatto === (s.data || '') + '|' + (s.oreScadenza || '')) continue; // già fatto per questa scadenza
       var tit = (s.tipo || 'Scadenza') + (s.modello ? ' · ' + s.modello : ''), now = new Date().toISOString(), r = S.db.collection('lavori').doc();
-      var d = { barcaId: s.barcaId, titolo: tit, stato: 'da_fare', data: '', categoria: catFor(s.tipo), descr: 'Creata dalla scadenza' + (s.data ? ' del ' + fmtDate(s.data) : s.oreScadenza ? ' a ' + fmtOre(s.oreScadenza) : '') + '.', entro: s.data || (es ? es.data : ''), creato: now, modificato: now, scadId: s.id, daScadenza: true };
+      var d = { barcaId: s.barcaId, titolo: tit, stato: 'da_fare', data: '', categoria: catFor(s.tipo), descr: 'Creata dalla scadenza' + (s.data ? ' del ' + fmtDate(s.data) : s.oreScadenza ? ' a ' + fmtOre(s.oreScadenza) : s.kmScadenza ? ' a ' + fmtNum(kmNum(s.kmScadenza)) + ' km' : '') + '.', entro: s.data || (es ? es.data : ''), creato: now, modificato: now, scadId: s.id, daScadenza: true };
       if (await w(function () { return r.set(d); })) nuove++;
     }
     if (nuove) toast(nuove === 1 ? 'Una scadenza vicina è diventata una lavorazione da fare' : nuove + ' scadenze vicine sono diventate lavorazioni da fare');
   }
-  async function slFatto(l, dF, oreF) { // la lavorazione della scadenza è fatta: la scadenza riparte (o si chiude se non si ripete)
+  async function slFatto(l, dF, oreF, kmF) { // la lavorazione della scadenza è fatta: la scadenza riparte (o si chiude se non si ripete)
     var s = l.scadId ? S.scadenze.find(function (x) { return x.id === l.scadId; }) : null; if (!s || s.fatta || !slOn()) return null;
-    var ricM = num(s.ricorrenzaMesi), ricO = num(s.ricorrenzaOre), b = boatById(s.barcaId), ore = oreF != null ? oreF : b ? num(b.oreMotore) : null, now = new Date().toISOString();
-    var prima = { data: s.data || null, oreScadenza: s.oreScadenza == null ? null : s.oreScadenza, fatta: !!s.fatta, fattaIl: s.fattaIl || '', ultimaEsecuzione: s.ultimaEsecuzione || '', lavFatto: s.lavFatto || '', modificato: now };
-    var u = ricM || ricO ? { data: ricM ? addMonths(dF, ricM) : null, oreScadenza: ricO ? (ore != null ? ore : num(s.oreScadenza) || 0) + ricO : null, ultimaEsecuzione: dF, lavFatto: '', modificato: now } : { fatta: true, fattaIl: dF, lavFatto: (s.data || '') + '|' + (s.oreScadenza || ''), modificato: now };
+    var ricM = num(s.ricorrenzaMesi), ricO = num(s.ricorrenzaOre), ricK = num(s.ricorrenzaKm), b = boatById(s.barcaId), ore = oreF != null ? oreF : b ? num(b.oreMotore) : null, kmA = kmF != null ? kmF : b ? kmNum(b.km) : null, now = new Date().toISOString();
+    var prima = { data: s.data || null, oreScadenza: s.oreScadenza == null ? null : s.oreScadenza, kmScadenza: s.kmScadenza == null ? null : s.kmScadenza, fatta: !!s.fatta, fattaIl: s.fattaIl || '', ultimaEsecuzione: s.ultimaEsecuzione || '', lavFatto: s.lavFatto || '', modificato: now };
+    var u = ricM || ricO || ricK ? { data: ricM ? addMonths(dF, ricM) : null, oreScadenza: ricO ? (ore != null ? ore : num(s.oreScadenza) || 0) + ricO : null, kmScadenza: ricK ? (kmA != null ? kmA : num(s.kmScadenza) || 0) + ricK : null, ultimaEsecuzione: dF, lavFatto: '', modificato: now } : { fatta: true, fattaIl: dF, lavFatto: (s.data || '') + '|' + (s.oreScadenza || ''), modificato: now };
     var r = S.db.collection('scadenze').doc(s.id); if (!(await w(function () { return r.update(u); }))) return null;
     var undo = function () { return r.update(prima); }; undo.sid = s.id; undo.now = now; return undo; // sid e now servono all'Annulla per controllare che la scadenza non sia cambiata
   }
@@ -8879,10 +8898,10 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
       { id: 'prog', t: 'Programma di oggi', z: tl, d: 's', h: fn(panTile('tab', 'programma', I.plan, 'ok', 'Programma di oggi', pt.length ? ptDone + ' <small>su ' + pt.length + '</small>' : '–', pt.length ? 'cose fatte' : 'Niente in programma')) },
       { id: 'conf', t: 'Giornate da confermare', z: tl, d: 's', h: fn(panTile('tab', 'ore', I.check, pend ? 'soon' : 'ok', 'Giornate da confermare', String(pend), pend ? 'fino a ieri' : 'Tutte confermate')) },
       { id: 'lav', t: 'Lavorazioni aperte', z: tl, d: 's', h: fn(panTile('tab', 'lavori', I.wrench, 'acc', 'Lavorazioni aperte', String(lavOpen.length), inCorso + ' in corso' + (opsOn() ? ' · ' + opsOpen + (opsOpen === 1 ? ' servizio aperto' : ' servizi aperti') : ''))) },
-      { id: 'contr', t: 'Contratti in scadenza', z: tl, d: 's', h: fn(panTile('go-porto-tab', '', I.map, ps.due ? 'soon' : 'ok', 'Contratti in scadenza', String(ps.due), 'entro 30 giorni al porto')) },
+      sezOn('porto') ? { id: 'contr', t: 'Contratti in scadenza', z: tl, d: 's', h: fn(panTile('go-porto-tab', '', I.map, ps.due ? 'soon' : 'ok', 'Contratti in scadenza', String(ps.due), 'entro 30 giorni al porto')) } : null,
       sezOn('batterie') ? { id: 'riord', t: 'Da riordinare · batterie', z: tl, d: 's', h: fn(panTile('tab', low ? 'magazzino' : 'batterie', I.box, low || bd ? 'soon' : 'ok', 'Da riordinare · batterie', low + ' <small>· ' + bd + '</small>', 'articoli sotto scorta · barche da caricare')) }
         : { id: 'riord', t: 'Da riordinare', z: tl, d: 's', h: fn(panTile('tab', 'magazzino', I.box, low ? 'soon' : 'ok', 'Da riordinare', String(low), 'articoli sotto scorta')) }
-    ];
+    ].filter(Boolean);
     // Ore
     var r = panRange(V.panPer), E = panEntries(r), tot = E.reduce(function (a, l) { return a + num(l.oreLavoro); }, 0), cant = E.filter(function (l) { return !l.barcaId && !l.clienteNome; }).reduce(function (a, l) { return a + num(l.oreLavoro); }, 0);
     var o = secH('Ore lavorate') + '<div class="chips" role="group" aria-label="Periodo" style="margin-top:0;flex-wrap:wrap">' + [['sett', 'Settimana'], ['mese', 'Mese'], ['scorso', 'Mese scorso'], ['anno', 'Quest’anno'], ['annoPrima', 'Anno scorso']].map(function (o) { return '<button type="button" data-act="pan-per" data-p="' + o[0] + '" aria-pressed="' + (V.panPer === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>';
@@ -8917,9 +8936,10 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
       '</div>') });
     // Magazzino e batterie
     var sl = shopList();
-    B.push({ id: 'magb', t: 'Magazzino e batterie', z: sec, d: 'l', h: fn(secH('Magazzino e batterie') + '<div class="group">' +
+    var mbOn = naut() || sezOn('batterie'); // senza la sezione Batterie (Officina, Impianti) niente «Batterie da caricare»
+    B.push({ id: 'magb', t: mbOn ? 'Magazzino e batterie' : 'Magazzino', z: sec, d: 'l', h: fn(secH(mbOn ? 'Magazzino e batterie' : 'Magazzino') + '<div class="group">' +
       '<button type="button" class="row" data-act="mag-shop"><span class="main"><span class="title">Lista della spesa</span><span class="sub">' + esc(sl.length ? sl.slice(0, 3).map(function (x) { return x.m.nome; }).join(', ') + (sl.length > 3 ? '…' : '') : 'Niente da ordinare') + '</span></span><span class="side"><span class="big" style="font-size:1.2rem">' + sl.length + '</span></span></button>' +
-      '<button type="button" class="row" data-act="tab" data-tab="batterie"><span class="main"><span class="title">Batterie da caricare</span><span class="sub">' + esc(bd ? battDue().slice(0, 3).map(function (b) { return b.nome; }).join(', ') : 'Tutte a posto') + '</span></span><span class="side"><span class="big" style="font-size:1.2rem">' + bd + '</span></span></button>' +
+      (mbOn ? '<button type="button" class="row" data-act="tab" data-tab="batterie"><span class="main"><span class="title">Batterie da caricare</span><span class="sub">' + esc(bd ? battDue().slice(0, 3).map(function (b) { return b.nome; }).join(', ') : 'Tutte a posto') + '</span></span><span class="side"><span class="big" style="font-size:1.2rem">' + bd + '</span></span></button>' : '') +
       '</div>') });
     if (S.isOwner) h += '<button type="button" class="btn sec" data-act="uso-open" style="width:100%;margin-bottom:12px">' + I.list + 'Uso delle sezioni</button>';
     return h + lyRender('pannello', B.concat(LY_W));
@@ -9188,7 +9208,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     if (sp) list.forEach(function (y) {
       if (y.id === x.id || y.fatto) return; var s2 = progSpan(y); if (!s2 || s2.a >= sp.b || sp.a >= s2.b) return;
       (x.mezzi || []).forEach(function (m) { if ((y.mezzi || []).indexOf(m) >= 0 && w.indexOf(m + ' già impegnato') < 0) w.push(m + ' già impegnato'); });
-      progPers(x).forEach(function (id) { if (progPers(y).indexOf(id) >= 0) { var t = nameOf(id) + ' è già su un altro lavoro'; if (w.indexOf(t) < 0) w.push(t); } });
+      progPers(x).forEach(function (id) { if (progPers(y).indexOf(id) >= 0) { var t = nameOf(id) + ' è già su un altro lavoro' + (y.testo ? ' («' + String(y.testo).slice(0, 40) + '»' + (y.ora ? ', alle ' + y.ora : '') + ')' : (y.ora ? ' (alle ' + y.ora + ')' : '')); if (w.indexOf(t) < 0) w.push(t); } });
     });
     (x.materiali || []).forEach(function (r) { if (!r.articoloId) return; st = st || stockMap(); if ((st[r.articoloId] || 0) < num(r.qta)) w.push('mancano ' + r.nome); });
     if (fuOn()) (x.mezzi || []).forEach(function (n) { if (fuFermo(n)) w.push(n + ' è fuori uso'); });
@@ -9597,7 +9617,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
         if (lref) { var gl = guessCatInfo(r.testo || '', '', false, b.id); ok = await w(function () { return lref.set({ barcaId: b.id, titolo: String(r.testo || 'Lavoro chiesto dal cliente').slice(0, 200), data: '', stato: 'da_fare', categoria: gl.cat || 'Altro', descr: 'Chiesto dal cliente dal portale (scadenza)', oreStima: null, oreLavoro: null, importo: null, oreMotore: null, ricambi: [], foto: [], creato: now, modificato: now }); }); }
         if (vref) ok = await w(function () { return vref.set({ tipo: 'varo', barcaId: b.id, data: r.data, ora: '', note: 'Chiesto dal cliente dal portale' + (r.testo ? ': ' + r.testo.slice(0, 200) : ''), fatto: false, creato: now, creatoDa: S.myId || '', utente: S.myId || '', modificato: now }); });
         if (ok) ok = await w(function () { return S.db.collection('richiesteCliente').doc(r.id).update(d); });
-        if (ok) toast(vref ? 'Risposto e varo messo in programma' : lref ? 'Risposto e lavoro messo tra le lavorazioni' : 'Risposto al cliente');
+        if (ok) toast(vref ? (naut() ? 'Risposto e varo messo in programma' : 'Risposto e richiesta messa in programma') : lref ? 'Risposto e lavoro messo tra le lavorazioni' : 'Risposto al cliente');
         return ok;
       } : null });
   }
@@ -9863,10 +9883,10 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     var c = !isNew && wasOk ? prevConfronto(p) : null, lavs = !isNew ? prevLavori(p) : [];
     openSheet({
       detta: DT_ES.preventivo, dettaRighe: 'preventivo', bozza: isNew ? 'prev:' + (presetBoat || '') : '', title: isNew ? 'Nuovo preventivo' : 'Preventivo', submitLabel: 'Salva', foto: p.foto,
-      deleteLabel: canDel ? 'Elimina preventivo' : null, deleteText: 'Elimini il preventivo. Le lavorazioni già create restano.',
+      deleteLabel: canDel ? 'Elimina preventivo' : null, deleteText: 'Stai eliminando il preventivo. Le lavorazioni già create restano.',
       item: p, onDelete: canDel ? async function () { if (await delSeq([S.db.collection('preventivi').doc(p.id)])) { closeSheet(); toast('Preventivo eliminato'); } } : null,
       body: field(lab('f-barca', 'Barca'), boatSelect(p.barcaId)) +
-        field(lab('f-pvt', 'Titolo'), inp('f-pvt', p.titolo, 'type="text" placeholder="es. Rimessaggio e tagliando 2027"')) +
+        field(lab('f-pvt', 'Titolo'), inp('f-pvt', p.titolo, 'type="text" placeholder="' + (settore() === 'officina' ? 'es. Tagliando e gomme 2027' : settore() === 'impianti' ? 'es. Manutenzione caldaia 2027' : 'es. Rimessaggio e tagliando 2027') + '"')) +
         '<div class="grid2">' + field(lab('f-pvn', 'Numero dell’ufficio (facoltativo)'), inp('f-pvn', p.numero, 'type="text" placeholder="es. 112/2026"')) + field(lab('f-pvd', 'Data'), inp('f-pvd', p.data, 'type="date"')) + '</div>' +
         field(lab('f-pvs', 'Stato'), '<select id="f-pvs">' + opts(PREV_STATI, p.stato) + '</select>', wasOk ? '' : 'Quando lo metti su «Accettato», i lavori qui sotto diventano lavorazioni da fare con le ore previste.') +
         photoBlock(p.foto).replace('Foto (facoltative)', 'Foto del preventivo') +
@@ -10143,7 +10163,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
   /* ---------- Batterie delle barche ferme ---------- */
   function battDays() { var g = S.battCfg && num(S.battCfg.giorni); return g && g > 0 ? g : 30; }
   function lastCarica(bid) { return S.cariche.filter(function (c) { return c.barcaId === bid; }).sort(function (a, c) { return String(c.data || '').localeCompare(String(a.data || '')) || String(c.creato || '').localeCompare(String(a.creato || '')); })[0] || null; }
-  function battBoats() { return S.boats.filter(function (b) { return b.stato !== 'In acqua' && num(b.batterie) !== 0; }); }
+  function battBoats() { var off = settore() === 'officina'; return S.boats.filter(function (b) { return (off ? b.stato === 'In rimessaggio' : b.stato !== 'In acqua') && num(b.batterie) !== 0; }); } // Officina: solo i veicoli in deposito (moto, camper), non le auto in lavorazione
   function battDue() { var g = battDays(); return battBoats().filter(function (b) { if (!(num(b.batterie) > 0)) return false; var c = lastCarica(b.id); return !c || -daysUntil(c.data) >= g; }); }
   // ogni batteria è una riga con numero (o matricola) e descrizione; «batterie» resta il conteggio
   function battList(b) { return (Array.isArray(b.batterieList) ? b.batterieList : []).filter(function (x) { return x && (x.num || x.desc); }); }
@@ -10159,8 +10179,8 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
   }
   function viewBatterie() {
     var list = battBoats().sort(function (a, c) { var ia = battInfo(a), ic = battInfo(c); return (ic.late ? 1 : 0) - (ia.late ? 1 : 0) || (ic.d == null ? 1e6 : ic.d) - (ia.d == null ? 1e6 : ia.d); });
-    var h = '<p class="context" style="margin-top:12px">Barche in rimessaggio e in lavorazione: segna quando caricate o controllate le batterie. In cima quelle ferme da più tempo.</p>';
-    if (!list.length) return h + '<div class="notice">Nessuna barca a terra.</div>';
+    var h = '<p class="context" style="margin-top:12px">' + (settore() === 'officina' ? 'Moto, camper e altri veicoli in deposito: segna quando hai caricato o controllato le batterie. In cima quelli fermi da più tempo.' : 'Barche in rimessaggio e in lavorazione: segna quando caricate o controllate le batterie. In cima quelle ferme da più tempo.') + '</p>';
+    if (!list.length) return h + '<div class="notice">' + (settore() === 'officina' ? 'Nessun veicolo in deposito con batterie.' : 'Nessuna barca a terra.') + '</div>';
     var due = list.filter(function (b) { return battInfo(b).late; }), rest = list.filter(function (b) { return !battInfo(b).late; });
     if (due.length) h += secH('Da caricare (' + due.length + ')') + '<div class="group">' + due.map(battRow).join('') + '</div>';
     if (rest.length) h += secH('Le altre (' + rest.length + ')') + '<div class="group">' + rest.map(battRow).join('') + '</div>';
@@ -10633,6 +10653,14 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
   }
 
   /* ---------- Attrezzatura di bordo: elenco per barca, campi a scelta ---------- */
+  // componenti per mestiere (fonti: Alvolante, Sky TG24, Sicurauto; Caleffi Idraulica 45, Altroconsumo)
+  var COMP_TIPI_SETT = {
+    officina: ['Batteria', 'Olio e filtri', 'Candele', 'Freni', 'Sospensioni', 'Trasmissione', 'Climatizzazione', 'Marmitta', 'Luci', 'Localizzatore GPS', 'Pneumatici'],
+    impianti: ['Caldaia a condensazione', 'Pompa di circolazione', 'Separatore idraulico', 'Defangatore', 'Disaeratore', 'Valvola miscelatrice', 'Vaso d’espansione', 'Valvola di sicurezza', 'Boiler o bollitore', 'Pompa di calore', 'Pannelli solari termici', 'Condizionatore'] };
+  function compTipi() { return COMP_TIPI_SETT[settore()] || COMP_TIPI; }
+  function attrTipi() { return naut() ? ATTR_TIPI : compTipi(); } // fuori da Nautica l'attrezzatura coincide con i componenti
+  var DEPO_TIPI_SETT = { officina: ['Gomme (con o senza cerchi)', 'Batterie (moto, camper)'], impianti: [] };
+  function depoTipi() { return DEPO_TIPI_SETT[settore()] || DEPO_TIPI; }
   var ATTR_TIPI = ['Salpancora', 'Verricello', 'Cuscineria', 'Tendalino o bimini', 'Cappottina', 'Telo di copertura', 'Copertura consolle o sedili', 'Passerella', 'Plancetta o scaletta', 'Gruetta', 'Tientibene e pulpiti', 'Parabordi', 'Ancora e catena', 'Vele e sartiame', 'Elica di prua', 'Zattera e dotazioni'];
   var ATTR_GRP = { mm: 'Marca e modello', mis: 'Misure', col: 'Colore e tessuto', st: 'Stato', ft: 'Foto', nt: 'Note' };
   var ATTR_STATI = [['', '—'], ['buono', 'Buono'], ['sistemare', 'Da sistemare'], ['sostituire', 'Da sostituire']];
@@ -10647,7 +10675,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
   function attrFields(a, px, withFoto) {
     var has = { mm: a.marca || a.modello, mis: a.misure, col: a.colore || a.tessuto, st: a.stato, nt: a.note, ft: (a.foto || []).length };
     function g(k, inner) { return '<div class="attr-g" data-g="' + k + '"' + (has[k] ? '' : ' hidden') + '>' + inner + '</div>'; }
-    var h = '<datalist id="' + px + 'tipi">' + ATTR_TIPI.map(function (t) { return '<option value="' + esc(t) + '">'; }).join('') + '</datalist>' +
+    var h = '<datalist id="' + px + 'tipi">' + attrTipi().map(function (t) { return '<option value="' + esc(t) + '">'; }).join('') + '</datalist>' +
       '<div class="grid2">' + field(lab(px + 'tipo', 'Tipo'), inp(px + 'tipo', a.tipo, 'type="text" list="' + px + 'tipi" placeholder="es. Cuscineria"')) + field(lab(px + 'nome', 'Descrizione (facoltativa)'), inp(px + 'nome', a.nome, 'type="text" placeholder="es. Prendisole di poppa"')) + '</div>' +
       g('mm', '<div class="grid2">' + field(lab(px + 'marca', 'Marca'), inp(px + 'marca', a.marca, 'type="text" placeholder="es. Lewmar, Quick"')) + field(lab(px + 'modello', 'Modello'), inp(px + 'modello', a.modello, 'type="text" placeholder="es. V700, Genius 1000"')) + '</div>') +
       g('mis', field(lab(px + 'mis', 'Misure'), inp(px + 'mis', a.misure, 'type="text" placeholder="' + esc(attrMisPh(a.tipo)) + '"'))) +
@@ -10698,7 +10726,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     openSheet({
       title: isNew ? 'Nuovo componente' : [x.tipo, x.modello].filter(Boolean).join(' · ') || 'Componente', foto: x.foto, deleteLabel: 'Elimina', deleteText: 'Lo togli dai componenti della barca.',
       body: '<p class="context">' + esc(b ? boatLabel(b) : '') + '</p>' + (strOn('targhetta') ? aiFillBtn('comp', 'Leggi la targhetta dalla foto') : '') +
-        field(lab('fc-tipo', 'Cosa è'), inp('fc-tipo', x.tipo, 'list="fc-tipi" placeholder="es. Motore, Generatore, Dissalatore" autocomplete="off" required') + '<datalist id="fc-tipi">' + COMP_TIPI.map(function (t) { return '<option value="' + esc(t) + '">'; }).join('') + '</datalist>') +
+        field(lab('fc-tipo', 'Cosa è'), inp('fc-tipo', x.tipo, 'list="fc-tipi" placeholder="es. ' + (naut() ? 'Motore, Generatore, Dissalatore' : compTipi().slice(0, 3).join(', ')) + '" autocomplete="off" required') + '<datalist id="fc-tipi">' + compTipi().map(function (t) { return '<option value="' + esc(t) + '">'; }).join('') + '</datalist>') +
         '<div class="grid2">' + field(lab('fc-mod', 'Marca e modello'), inp('fc-mod', x.modello, 'placeholder="es. Volvo Penta D4-300"')) + field(lab('fc-mat', 'Matricola'), inp('fc-mat', x.matricola, 'autocapitalize="characters" placeholder="numero di serie"')) + '</div>' +
         '<div class="grid2">' + field(lab('fc-anno', 'Anno'), inp('fc-anno', x.anno, 'type="text" inputmode="numeric" maxlength="4" placeholder="es. 2019"')) + field(lab('fc-pot', 'Potenza o misura'), inp('fc-pot', x.misura, 'placeholder="es. 300 cv, 8 kW, 60 l/h"')) + '</div>' +
         '<div class="grid2">' + field(lab('fc-chi', 'Montato da'), inp('fc-chi', x.montatoDa, 'list="fc-chil" placeholder="es. noi, una ditta, il cantiere costruttore"') + '<datalist id="fc-chil"><option value="Noi">' + lfDitte().map(function (d) { return '<option value="' + esc(d.nome) + '">'; }).join('') + '</datalist>') + field(lab('fc-il', 'Montato il'), inp('fc-il', x.montatoIl, 'type="date"')) + '</div>' +
@@ -10739,7 +10767,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     openSheet({
       detta: DT_ES.deposito, title: isNew ? 'Roba in deposito' : x.cosa || 'Roba in deposito', foto: x.foto, deleteLabel: 'Elimina', deleteText: 'La togli dall’elenco della barca. Se è stata restituita, meglio spuntare «Restituita».',
       body: '<p class="context">' + esc(b ? boatLabel(b) : '') + '</p>' +
-        field(lab('fd-cosa', 'Cosa'), inp('fd-cosa', x.cosa, 'list="fd-cosa-l" placeholder="es. Tender, fuoribordo, cuscini, tendalino" autocomplete="off" required') + '<datalist id="fd-cosa-l">' + DEPO_TIPI.map(function (t) { return '<option value="' + esc(t) + '">'; }).join('') + '</datalist>') +
+        field(lab('fd-cosa', 'Cosa'), inp('fd-cosa', x.cosa, 'list="fd-cosa-l" placeholder="' + (naut() ? 'es. Tender, fuoribordo, cuscini, tendalino' : settore() === 'officina' ? 'es. Gomme invernali, batteria della moto' : 'es. materiale lasciato dal cliente') + '" autocomplete="off" required') + '<datalist id="fd-cosa-l">' + depoTipi().map(function (t) { return '<option value="' + esc(t) + '">'; }).join('') + '</datalist>') +
         '<div class="grid2">' + field(lab('fd-q', 'Quanti'), inp('fd-q', x.quanti, 'type="number" min="1" step="1" inputmode="numeric" placeholder="1"')) + field(lab('fd-dove', 'Dove è riposta'), inp('fd-dove', x.dove, 'placeholder="es. capannone, scaffale 3"')) + '</div>' +
         field(lab('fd-note', 'Note'), '<textarea id="fd-note" placeholder="es. tender grigio con sacca e pompa">' + esc(x.note || '') + '</textarea>') +
         photoBlock(x.foto) +
@@ -11155,7 +11183,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
   /* ---------- Notifiche sul telefono ----------
      Il telefono si iscrive (Firebase Cloud Messaging) e salva il suo «indirizzo» in notifiche/{utente}.
      Ogni mattina un controllo automatico su GitHub (.github/workflows/notifiche.yml) legge le scadenze e manda il riepilogo. */
-  var NT_DEF = { ora: '07:30', chi: 'tutti', avvisi: 'settimana', preavviso: 30, ripetiScadute: true, sogliaOre: 20, cantiere: true, weekend: false };
+  var NT_DEF = { ora: '07:30', chi: 'tutti', avvisi: 'settimana', preavviso: 30, ripetiScadute: true, sogliaOre: 20, sogliaKm: 500, cantiere: true, weekend: false };
   function ntCfg() { return Object.assign({}, NT_DEF, S.notifCfg || {}); }
   function ntMine() { return (S.notif || {})[S.myId] || null; }
   function ntDevTok() { try { return localStorage.getItem('nm-push-token') || ''; } catch (e) { return ''; } }
@@ -11228,7 +11256,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
       if (S.canWrite) h += '<button type="button" class="btn" data-act="inv-start" style="width:100%;margin-top:12px">' + I.check + 'Inizia l’inventario</button>';
       var old = (S.inv || []).filter(function (x) { return x.tipo === 'sessione' && x.stato === 'chiuso'; }).sort(function (a, b) { return String(b.chiusoIl || '').localeCompare(String(a.chiusoIl || '')); });
       if (old.length) h += secH('Inventari fatti') + '<div class="group">' + old.slice(0, 10).map(function (x) {
-        return '<div class="row"><span class="main"><span class="title">' + esc(fmtDate(String(x.chiusoIl || x.creato || '').slice(0, 10))) + '</span><span class="sub">' + esc((x.contati || 0) + ' articoli contati · ' + (x.correzioni || 0) + ' giacenze corrette' + (x.chiusoDa ? ' · ' + nameOf(x.chiusoDa) : '')) + '</span></span></div>';
+        return '<div class="row"><span class="main"><span class="title">' + esc(fmtDate(String(x.chiusoIl || x.creato || '').slice(0, 10))) + '</span><span class="sub">' + esc((x.contati || 0) + ((x.contati || 0) === 1 ? ' articolo contato · ' : ' articoli contati · ') + (x.correzioni || 0) + ((x.correzioni || 0) === 1 ? ' giacenza corretta' : ' giacenze corrette') + (x.chiusoDa ? ' · ' + nameOf(x.chiusoDa) : '')) + '</span></span></div>';
       }).join('') + '</div>';
       return h;
     }
@@ -11343,7 +11371,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
   var SETT_IC = { nautica: I.boat, officina: svg('<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>'), impianti: I.users };
   var SETT_NOMI = { nautica: 'Nautica', officina: 'Officina', impianti: 'Impianti e artigiani' };
   // sezioni solo nautiche: negli altri settori spariscono (anche da Aspetto dell'app); il gestore può comunque darle «Sempre accesa»
-  var SETT_NO = { officina: ['porto', 'portomio', 'postogiusto', 'vari', 'batterie', 'giro', 'meteo', 'operazioni', 'vernice'],
+  var SETT_NO = { officina: ['porto', 'portomio', 'postogiusto', 'vari', 'giro', 'meteo', 'operazioni', 'vernice'],
     impianti: ['porto', 'portomio', 'postogiusto', 'vari', 'batterie', 'giro', 'meteo', 'operazioni', 'vernice', 'verbale', 'deposito', 'effetto', 'tempimani'] };
   var STATI_SETT = { officina: ['In rimessaggio', 'In lavorazione', 'Consegnata'] }; // si salvano come in Nautica, si leggono «In deposito», «Consegnato»
   var TIPI_SETT = { officina: ['Auto', 'Moto', 'Camper', 'Furgone', 'Macchina agricola', 'Altro'], impianti: ['Privato', 'Azienda', 'Condominio', 'Ente', 'Altro'] };
@@ -11452,6 +11480,70 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
       ['diviso in Officina, Barche e clienti, Cantiere e Amministrazione', 'diviso in ' + G], ['scheda della barca creata', 'scheda del' + (N[0] === 'veicolo' ? ' veicolo' : ' cliente') + ' creata'],
       ['tutto il cantiere', 'tutta l’' + X], ['collegati a lei', 'collegati a lui'], ['la «barca', 'il «' + N[0]]
     ].concat(F);
+    function SC(a, o, i) { return [a, OF ? o : i]; }
+    // Primi passi (prova vera del 25/12/2026): ogni mestiere legge il suo; mai nomi o dati scritti dall'utente
+    F = [
+      SC('La prima scadenza \\(tagliando, assicurazione…\\)', 'La prima scadenza (tagliando, assicurazione…)', 'La prima scadenza (controllo fumi, contratto…)')
+    ].concat(F);
+    // Esempi, segnaposti e guide che parlavano di barche o di un altro mestiere
+    F = [
+      SC('Segna qui tender, fuoribordo, cuscini e tendalini del cliente', 'Segna qui gomme, portapacchi, seggiolini e catene del cliente', 'Segna qui apparecchi e materiale del cliente'),
+      SC('es\\. Tender, fuoribordo, cuscini, tendalino', 'es. Gomme invernali, portapacchi, seggiolino, catene', 'es. Scaldabagno, valvole, tubi'),
+      SC('es\\. tender grigio con sacca e pompa', 'es. quattro gomme invernali con i cerchi', 'es. caldaia vecchia da smaltire'),
+      SC('\\(tender, cuscini, tendalini…\\)', '(gomme, portapacchi, seggiolini…)', '(apparecchi e materiale del cliente…)'),
+      SC('es\\. Tagliando entrobordo', 'es. Tagliando completo', 'es. Manutenzione caldaia'),
+      SC('es\\. Tagliando 100 ore', 'es. Tagliando 30.000 km', 'es. Manutenzione caldaia'),
+      SC('es\\. olio 15W-40, filtro olio, girante, anodi', 'es. olio 5W-30, filtro olio, filtro aria', 'es. raccordi, guarnizioni, silicone'),
+      SC('es\\. girante cambiata nel 2025, codice filtro gasolio', 'es. pastiglie cambiate nel 2025, codice filtro olio', 'es. guarnizione cambiata nel 2025, codice filtro'),
+      SC('es\\. Volvo Penta D4-300', 'es. Bosch S4 74Ah', 'es. Vaillant ecoTEC 24 kW'),
+      SC('es\\. Volvo Penta, Yanmar, Sika', 'es. Bosch, Mann, Brembo', 'es. Grundfos, Vaillant, Daikin'),
+      SC('Se nel nome c’è la marca \\(anche VP o Cat\\)', 'Se nel nome c’è la marca', 'Se nel nome c’è la marca'),
+      SC('es\\. Scaffale A, Armadio officina, Container', 'es. Scaffale A, Armadio officina, Container', 'es. Scaffale A, Armadietto, Container'),
+      SC('filtri, giranti, anodi, cinghie, candele, fusibili, pompe, guarnizioni', 'filtri, pastiglie, dischi, cinghie, candele, fusibili, pompe, guarnizioni', 'raccordi, valvole, guarnizioni, fusibili, pompe, cavi, rubinetti'),
+      SC('es\\. Prendisole di poppa', 'es. Sedili posteriori', 'es. Valvola di sicurezza'),
+      SC('es\\. Lewmar, Quick', 'es. Bosch, Brembo', 'es. Grundfos, Caleffi'),
+      SC('es\\. Sunbrella, skai, acrilico, inox', 'es. pelle, tessuto, alcantara, inox', 'es. rame, acciaio, PVC, multistrato'),
+      SC('Codice Poseidon', 'Codice antifurto', 'Codice impianto'),
+      SC('es\\. il cliente vuole anche il preventivo per la lucidatura', 'es. il cliente vuole anche il preventivo per la lucidatura', 'es. il cliente vuole anche il preventivo per la caldaia nuova'),
+      SC('es\\. aspettiamo il sì per cambiare il piede', 'es. aspettiamo il sì per cambiare le pastiglie', 'es. aspettiamo il sì per cambiare la pompa'),
+      SC('es\\. dal tagliando dei due Volvo', 'es. dal tagliando dei due furgoni', 'es. dalla manutenzione dei due condizionatori'),
+      SC('la chiave della Lulu è nel cassetto', 'la chiave della Panda è nel cassetto', 'la chiave del cantiere è nel cassetto'),
+      SC('carteggiatura: 2 dischi abrasivi ogni ora', 'stuccatura: 2 dischi abrasivi ogni ora', 'saldatura: 2 elettrodi ogni ora'),
+      SC('es\\. carteggiatura', 'es. cambio olio', 'es. foratura'),
+      SC('es\\. Velaria Rossi', 'es. Carrozzeria Rossi', 'es. Idraulica Rossi'),
+      SC('es\\. info@velaria\\.it', 'es. info@carrozzeriarossi.it', 'es. info@idraulicarossi.it'),
+      SC('es\\. tagliando su Aurora', 'es. tagliando della Panda di Rossi', 'es. lavoro dal cliente Rossi'),
+      SC('prestato a un’altra officina', 'prestato a un’altra officina', 'prestato a un’altra ditta'),
+      SC('non avviare il motore sinistro', 'non guidare, freni da controllare', 'non accendere, perdita di gas'),
+      SC('es\\. Tagliando motore', 'es. Tagliando motore', 'es. Manutenzione caldaia'),
+      SC('per esempio il tagliando di un motore', 'per esempio il tagliando di un motore', 'per esempio una manutenzione completa'),
+      SC('es\\. quando è pronta la barca, preventivo tagliando', 'es. quando è pronta la barca, preventivo tagliando', 'es. quando passate a controllare la caldaia, preventivo manutenzione'),
+      SC('Ditta dell’olio', 'Ditta dell’olio', 'Ditta per gli altri rifiuti'), SC('ditta dell’olio', 'ditta dell’olio', 'ditta per gli altri rifiuti'),
+      SC('ore dei motori, carburante', 'km, carburante', 'ore di funzionamento, carburante'),
+      SC('Vernici, resine, stucchi aperti', 'Vernici, solventi, stucchi aperti', 'Vernici, siliconi, schiume aperti'),
+      SC('vernici e resine aperte', 'vernici e solventi aperti', 'vernici e siliconi aperti'),
+      SC('\\(vernici, resine, stucchi\\)', '(vernici, solventi, stucchi)', '(vernici, siliconi, schiume)'),
+      SC('Strumenti di misura per l’officina', 'Strumenti di misura per l’officina', 'Strumenti di misura per il lavoro')
+    ].concat(F);
+    // Testi di sezioni, elenchi ed esempi che nel settore non ci sono (Home, Scadenze, Calendario, Altro)
+    F = [
+      SC('Vuole un sopralluogo', 'Vuole una diagnosi', 'Vuole un sopralluogo'),
+      SC('gru, muletto, furgone e attrezzi', 'ponte sollevatore, carro attrezzi, furgone e attrezzi', 'furgone, scale, trapani e attrezzi'),
+      SC('Lavori, vari e scadenze', 'Lavori e scadenze', 'Lavori e scadenze'),
+      SC('Tagliandi, assicurazioni, contratti', 'Tagliandi, assicurazioni, contratti', 'Manutenzioni, controlli, contratti'),
+      SC('Aggiungi tagliandi, antivegetativa, assicurazioni e contratti', 'Aggiungi tagliandi, revisioni, assicurazioni e contratti', 'Aggiungi manutenzioni, controlli e contratti'),
+      SC('Tagliandi, antivegetativa, assicurazioni, contratti e dotazioni di sicurezza delle barche', 'Tagliandi, revisioni, assicurazioni, contratti e dotazioni di sicurezza dei veicoli', 'Manutenzioni, controlli, contratti e garanzie dei clienti'),
+      SC('tagliandi, riparazioni, lucidature', 'tagliandi, riparazioni, lucidature', 'manutenzioni, installazioni, riparazioni'),
+      SC('Inserisci nome, modello, motore, posto in piazzale e dati del cliente', 'Inserisci targa, marca e modello, km e dati del cliente', 'Inserisci nome, indirizzo, telefono e tipo di cliente'),
+      SC('Le barche già sistemate restano', 'Le barche già sistemate restano', 'I mezzi già sistemati restano')
+    ].concat(F);
+    // Grammatica: maschile e femminile nei settori
+    F = [
+      SC('Ferme da 12 mesi', 'Fermi da 12 mesi', 'Fermi da 12 mesi'),
+      SC('Nessuna / cantiere', 'Nessuno / officina', 'Nessuno / azienda'),
+      SC('lavorazione · consegnate', 'lavorazione · consegnati', 'lavorazione · consegnati'),
+      SC('Venduta il', 'Venduto il', 'Venduto il'), SC('Venduta: da', 'Venduto: da', 'Venduto: da')
+    ].concat(F);
     out.push([/Gestionale Rimessaggio/g, 'Gestionale']);
     [['gestionale rimessaggio', 'gestionale'], ['all’alaggio e al varo', 'all’arrivo e alla riconsegna']].concat(F).forEach(function (x) { add(x[0], x[1]); });
     /* ---- barca / barche, con articoli e aggettivi prima ---- */
@@ -11526,7 +11618,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
   }
   function vocApplica(regole, s) { for (var i = 0; i < regole.length; i++) s = s.replace(regole[i][0], regole[i][1]); return s; }
   var VOC = { set: 'nautica', R: null, obs: null };
-  var VOC_T = /barc|cantier|rimessagg|antivegetativ|travel lift|a bordo|ore motore|ore dei motori|alaggio|collegati a lei|tendalini|chiedere il varo|onsegnat|comprata|ripartita|trovi qui|varo|vari del giorno|porto e rifiuti|carena|porto spento|fuoribordo|velaio|zattera|gommone|nautica rossi|yamaha|vele e|porto|pontile|elica|prendisole|di bordo|tender|boatlift|baglio|invernaggio|vari chiesti/i;
+  var VOC_T = /barc|cantier|rimessagg|antivegetativ|travel lift|a bordo|ore motore|ore dei motori|alaggio|collegati a lei|tendalini|chiedere il varo|onsegnat|comprata|ripartita|trovi qui|varo|vari del giorno|porto e rifiuti|carena|porto spento|fuoribordo|velaio|zattera|gommone|nautica rossi|yamaha|vele e|porto|pontile|elica|prendisole|di bordo|tender|boatlift|baglio|invernaggio|vari chiesti|assicurazione…|entrobordo|100 ore|girant|volvo|armadio officina|lewmar|sunbrella|poseidon|carteggiatura|velaria|aurora|altra officina|motore sinistro|tagliando motore|tagliando di un motore|dell’olio|resine|per l’officina|anche vp o cat|per cambiare il piede|lulu|lucidatura|sopralluogo|gru, muletto|vari e scadenze|assicurazioni|posto in piazzale|ferme da 12|venduta|lucidatur/i;
   var VOC_ATTR = ['placeholder', 'aria-label', 'title', 'alt'];
   var VOC_SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, NOSCRIPT: 1, CODE: 1, svg: 1, SVG: 1 };
   function vocT(t) { return VOC.R && t && VOC_T.test(t) ? vocApplica(VOC.R, String(t)) : t; } // anche per Excel, finestre e titoli
@@ -11566,9 +11658,17 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     var c0 = window.confirm; if (typeof c0 === 'function') window.confirm = function (m) { return c0.call(window, vocT(m)); };
   })();
   // applica il settore: parole, icona, segno sulla pagina; true se è cambiato (poi si ridisegna)
+  // Misure e unità: le miglia nautiche e l’esempio dei piedi di barca solo in Nautica
+  var MIS_NMI = ['nmi', 'Miglia nautiche', 1852], MIS_LUNG_NOTA = MIS_UN.lung.nota;
+  function misSettore(x) {
+    var u = MIS_UN.lung.u.filter(function (y) { return y[0] !== 'nmi'; });
+    if (x === 'nautica') { u.push(MIS_NMI); MIS_UN.lung.nota = MIS_LUNG_NOTA; }
+    else MIS_UN.lung.nota = 'Per i piedi: 1 piede = 0,3048 m = 12 pollici. Si può scrivere anche 5\'6" nei piedi.';
+    MIS_UN.lung.u = u;
+  }
   function settApplica() {
     var x = settore(); if (x === VOC.set) return false;
-    VOC.set = x; I.boat = SETT_IC[x]; VOC.R = null;
+    VOC.set = x; I.boat = SETT_IC[x]; VOC.R = null; misSettore(x);
     if (x !== 'nautica') { try { VOC.R = vocRegole(x); } catch (e) { VOC.R = null; } } // telefoni molto vecchi (iOS prima del 16.4): restano le parole nautiche
     document.documentElement.setAttribute('data-settore', x);
     if (VOC.R) { vocAvvia(); vocAlbero(document.body); document.title = vocT(document.title); }
@@ -11590,7 +11690,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     ['scadcantiere', 'Scadenze del cantiere', 'mezzi, attrezzature, sicurezza'], ['magazzino', 'Magazzino', 'ricambi e scorte'], ['rifiuti', 'Rifiuti', 'deposito, ritiri e registro'],
     ['misure', 'Misure e unità', 'convertitore, unità e filetti'], ['clienti', 'Clienti da sentire', 'barche ferme, contratti e scadenze dimenticate (solo amministratore)'],
     ['controllo', 'Controllo dei mezzi', 'prima dell’uso: gomme, freni, perdite; i mezzi che non vanno restano fermi (spento di base)'],
-    ['tablet', 'Tablet condiviso con PIN', 'un tablet in officina per tutti: nome, PIN di 4 cifre, si richiude dopo 5 minuti (spento di base)'],
+    ['tablet', 'Tablet condiviso con PIN', 'un tablet condiviso per tutti: nome, PIN di 4 cifre, si richiude dopo 5 minuti (spento di base)'],
     ['deposito', 'Roba del cliente in deposito', 'tender, cuscini, tendalini con foto e riconsegna; il cliente li vede nel portale (spento di base)'],
     ['postogiusto', 'Trova il posto giusto', 'propone i posti liberi dove la barca entra; nel posto si scrive la barca più grande che ci sta (spento di base)'],
     ['qrbarca', 'Etichetta QR sulla barca', 'nella scheda della barca: stampa l’etichetta col QR che apre la sua scheda (spento di base)'],
@@ -11921,6 +12021,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
         '<div class="grid2">' + field(lab('nt-ora', 'Ora dell’avviso'), '<input id="nt-ora" type="time" value="' + esc(c.ora) + '">') + field(lab('nt-chi', 'Le scadenze arrivano a'), '<select id="nt-chi">' + opts([['tutti', 'Tutti i dipendenti'], ['admin', 'Solo amministratori']], c.chi) + '</select>') + '</div>' +
         field(lab('nt-avv', 'Quando avvisare prima della scadenza'), '<select id="nt-avv">' + opts([['settimana', 'Una volta a settimana, e il giorno stesso'], ['tre', 'Il primo giorno, il giorno prima e il giorno stesso'], ['ogni', 'Ogni mattina fino alla scadenza']], c.avvisi) + '</select>') +
         '<div class="grid2">' + field(lab('nt-pre', 'Inizia ad avvisare (giorni prima)'), '<input id="nt-pre" type="text" inputmode="numeric" value="' + esc(String(c.preavviso)) + '">') + field(lab('nt-soglia', 'Ore motore: avvisa quando ne mancano'), '<input id="nt-soglia" type="text" inputmode="numeric" value="' + esc(String(c.sogliaOre)) + '">') + '</div>' +
+        (settore() === 'officina' ? field(lab('nt-km', 'Chilometri: avvisa quando ne mancano'), '<input id="nt-km" type="text" inputmode="numeric" value="' + esc(String(c.sogliaKm != null ? c.sogliaKm : NT_DEF.sogliaKm)) + '">') : '') +
         '<span class="hint" style="margin-top:-6px">Vale per le scadenze senza un anticipo scritto; su ogni scadenza puoi metterne uno diverso.</span>' +
         '<label class="check"><input type="checkbox" id="nt-rip"' + (c.ripetiScadute ? ' checked' : '') + '> Ricorda ogni mattina le scadenze superate, finché non sono fatte</label>' +
         '<label class="check"><input type="checkbox" id="nt-can"' + (c.cantiere ? ' checked' : '') + '> Anche le scadenze del cantiere (mezzi, attrezzature, sicurezza)</label>' +
@@ -11930,8 +12031,8 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     return h;
   }
   async function ntCfgSave() {
-    var g = function (id) { return document.getElementById(id); }, so = parseIntS(g('nt-soglia').value), pr = parseIntS(g('nt-pre').value);
-    var d = { ora: g('nt-ora').value || NT_DEF.ora, chi: g('nt-chi').value, avvisi: g('nt-avv').value, sogliaOre: so != null && so >= 0 ? so : NT_DEF.sogliaOre, preavviso: pr != null && pr >= 0 ? pr : NT_DEF.preavviso, ripetiScadute: g('nt-rip').checked, cantiere: g('nt-can').checked, weekend: g('nt-we').checked, modificato: new Date().toISOString() };
+    var g = function (id) { return document.getElementById(id); }, so = parseIntS(g('nt-soglia').value), pr = parseIntS(g('nt-pre').value), kmI = g('nt-km') ? parseIntS(g('nt-km').value) : null;
+    var d = { ora: g('nt-ora').value || NT_DEF.ora, chi: g('nt-chi').value, avvisi: g('nt-avv').value, sogliaOre: so != null && so >= 0 ? so : NT_DEF.sogliaOre, sogliaKm: kmI != null && kmI >= 0 ? kmI : (S.notifCfg && S.notifCfg.sogliaKm != null ? S.notifCfg.sogliaKm : NT_DEF.sogliaKm), preavviso: pr != null && pr >= 0 ? pr : NT_DEF.preavviso, ripetiScadute: g('nt-rip').checked, cantiere: g('nt-can').checked, weekend: g('nt-we').checked, modificato: new Date().toISOString() };
     var r = S.db.collection('impostazioni').doc('notifiche');
     if (await w(function () { return r.set(Object.assign({}, S.notifCfg || {}, d)); })) toast('Regole delle notifiche salvate');
   }
@@ -11945,7 +12046,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
       ['programma', I.plan, 'ok', 'Programma', 'Chi fa cosa oggi e domani, su quale barca', progOpenCount(todayISO()) ? '<span class="pill acc">' + progOpenCount(todayISO()) + ' oggi</span>' : ''],
       ['pannello', I.chart, '', 'Pannello', 'Ore, tempi dei servizi, cantiere e porto, magazzino: tutto in una pagina', ''],
       ['riepiloghi', I.chart, 'acc', 'Riepiloghi', 'Scadenze, magazzino, porto e rifiuti in numeri e tabelle', ''],
-      ['batterie', I.batt, 'soon', 'Batterie', 'Quante batterie ha ogni barca e quando le avete caricate', battDue().length ? '<span class="pill soon">' + battDue().length + ' da caricare</span>' : ''],
+      ['batterie', I.batt, 'soon', settore() === 'officina' ? 'Batterie dei veicoli' : 'Batterie', settore() === 'officina' ? 'Moto e camper in deposito: quando hai caricato le batterie' : 'Quante batterie ha ogni barca e quando le avete caricate', battDue().length ? '<span class="pill soon">' + battDue().length + ' da caricare</span>' : ''],
       ['giro', I.wind, 'late', 'Giro di controllo', 'Dopo il vento forte: teli, cavalletti e cinghie delle barche a terra', (S.giri || []).some(function (g) { return g.stato === 'aperto'; }) ? '<span class="pill soon">in corso</span>' : ''],
       ['ditte', I.truck, 'acc', 'Ditte esterne', 'Velaio, tappezziere, elettricista…: referente, telefono, email e cosa hanno di vostro', lfList().length ? '<span class="pill soon">' + lfList().length + ' lavori fuori</span>' : ''],
       ['vari', I.updown, 'vio', 'Vari e alaggi', 'Uscite e rientri in acqua programmati', vN ? '<span class="pill vio">' + vN + ' in settimana</span>' : ''],
@@ -11974,12 +12075,13 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
       ['notecolleghi', I.clip, 'acc', 'Note ai colleghi', 'Una nota per un collega, anche su una barca, con «letto»', (ncDaLeggere().length ? '<span class="pill acc">' + ncDaLeggere().length + ' da leggere</span>' : '')],
       ['reperibilita', I.tel, 'vio', 'Reperibilità', 'Chi risponde al telefono nei fine settimana e nei festivi', (repDi(todayISO()) ? '<span class="pill">' + esc(nameOf(repDi(todayISO()).uid)) + '</span>' : '')],
       ['emergenze', I.cross, 'late', 'Emergenze', 'Numeri da chiamare, punto di raccolta e cassetta di primo soccorso', (emKitDaFare().length ? '<span class="pill soon">' + emKitDaFare().length + ' da controllare</span>' : '')],
-      ['backup', I.dl, 'ok', 'Copia dei dati', 'Scarica una copia di tutto o recupera ciò che è stato cancellato', '']
+      S.isOwner ? ['backup', I.dl, 'ok', 'Copia dei dati', 'Scarica una copia di tutto o recupera ciò che è stato cancellato', ''] : null
     ];
-    rows = rows.filter(function (r) { return r && sezOn(r[0]) && (r[0] !== 'richiestecl' || rqcOn()); });
+    var inTab = typeof TAB !== 'undefined' && !!TAB.as; // tablet condiviso dopo il PIN: niente copia dei dati, aspetto o account
+    rows = rows.filter(function (r) { return r && sezOn(r[0]) && (r[0] !== 'richiestecl' || rqcOn()) && !(inTab && (r[0] === 'backup' || r[0] === 'aspetto')); });
     if (!sezOn('porto')) rows.forEach(function (r) { if (r[0] === 'mappa') { r[3] = 'Mappa del cantiere'; r[4] = mapLibera() ? 'La pianta del cantiere in scala' : 'Piazzale e capannone in scala'; r[5] = ''; } });
     var fbRows = window.__NM_FB && window.__NM_FB.altroRows ? window.__NM_FB.altroRows() : [];
-    fbRows.forEach(function (r) { rows.push(['fb:' + r[0], I[r[1]] || I.list, r[2] || '', r[3], r[4], r[5] || '']); });
+    fbRows.forEach(function (r) { if (inTab && (r[0] === 'account' || r[0] === 'utenti' || r[0] === 'cestino')) return; rows.push(['fb:' + r[0], I[r[1]] || I.list, r[2] || '', r[3], r[4], r[5] || '']); });
     return rows;
   }
   // Altro riordinabile: ogni amministratore ha il suo ordine (layout_<uid>.altro), separato da quello del menù del computer
@@ -12046,7 +12148,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
   }
 
   function viewBackup() {
-    if (!S.canWrite) return '<div class="notice" style="margin-top:14px">Copia e ripristino dei dati sono riservati a chi può modificare l’app.</div>';
+    if (!S.isOwner) return '<div class="notice" style="margin-top:14px">Copia e ripristino dei dati sono riservati all’amministratore.</div>';
     var inf = S.bkInfo, c = bkCounts(), h = '';
     var save = S.dl === null
       ? '<p class="cap" style="margin:6px 0 0">Da qui non si possono scaricare file: apri l’app da claude.ai o dall’app Claude.</p>'
@@ -12059,7 +12161,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
       '<p>Ogni domenica notte il servizio salva da solo una copia dei dati dell’azienda, chiusa con una password. Le copie restano 8 settimane: se ti serve, chiedila al gestore del servizio e recuperala qui sotto.</p>' +
       '<p class="cap" style="margin:6px 0 0">' + (au && au.ultima ? 'Ultima copia automatica: ' + esc(fmtWhen(au.ultima)) + (au.voci ? ' · ' + esc(nVoci(au.voci)) : '') : 'Nessuna copia automatica ancora.') + '</p></div>';
 
-    var BK_SEZ = { vari: 'vari', posti: 'porto', operazioni: 'operazioni', opModelli: 'operazioni', barattoli: 'vernice', deposito: 'deposito', verbali: 'verbale' }; // fuori dalla Nautica: le sezioni che non ci sono, se vuote, non si elencano
+    var BK_SEZ = { vari: 'vari', posti: 'porto', operazioni: 'operazioni', opModelli: 'operazioni', barattoli: 'vernice', deposito: 'deposito', verbali: 'verbale', cariche: 'batterie', giri: 'giro', richieste: 'porto' }; // fuori dalla Nautica: le sezioni che non ci sono, se vuote, non si elencano
     var rows = BK_COLL.filter(function (x) { return x[0] !== 'impostazioni' && (c[x[0]] || (BK_OLD.indexOf(x[0]) < 0 && (naut() || !BK_SEZ[x[0]] || sezOn(BK_SEZ[x[0]])))); }).map(function (x) {
       return '<div class="kv-row"><span class="k">' + esc(x[1]) + '</span><span class="v">' + fmtNum(c[x[0]] || 0) + '</span></div>';
     });
@@ -12779,7 +12881,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
   function vistaNome() {
     if (V.tab === 'barche' && V.boatId && boatById(V.boatId)) return 'la barca ' + (boatById(V.boatId).nome || 'senza nome');
     if (V.tab === 'mappa') return M.area === 'porto' ? 'Porto' : 'Mappa del cantiere';
-    return V.tab === 'home' ? 'Home' : TITOLI[V.tab] || V.tab;
+    return V.tab === 'home' ? 'Home' : (V.tab === 'batterie' && settore() === 'officina') ? 'Batterie dei veicoli' : TITOLI[V.tab] || V.tab;
   }
   var HELP_BTN = '<button type="button" class="icon-btn help" data-act="guida" aria-label="Guida all’app">';
   function renderTop() {
@@ -12797,7 +12899,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
         (S.canWrite && S.status === 'ready' && M.area !== 'porto' ? '<button type="button" class="icon-btn" data-act="m-cfg" aria-label="' + (mapLibera() ? 'Planimetria del cantiere' : 'Misure del cantiere') + '">' + I.ruler + '</button>' : '') + '</div>';
       return;
     }
-    var titles = TITOLI;
+    var titles = settore() === 'officina' ? Object.assign({}, TITOLI, { batterie: 'Batterie dei veicoli' }) : TITOLI;
     var late = S.status === 'ready' ? lateCount() : 0;
     var left = V.tab === 'home' ? '<button type="button" class="icon-btn" data-act="tab" data-tab="scadenze" aria-label="Scadenze scadute: ' + late + '">' + I.bell + (late ? '<span class="dot">' + late + '</span>' : '') + '</button>'
       : V.tab === 'inventario' ? '<button type="button" class="icon-btn blue" data-act="tab" data-tab="magazzino" aria-label="Torna al magazzino">' + I.back + '</button>'
@@ -12810,7 +12912,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     if (V.tab === 'home') { var slot = $('#logo-slot'); if (slot) slot.appendChild(LOGO_IMG); }
   }
   function renderTabs() {
-    var items = [['home', 'Home', I.home], ['scheda', 'Scheda lavoro', I.clip], ['lavori', 'Lavorazioni', I.wrench], ['calendario', 'Calendario', I.cal], ['barche', 'Barche', I.boat], ['altro', 'Altro', I.more]];
+    var items = [['home', 'Home', I.home], ['scheda', 'Scheda lavoro', I.clip], ['lavori', 'Lavorazioni', I.wrench], ['calendario', 'Calendario', I.cal], ['barche', S.status === 'ready' ? 'Barche' : 'Elenco', I.boat], ['altro', 'Altro', I.more]]; // prima dell’accesso non si sa ancora il settore: parola neutra
     if (cliMansione() && !S.boats.length) items = items.filter(function (x) { return x[0] !== 'barche'; }); // clienti solo nella mansione: niente schede
     var cur = ALTRO.indexOf(V.tab) >= 0 || V.tab === 'inventario' ? 'altro' : V.tab;
     $('#tabs').innerHTML = '<div class="tabs-inner">' + items.map(function (it) {
@@ -12820,7 +12922,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
   /* menù completo a sinistra, solo su computer e tablet (sul telefono resta nascosto) */
   var SIDE_GRUPPI = [['Officina', ['scheda', 'lavori', 'programma', 'telefonate', 'notecolleghi', 'calendario', 'assenze', 'reperibilita', 'misure']], ['Barche e clienti', ['barche', 'mappa', 'vari', 'scadenze', 'batterie', 'preventivi', 'richiestecl']],
     ['Cantiere', ['operazioni', 'controllo', 'giro', 'scadcantiere', 'emergenze', 'magazzino', 'arrivi', 'chiavi', 'fuoriuso', 'vernice', 'ditte', 'rubrica', 'rifiuti']], ['Amministrazione', ['pannello', 'riepiloghi', 'controllodati', 'ore', 'notifiche', 'categorie', 'aspetto', 'backup', 'segnala']]];
-  var SIDE_NOMI = { officina: { Officina: 'Lavoro', 'Barche e clienti': 'Veicoli e clienti', Cantiere: 'Officina' }, impianti: { Officina: 'Lavoro', 'Barche e clienti': 'Clienti', Cantiere: 'Azienda' } };
+  var SIDE_NOMI = { nautica: { Officina: 'Lavoro' }, officina: { Officina: 'Lavoro', 'Barche e clienti': 'Veicoli e clienti', Cantiere: 'Officina' }, impianti: { Officina: 'Lavoro', 'Barche e clienti': 'Clienti', Cantiere: 'Azienda' } };
   function sideNome(g) { var m = SIDE_NOMI[settore()]; return (m && m[g]) || g; }
   // ordine del menù: ogni amministratore può riordinare gruppi e voci con la matita in alto (si salva con i riquadri, in impostazioni/layout_<uid>)
   function sideGruppi() {
@@ -12882,7 +12984,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     var feat = $('#feat'); if (!feat) return;
     if (V.feat) feat.scrollLeft = V.feat * feat.clientWidth;
     // stile Firma: l'altezza è quella della scheda che si vede, senza vuoto sotto quelle più basse
-    function fit() { var w = feat.children[V.feat || 0]; if (w && w.offsetHeight) feat.style.height = w.offsetHeight + 'px'; }
+    function fit() { var fr = feat.getBoundingClientRect(), h = 0; Array.prototype.forEach.call(feat.children, function (w) { var r = w.getBoundingClientRect(); if (r.left < fr.right - 4 && r.right > fr.left + 4) h = Math.max(h, w.offsetHeight); }); if (h) feat.style.height = h + 'px'; } // su computer si vedono due schede: serve la più alta delle due
     fit(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
     feat.addEventListener('scroll', function () {
       var i = Math.round(feat.scrollLeft / Math.max(1, feat.clientWidth));
@@ -12919,7 +13021,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     if (fid) { try { sel = [ae.selectionStart, ae.selectionEnd]; } catch (e) { sel = null; } }
     var html;
     if (S.status === 'absent') html = '<div class="notice" style="margin-top:14px">I dati del registro si aprono solo da Claude, con il tuo account. Apri il link della pagina da claude.ai o dall’app Claude per vedere e salvare barche, lavori e scadenze.</div>';
-    else if (S.status === 'loading') html = '<div class="notice" style="margin-top:14px">Carico barche, lavori e scadenze…</div>';
+    else if (S.status === 'loading') html = '<div class="notice" style="margin-top:14px">Carico i dati, i lavori e le scadenze…</div>';
     else if (wizOn()) html = viewWizard();
     else html = ({ emergenze: viewEmergenze, reperibilita: viewReperibilita, notecolleghi: viewNoteColleghi, segnala: viewSegnala, rubrica: viewRubrica, richiestecl: viewRichiesteCl, vernice: viewVernice, arrivi: viewArrivi, controllodati: viewControlloDati, telefonate: viewTelefonate, chiavi: viewChiavi, fuoriuso: viewFuoriUso, controllo: viewControllo, programma: viewProgramma, pannello: viewPannello, riepiloghi: viewRiepiloghi, batterie: viewBatterie, mappa: viewMappa, altro: viewAltro, backup: viewBackup, vari: viewVari, magazzino: viewMagazzino, preventivi: viewPreventivi, assenze: viewAssenze, misure: viewMisure, notifiche: viewNotifiche, categorie: viewCategorie, aspetto: viewAspetto, inventario: viewInventario, rifiuti: viewRifiuti, scadcantiere: viewScadCantiere, ore: viewOre, checklist: viewChecklist, operazioni: viewOperazioni, giro: viewGiro, ditte: viewDitte, home: viewHome, scheda: viewScheda, scadenze: viewScadenze, calendario: viewCalendario, lavori: viewLavori, barche: function () { return V.boatId ? viewBoat() : viewBarche(); } })[V.tab]();
     if (TAB.as && S.status === 'ready') html = tabBar() + html;
@@ -13020,13 +13122,14 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
      L'account segnato «tablet» in Utenti e permessi apre «Chi lavora adesso?»: ognuno tocca il suo nome e scrive il suo PIN.
      Poi l'app lavora a nome suo (scheda, cronometro, lavori) con i permessi da dipendente; «Ho finito» o 5 minuti senza tocchi la richiudono. */
   var TAB_MIN = 5, TAB = { as: null, sel: null, pin: '', err: '', sbagli: 0, ferma: 0, t: null, base: null };
+  function tabNome() { return settore() === 'officina' ? 'Tablet officina' : 'Tablet condiviso'; }
   function tabOn() { return S.status === 'ready' && sezOn('tablet') && !!(window.__NM_FB && __NM_FB.tablet && __NM_FB.tablet.si()); }
   function tabBar() {
     return '<div class="tb-bar"><span class="av av-i">' + esc((nameOf(TAB.as) || '?').charAt(0).toUpperCase()) + '</span><span class="t"><b>Stai lavorando come ' + esc(nameOf(TAB.as)) + '</b><small>Tablet condiviso · si richiude da solo dopo ' + TAB_MIN + ' minuti senza tocchi</small></span>' +
       '<button type="button" class="btn" data-act="tb-fine">Ho finito</button></div>';
   }
   function tabHtml() {
-    var h = '<div class="tb-sub" style="margin:0;text-align:left;font-weight:600">' + esc(((S.aspetto && !S.aspetto._del && S.aspetto.nome) || 'Tablet officina') + ' · Tablet officina') + '</div>';
+    var h = '<div class="tb-sub" style="margin:0;text-align:left;font-weight:600">' + esc(((S.aspetto && !S.aspetto._del && S.aspetto.nome) || tabNome()) + ' · ' + tabNome()) + '</div>';
     if (!TAB.sel) {
       var ps = __NM_FB.tablet.persone().sort(function (a, b) { return a.nome.localeCompare(b.nome, 'it'); });
       h += '<h1>Chi lavora adesso?</h1><p class="tb-sub">Tocca il tuo nome e scrivi il tuo PIN</p>';
@@ -13367,7 +13470,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
       'D|L’amministratore approva o rifiuta e lo vedi in Home. Puoi cancellare una tua richiesta finché non è decisa.',
       'A|Le richieste da approvare compaiono qui e in Home: approva o rifiuta con un tocco.'] },
     richiestecl: { t: 'Richieste dei clienti', p: 'Vari chiesti e problemi segnalati dai clienti dal portale.', li: [
-      'Il cliente, dal suo portale, chiede il varo per un giorno o segnala un problema (anche con fino a 3 foto).',
+      'Il cliente, dal suo portale, chiede il varo per un giorno o segnala un problema (anche con un massimo di 3 foto).',
       'Le richieste nuove compaiono in Home e qui. Aprendola il cliente vede «Ricevuta».',
       'Scrivi la risposta e scegli l’esito: Ricevuta, Confermata o Non possibile. Il cliente vede risposta e stato nel portale.',
       'Confermando un varo puoi metterlo direttamente in Vari e alaggi, col giorno chiesto.'] },
@@ -13388,7 +13491,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
       'Dalla Lista della spesa del magazzino, «Segna ordinato» mette in arrivo tutti gli articoli di quel fornitore.',
       'In fondo: quanti giorni ci mette davvero ogni fornitore e quante consegne arrivano dopo il giorno promesso.'] },
     controllodati: { t: 'Controllo dei dati', p: 'Le cose lasciate incomplete, da sistemare a fine mese.', li: [
-      'Barche senza misure o senza proprietario, mansioni senza barca o con il tempo da segnare, lavori chiusi senza ore, scadenze a ore su barche senza ore motore, posti al porto senza contratto.',
+      'Barche senza misure o senza proprietario, mansioni senza barca o con il tempo da segnare, lavori chiusi senza ore, scadenze a ore su barche senza ore motore, scadenze a km su veicoli senza chilometri, posti al porto senza contratto.',
       'Tocca una riga per aprire la barca o il lavoro e completarlo.',
       'Negli ultimi giorni del mese l’avviso compare anche in Home.'] },
     vernice: { t: 'Vernice per le carene', p: 'Quanta antivegetativa serve e quanta ordinarne.', li: [
@@ -13412,7 +13515,8 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
       'Avvii un servizio su una barca; chi ci lavora segna il suo tempo, poi lo completi.',
       'Dopo qualche servizio il tempo stimato si aggiorna da solo con la media dei tempi veri.'] },
     scadenze: { t: 'Scadenze', p: 'Tagliandi, antivegetativa, assicurazioni, contratti e dotazioni di sicurezza delle barche.', li: [
-      'Una scadenza può essere a data, a ore motore o tutte e due, e può ripetersi.',
+      'Una scadenza può essere a data, a ore motore (a chilometri, in Officina) o tutte e due, e può ripetersi.',
+      settore() === 'impianti' ? 'La «Prova luci di emergenza» è nell’elenco dei tipi: quando farla (di solito ogni mese e un controllo dell’autonomia ogni anno) dipende dal vostro impianto, per esempio se ha il controllo automatico delle lampade (norma CEI EN 50172). Scegli tu la ripetizione.' : '',
       'In alto scegli come vederle: «Per data» (scadute, entro 30 giorni, più avanti), «Per cliente» o «Per articolo» (tagliando, estintori, zattera…). Dall’elenco sotto prendi un solo cliente o articolo, oppure lascia «Tutti» per vederle raggruppate.',
       'La barra «Cerca nelle note» in alto trova le scadenze, aperte e completate, che hanno quel testo nelle note (es. «Sn»): maiuscole e minuscole contano uguale. Svuotala per tornare all’elenco.',
       'Quando la segni fatta passa da sola alla prossima; puoi registrarla anche tra i lavori fatti.',
@@ -13459,7 +13563,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
       'A|«Tutte le foto in un file» prepara un file .zip con le foto divise per barca (oltre 150 MB in più parti): tocca «Salva» su ogni parte.',
       'A|Una volta a settimana l’app toglie da sola le voci cancellate da più di 60 giorni, che non si possono più recuperare dal cestino: non cambia niente di quello che vedete.'] },
     inventario: { rif: 'magazzino' },
-    account: { t: 'Account e permessi', p: 'Ognuno entra con la sua email e password; l’unico account condiviso può essere quello del tablet dell’officina, se acceso.', li: [
+    account: { t: 'Account e permessi', p: 'Ognuno entra con la sua email e password; l’unico account condiviso può essere quello del tablet condiviso, se acceso.', li: [
       '«Il mio account» (in fondo ad Altro) serve per cambiare la password o uscire.',
       'Ogni azienda ha un suo codice di 8 lettere e numeri (per esempio K7P4-M2QX). Per far entrare un collega o un cliente mandagli il link dell’app e il codice: alla registrazione sceglie «Entro nella mia azienda», scrive il codice, poi aspetta di essere approvato.',
       'A|Il codice lo trovi in Altro › Utenti e permessi, con i tasti «Copia» e «Cambia codice». Se finisce in mani sbagliate cambialo: il vecchio non vale più per le nuove registrazioni, chi è già dentro resta dentro.',
@@ -13505,12 +13609,23 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     [', vari e alaggi, cariche delle batterie, scadenze fatte, servizi, preventivi, giri dopo il vento e lavori dati fuori', ', scadenze fatte, preventivi e lavori dati fuori'],
     ['senza lavori né vari da 12 mesi, contratti del posto scaduti,', 'senza lavori da 12 mesi,'], ['Barche senza misure o senza proprietario', 'Barche senza proprietario'], [', posti al porto senza contratto.', '.'],
     ['(porto, rifiuti, batterie…)', '(rifiuti, preventivi, magazzino…)'], ['(preventivi, servizi, scadenze del cantiere e giro di controllo anche', '(preventivi e scadenze del cantiere anche'],
-    [', servizio, varo, programma', ', programma']];
+    [', servizio, varo, programma', ', programma'], [', piedi, pollici, miglia nautiche)', ', piedi, pollici)'],
+    ['Compaiono anche il cronometro acceso, i lavori dati fuori in ritardo e, dopo il vento forte, il giro di controllo delle barche a terra.', 'Compaiono anche il cronometro acceso e i lavori dati fuori in ritardo.'],
+    [' Le barre del porto hanno il loro binario grigio: si vede quanto manca al pieno.', ''], ['Magazzino da riordinare e batterie da caricare.', 'Magazzino da riordinare.']];
   // Impianti: la mappa ha solo i mezzi (le righe sui clienti da sistemare si tolgono o si riscrivono)
   var GUIDA_IMP = [['con le barche disegnate con le loro misure', 'con i vostri mezzi disegnati con le loro misure'], ['Trascina una barca dove si trova davvero', 'Trascina un mezzo dove si trova davvero'],
     ['L’app segnala barche sovrapposte', 'L’app segnala mezzi sovrapposti'], ['Puoi mettere anche mezzi e carrelli', null], ['«barca di prova»', null], ['L’elenco «Da posizionare»', null],
     ['puoi già sistemare le barche', 'puoi già sistemare i mezzi'], ['nasconde o mostra la planimetria sotto le barche', 'nasconde o mostra la planimetria sotto i mezzi'], ['l’elenco delle barche già sistemate', null]];
+  // frasi della guida che parlano di un solo settore: ognuno legge le sue (la voce non scritta resta com'è)
+  var GUIDA_SETT = [
+    ['fatte nel mese), i lavori fatti negli ultimi 6 mesi con la riga tratteggiata della media e, in Officina, i veicoli per stato, in Impianti i clienti divisi in tre (con lavori aperti, con scadenze vicine, gli altri).',
+      { nautica: 'fatte nel mese) e i lavori fatti negli ultimi 6 mesi con la riga tratteggiata della media.', officina: 'fatte nel mese), i lavori fatti negli ultimi 6 mesi con la riga tratteggiata della media e i veicoli per stato.', impianti: 'fatte nel mese), i lavori fatti negli ultimi 6 mesi con la riga tratteggiata della media e i clienti divisi in tre (con lavori aperti, con scadenze vicine, gli altri).' }],
+    ['In Officina, in Scadenze in arrivo ci sono anche le revisioni dei prossimi 6 mesi e i veicoli per tipo; in Impianti i clienti con lavori aperti e i clienti per tipo.',
+      { nautica: null, officina: 'In Scadenze in arrivo ci sono anche le revisioni dei prossimi 6 mesi e i veicoli per tipo.', impianti: 'In Scadenze in arrivo ci sono anche i clienti con lavori aperti e i clienti per tipo.' }],
+    ['diviso in Officina, Barche e clienti, Cantiere e Amministrazione', { nautica: 'diviso in Lavoro, Barche e clienti, Cantiere e Amministrazione' }]
+  ];
   function guidaSett(s) {
+    if (s != null) for (var gs = 0; gs < GUIDA_SETT.length; gs++) if (s.indexOf(GUIDA_SETT[gs][0]) >= 0) { var rs = GUIDA_SETT[gs][1][settore()]; if (rs === null) return null; if (rs !== undefined) s = s.split(GUIDA_SETT[gs][0]).join(rs); }
     if (s == null || naut()) return s;
     if (GUIDA_VIA.some(function (x) { return s.indexOf(x) >= 0; })) return null;
     if (s.indexOf('nasconde o mostra la planimetria sotto') >= 0) s += ' Con «Capannone», sopra la mappa, tocchi due angoli opposti del capannone: da lì ogni ' + (settore() === 'impianti' ? 'mezzo' : 'veicolo') + ' dice se è nel capannone o nel piazzale.';
@@ -13521,7 +13636,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
   function guidaBody(k) {
     var g = GUIDA[k], adm = !!S.isOwner;
     var lib = mapLibera(); // N| solo con il capannone di Nautica Mare, L| solo con la planimetria
-    var li = g.li.filter(function (s) { var k = s.slice(0, 2); return k === 'A|' ? adm : k === 'D|' ? !adm : k === 'N|' ? !lib : k === 'L|' ? lib : true; }).map(guidaSett).filter(function (s) { return s != null; }).map(function (s) { return '<li>' + esc(s.replace(/^[ADNL]\|/, '')) + '</li>'; }).join('');
+    var li = g.li.filter(Boolean).filter(function (s) { var k = s.slice(0, 2); return k === 'A|' ? adm : k === 'D|' ? !adm : k === 'N|' ? !lib : k === 'L|' ? lib : true; }).map(guidaSett).filter(function (s) { return s != null; }).map(function (s) { return '<li>' + esc(s.replace(/^[ADNL]\|/, '')) + '</li>'; }).join('');
     var gp = guidaSett(lib && g.pL ? g.pL : g.p);
     return (gp ? '<p class="gd-p">' + esc(gp) + '</p>' : '') + '<ul class="gd-list">' + li + '</ul>' +
       '<div class="lbl">Altre sezioni</div><div class="group">' + GUIDA_ORD.filter(function (x) { return x !== k && (x !== 'aspetto' || adm) && sezOn(x); }).map(function (x) {
@@ -13661,7 +13776,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     SHEET.foto = (o.foto || []).slice();
     var del = o.onDelete ? '<div class="danger-zone"><button type="button" class="btn danger-ghost" data-act="ask-del" id="ask-del">' + esc(o.deleteLabel || 'Elimina') + '</button>' +
       '<div id="del-confirm" hidden><p>' + esc(o.deleteText || 'Vuoi eliminarlo definitivamente?') + '</p>' + (window.GT ? '<div data-gt-slide="Scorri per eliminare" data-gt-danger="1" data-gt-ev="del"></div><div class="acts"><button type="button" class="btn sec" data-act="cancel-del">Annulla</button></div>' : '<div class="acts"><button type="button" class="btn sec" data-act="cancel-del">Annulla</button><button type="button" class="btn danger" data-act="do-del">Elimina definitivamente</button></div>') + '</div></div>' : '';
-    var head = '<div class="sheet-head"><button type="button" class="link" data-act="close-sheet">' + (o.menu ? 'Chiudi' : 'Annulla') + '</button><h3>' + esc(o.title) + '</h3>' +
+    var head = '<div class="sheet-head"><button type="button" class="link" data-act="close-sheet">' + (o.menu ? 'Chiudi' : (o.closeLabel || 'Annulla')) + '</button><h3>' + esc(o.title) + '</h3>' +
       (o.menu || (o.slide && window.GT) ? '<span style="width:52px"></span>' : '<button type="submit" class="link save" id="sheet-save">' + esc(o.submitLabel || 'Salva') + '</button>') + '</div>';
     $('#sheet-root').innerHTML = '<div class="sheet-wrap" id="sheet-wrap"><form class="sheet" id="sheet-form" autocomplete="off">' + head +
       '<div class="sheet-body">' + dettaBar(o) + o.body + '<p class="form-err" id="form-err" hidden></p>' + (o.slide && window.GT ? '<div data-gt-slide="' + esc(o.slide) + '"' + (o.slideDanger ? ' data-gt-danger="1"' : '') + ' data-gt-ev="submit"></div>' : '') + del + '</div></form></div>';
@@ -13736,7 +13851,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
       (hit ? '<button type="button" data-act="' + esc(hit.getAttribute('data-act')) + '" data-id="' + esc(hit.getAttribute('data-id')) + '"><span class="ic-circle">' + I.wrench + '</span><span class="main"><span class="title">Modifica</span><span class="sub">Apre la scheda per cambiarla</span></span></button>' : '') + '</div>' });
   }
   function sheetSnap(form) { return Array.prototype.map.call(form.querySelectorAll('input,select,textarea'), function (el) { return el.type === 'checkbox' || el.type === 'radio' ? (el.checked ? 1 : 0) : el.value; }).join('|'); }
-  function formErr(msg) { var p = $('#form-err'); p.textContent = msg; p.hidden = false; }
+  function formErr(msg) { var p = $('#form-err'); p.textContent = msg; p.hidden = false; try { p.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { } } // il messaggio sta in fondo al modulo: lo porta in vista
   function val(form, id) { var el = form.querySelector('#' + id); return el ? String(el.value).trim() : ''; }
   function field(label, input, hint) { return '<div class="field">' + label + input + (hint ? '<span class="hint">' + esc(hint) + '</span>' : '') + '</div>'; }
   function lab(id, t) { return '<label for="' + id + '">' + esc(t) + '</label>'; }
@@ -14612,6 +14727,11 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     return true;
   }
 
+  async function bumpKm(boatId, km) { // i km del veicolo salgono solo se il nuovo numero è più alto
+    var b = boatById(boatId);
+    if (!b || km == null || (kmNum(b.km) != null && km <= kmNum(b.km))) return true;
+    return w(function () { return S.db.collection('barche').doc(boatId).update({ km: km, modificato: new Date().toISOString() }); });
+  }
   async function bumpOre(boatId, ore) {
     var b = boatById(boatId);
     if (!b || ore == null || (num(b.oreMotore) != null && ore <= b.oreMotore)) return true;
@@ -14643,6 +14763,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
       '<div class="grid2">' + field(lab('f-oreStima', 'Tempo stimato (ore)'), inp('f-oreStima', num(l.oreStima) != null ? String(l.oreStima).replace('.', ',') : '', 'type="text" inputmode="decimal" placeholder="es. 3"') + '<span class="hint" id="f-stimaHint" hidden></span>') + field(lab('f-oreLavoro', 'Ore di manodopera'), inp('f-oreLavoro', num(l.oreLavoro) != null ? String(l.oreLavoro).replace('.', ',') : '', 'type="text" inputmode="decimal"')) + '</div>' +
       '<div class="grid2">' + field(lab('f-importo', 'Importo (€)'), inp('f-importo', num(l.importo) != null ? String(l.importo).replace('.', ',') : '', 'type="text" inputmode="decimal" placeholder="es. 540,00"')) + '</div>' +
       field(lab('f-oreMotoreL', 'Ore motore al momento del lavoro'), inp('f-oreMotoreL', l.oreMotore, 'type="text" inputmode="numeric"'), 'Se sono più di quelle in scheda, la scheda si aggiorna.') +
+      (settore() === 'officina' ? field(lab('f-kmL', 'Chilometri del veicolo'), inp('f-kmL', l.km, 'type="text" inputmode="numeric" placeholder="i km sul contachilometri"'), 'Se sono più di quelli in scheda, la scheda si aggiorna: servono alle scadenze a chilometri.') : '') +
       rcBlock(l.ricambi) + photoBlock(l.foto);
     openSheet({
       detta: DT_ES.lavorazione, bozza: isNew ? 'lav:' + (presetBoat || '') : '', title: isNew ? 'Nuova lavorazione' : 'Modifica lavorazione', body: body, deleteLabel: 'Elimina lavorazione', foto: l.foto,
@@ -14684,7 +14805,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
         var data = {
           barcaId: val(f, 'f-barca'), titolo: val(f, 'f-titolo'), data: val(f, 'f-statoL') === 'fatto' ? val(f, 'f-data') || todayISO() : '', stato: val(f, 'f-statoL'),
           categoria: val(f, 'f-categoria'), descr: val(f, 'f-descr'), oreStima: parseDec(val(f, 'f-oreStima')), oreLavoro: parseDec(val(f, 'f-oreLavoro')),
-          importo: parseDec(val(f, 'f-importo')), oreMotore: parseIntS(val(f, 'f-oreMotoreL')), ricambi: rcRead(f), foto: SHEET.foto.slice(), modificato: new Date().toISOString()
+          importo: parseDec(val(f, 'f-importo')), oreMotore: parseIntS(val(f, 'f-oreMotoreL')), km: f.querySelector('#f-kmL') ? kmNum(val(f, 'f-kmL')) : (l.km == null ? null : l.km), ricambi: rcRead(f), foto: SHEET.foto.slice(), modificato: new Date().toISOString()
         };
         if (!data.barcaId) { formErr('Scegli la barca.'); return false; }
         if (!data.titolo) { formErr('Scrivi che lavorazione è.'); return false; }
@@ -14698,7 +14819,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
         var lid = null;
         if (isNew) { data.creato = data.modificato; var ref = S.db.collection('lavori').doc(); lid = ref.id; ok = await w(function () { return ref.set(data); }); }
         else { lid = l.id; var r2 = S.db.collection('lavori').doc(l.id); ok = await w(function () { return r2.update(data); }); if (ok) await syncProg(Object.assign({ id: l.id }, data)); }
-        if (ok) { await bumpOre(data.barcaId, data.oreMotore); toast(isNew ? 'Lavorazione aggiunta' : 'Lavorazione salvata'); if (!isNew && data.stato === 'fatto' && l.stato !== 'fatto' && l.scadId) { var sR2 = await slFatto(Object.assign({}, l, data), data.data, data.oreMotore); if (sR2) toast('Lavorazione salvata: la scadenza riparte'); } if (data.stato === 'fatto') rifSuggest(data, lid, isNew ? [] : l.ricambi, isNew || l.stato !== 'fatto'); }
+        if (ok) { await bumpOre(data.barcaId, data.oreMotore); await bumpKm(data.barcaId, data.km); toast(isNew ? 'Lavorazione aggiunta' : 'Lavorazione salvata'); if (!isNew && data.stato === 'fatto' && l.stato !== 'fatto' && l.scadId) { var sR2 = await slFatto(Object.assign({}, l, data), data.data, data.oreMotore, data.km); if (sR2) toast('Lavorazione salvata: la scadenza riparte'); } if (data.stato === 'fatto') rifSuggest(data, lid, isNew ? [] : l.ricambi, isNew || l.stato !== 'fatto'); }
         return ok;
       }
     });
@@ -14720,6 +14841,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
       field(lab('f-modS', 'Modello dell’articolo'), inp('f-modS', s.modello, 'type="text" list="mod-scad" maxlength="80" placeholder="es. Yamaha F150, zattera Eurovinil 6 posti"'), 'Il modello di quello che va revisionato: motore, zattera, estintore… Serve per raggruppare le scadenze per modello.') +
       '<div class="grid2">' + field(lab('f-dataS', 'Entro il'), inp('f-dataS', s.data, 'type="date"')) + field(lab('f-oreS', 'Oppure a ore motore'), inp('f-oreS', s.oreScadenza, 'type="text" inputmode="numeric" placeholder="es. 500"')) + '</div>' +
       '<span class="hint" id="hint-ore" style="margin-top:-8px"></span>' +
+      (settore() === 'officina' ? '<div id="km-blocco"><div class="grid2">' + field(lab('f-kmS', 'Oppure a chilometri'), inp('f-kmS', s.kmScadenza, 'type="text" inputmode="numeric" placeholder="es. 120000"')) + field(lab('f-ricK', 'Si ripete ogni (km)'), inp('f-ricK', s.ricorrenzaKm, 'type="text" inputmode="numeric" placeholder="es. 15000"')) + '</div><span class="hint" id="hint-km" style="margin-top:-8px"></span></div>' : '') +
       '<div class="grid2">' + field(lab('f-ricM', 'Si ripete ogni (mesi)'), inp('f-ricM', s.ricorrenzaMesi, 'type="text" inputmode="numeric" placeholder="es. 12"')) + field(lab('f-ricO', 'Si ripete ogni (ore)'), inp('f-ricO', s.ricorrenzaOre, 'type="text" inputmode="numeric" placeholder="es. 100"')) + '</div>' +
       field(lab('f-preS', 'Avvisami prima (giorni)'), inp('f-preS', num(s.preavviso) != null ? String(s.preavviso) : '', 'type="text" inputmode="numeric" placeholder="30"'), 'Notifica sul telefono: se lo lasci vuoto vale l’anticipo scelto in Altro › Notifiche (di solito 30 giorni).') +
       field(lab('f-noteS', 'Note'), '<textarea id="f-noteS" placeholder="es. kit tagliando già ordinato">' + esc(s.note || '') + '</textarea>') +
@@ -14729,17 +14851,24 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
       deleteText: 'Elimini “' + (s.tipo || 'questa scadenza') + '”. Non si può annullare.',
       item: s, onDelete: isNew ? null : async function () { if (await delSeq([S.db.collection('scadenze').doc(s.id)])) { closeSheet(); toast('Scadenza eliminata'); } },
       onOpen: function (f) {
-        function upd() { var b = boatById(val(f, 'f-barca')); $('#hint-ore').textContent = b && num(b.oreMotore) != null ? 'Ore motore attuali di ' + (b.nome || 'questa barca') + ': ' + fmtOre(b.oreMotore) : ''; }
+        function upd() {
+          var b = boatById(val(f, 'f-barca')); $('#hint-ore').textContent = b && num(b.oreMotore) != null ? 'Ore motore attuali di ' + (b.nome || 'questa barca') + ': ' + fmtOre(b.oreMotore) : '';
+          if (settore() === 'officina') { // chilometri per auto, moto, camper e furgone; ore per le macchine agricole; «Altro» tutti e due
+            var agr = b && b.tipo === 'Macchina agricola', altro = !b || b.tipo === 'Altro' || !b.tipo, kb = $('#km-blocco'), hk = $('#hint-km');
+            if (kb) kb.hidden = agr && !altro; if (hk) hk.textContent = b && kmNum(b.km) != null ? 'Chilometri attuali di ' + (b.nome || 'questo veicolo') + ': ' + fmtNum(kmNum(b.km)) + ' km' : (b ? 'Scrivi i chilometri del veicolo nella sua scheda: senza, «quanto manca» non si calcola.' : '');
+            var ob = f.querySelector('#f-oreS'), rb = f.querySelector('#f-ricO'), hide = !agr && !altro; [ob, rb].forEach(function (el) { var w2 = el && el.closest('.field, label, div'); if (w2) w2.hidden = hide; });
+          }
+        }
         f.querySelector('#f-barca').addEventListener('change', upd); upd();
       },
       onSubmit: async function (f) {
         var data = {
           barcaId: val(f, 'f-barca'), tipo: val(f, 'f-tipoS'), modello: val(f, 'f-modS'), data: val(f, 'f-dataS') || null, oreScadenza: parseIntS(val(f, 'f-oreS')),
-          ricorrenzaMesi: parseIntS(val(f, 'f-ricM')), ricorrenzaOre: parseIntS(val(f, 'f-ricO')), note: val(f, 'f-noteS'), preavviso: parseIntS(val(f, 'f-preS')), modificato: new Date().toISOString()
+          ricorrenzaMesi: parseIntS(val(f, 'f-ricM')), ricorrenzaOre: parseIntS(val(f, 'f-ricO')), kmScadenza: f.querySelector('#f-kmS') ? parseIntS(val(f, 'f-kmS')) : null, ricorrenzaKm: f.querySelector('#f-ricK') ? parseIntS(val(f, 'f-ricK')) : null, note: val(f, 'f-noteS'), preavviso: parseIntS(val(f, 'f-preS')), modificato: new Date().toISOString()
         };
         if (!data.barcaId) { formErr('Scegli la barca.'); return false; }
         if (!data.tipo) { formErr('Scrivi che scadenza è.'); return false; }
-        if (!data.data && data.oreScadenza == null) { formErr('Indica una data oppure le ore motore della scadenza.'); return false; }
+        if (!data.data && data.oreScadenza == null && data.kmScadenza == null) { formErr(settore() === 'officina' ? 'Indica una data, i chilometri o le ore della scadenza.' : 'Indica una data oppure le ore motore della scadenza.'); return false; }
         var ok;
         if (isNew) { data.fatta = false; data.creato = data.modificato; var ref = S.db.collection('scadenze').doc(); ok = await w(function () { return ref.set(data); }); }
         else {
@@ -14755,17 +14884,19 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
 
   function doneScadSheet(s) {
     var b = boatById(s.barcaId), hasMotor = b && b.motoreTipo !== 'Nessuno';
-    var ricM = num(s.ricorrenzaMesi), ricO = num(s.ricorrenzaOre), rec = !!(ricM || ricO);
+    var ricM = num(s.ricorrenzaMesi), ricO = num(s.ricorrenzaOre), ricK = num(s.ricorrenzaKm), rec = !!(ricM || ricO || ricK), conKm = settore() === 'officina' && !!b;
     var body =
       '<p class="context">' + esc(s.tipo || 'Scadenza') + ' · ' + esc(boatLabel(b)) + '</p>' +
       '<div class="grid2">' + field(lab('f-dataF', 'Fatta il'), inp('f-dataF', todayISO(), 'type="date"')) +
       (hasMotor ? field(lab('f-oreF', 'Ore motore adesso'), inp('f-oreF', b.oreMotore, 'type="text" inputmode="numeric"')) : '<span></span>') + '</div>' +
+      (conKm ? field(lab('f-kmF', 'Chilometri adesso'), inp('f-kmF', b.km, 'type="text" inputmode="numeric" placeholder="i km del veicolo"'), 'Servono per la prossima scadenza a chilometri e restano nella scheda del veicolo.') : '') +
       '<div class="preview" id="next-prev"></div>' +
       '<label class="check"><input type="checkbox" id="f-reg" checked> Registra anche tra i lavori fatti</label>' +
       field(lab('f-impF', 'Importo (€)'), inp('f-impF', '', 'type="text" inputmode="decimal" placeholder="facoltativo"'));
     function nextVals(f) {
       var dF = val(f, 'f-dataF') || todayISO(), oreF = hasMotor ? parseIntS(val(f, 'f-oreF')) : null;
-      return { dF: dF, oreF: oreF, data: ricM ? addMonths(dF, ricM) : null, ore: ricO ? ((oreF != null ? oreF : num(s.oreScadenza) || 0) + ricO) : null };
+      var kmF = conKm ? kmNum(val(f, 'f-kmF')) : null;
+      return { dF: dF, oreF: oreF, kmF: kmF, data: ricM ? addMonths(dF, ricM) : null, ore: ricO ? ((oreF != null ? oreF : num(s.oreScadenza) || 0) + ricO) : null, km: ricK ? ((kmF != null ? kmF : num(s.kmScadenza) || 0) + ricK) : null };
     }
     openSheet({
       title: 'Segna come fatta', submitLabel: 'Conferma', slide: 'Scorri per segnare come fatta', body: body,
@@ -14773,16 +14904,17 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
         function upd() {
           var n = nextVals(f), p = $('#next-prev');
           if (!rec) { p.textContent = 'Non si ripete: passa tra le scadenze completate.'; return; }
-          var parts = []; if (n.data) parts.push(fmtDate(n.data)); if (n.ore != null) parts.push(fmtOre(n.ore));
+          var parts = []; if (n.data) parts.push(fmtDate(n.data)); if (n.ore != null) parts.push(fmtOre(n.ore)); if (n.km != null) parts.push(fmtNum(n.km) + ' km');
           p.innerHTML = 'Prossima scadenza: <b>' + esc(parts.join(' oppure a ')) + '</b>';
         }
         f.addEventListener('input', upd); f.addEventListener('change', upd); upd();
       },
       onSubmit: async function (f) {
         var n = nextVals(f), ref = S.db.collection('scadenze').doc(s.id);
-        var upd = rec ? { data: n.data, oreScadenza: n.ore, ultimaEsecuzione: n.dF, modificato: new Date().toISOString() } : { fatta: true, fattaIl: n.dF, modificato: new Date().toISOString() };
+        var upd = rec ? { data: n.data, oreScadenza: n.ore, kmScadenza: n.km, ultimaEsecuzione: n.dF, modificato: new Date().toISOString() } : { fatta: true, fattaIl: n.dF, modificato: new Date().toISOString() };
         if (!(await w(function () { return ref.update(upd); }))) return false;
         if (b && n.oreF != null) await bumpOre(b.id, n.oreF);
+        if (b && n.kmF != null && (kmNum(b.km) == null || n.kmF > kmNum(b.km))) await w(function () { return S.db.collection('barche').doc(b.id).update({ km: n.kmF, modificato: new Date().toISOString() }); }); // i km del veicolo restano aggiornati
         var lrefU = null;
         if ($('#f-reg') && $('#f-reg').checked && !slOpenLav(s.id)) {
           var lref = S.db.collection('lavori').doc(), now = new Date().toISOString(); lrefU = lref;
@@ -14790,7 +14922,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
           await w(function () { return lref.set(ld); });
         }
         var slL = slOpenLav(s.id); if (slL) { var rsl = S.db.collection('lavori').doc(slL.id); await w(function () { return rsl.update({ stato: 'fatto', data: n.dF, oreMotore: n.oreF, modificato: new Date().toISOString() }); }); }
-        var sPrima = { data: s.data || null, oreScadenza: s.oreScadenza == null ? null : s.oreScadenza, ultimaEsecuzione: s.ultimaEsecuzione || '', fatta: !!s.fatta, fattaIl: s.fattaIl || '', modificato: new Date().toISOString() };
+        var sPrima = { data: s.data || null, oreScadenza: s.oreScadenza == null ? null : s.oreScadenza, kmScadenza: s.kmScadenza == null ? null : s.kmScadenza, ultimaEsecuzione: s.ultimaEsecuzione || '', fatta: !!s.fatta, fattaIl: s.fattaIl || '', modificato: new Date().toISOString() };
         undoToast(rec ? 'Fatto: scadenza rinnovata' : 'Fatto', async function () { await ref.update(sPrima); if (lrefU) await lrefU.delete(); if (slL) await S.db.collection('lavori').doc(slL.id).update({ stato: slL.stato, data: slL.data || '' }); });
         return true;
       }
@@ -15240,7 +15372,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
       (barOn() ? barAvviso(m.id) : '') +
       field(lab('f-mvq', 'Quantità (' + (m.um || 'pz') + ')'), inp('f-mvq', '1', 'type="text" inputmode="decimal" required')) +
       (depOn() ? '<div class="grid2">' + depSel('f-mvd', V.movDep || depMain(), 'Deposito') + '<div id="f-mvaW"' + (tipo === 'sposta' ? '' : ' hidden') + '>' + depSel('f-mva', depList()[1] || depMain(), 'Verso') + '</div></div>' : '') +
-      '<div id="f-mvbW"' + (tipo !== 'scarico' ? ' hidden' : '') + '>' + field(lab('f-barca', 'Per quale barca (facoltativo)'), '<select id="f-barca"><option value="">Nessuna, uso di cantiere</option>' + boats.map(function (b) { return '<option value="' + esc(b.id) + '">' + esc(boatLabel(b)) + '</option>'; }).join('') + '</select>', 'Se scegli la barca, il pezzo entra nel suo storico ricambi.') + (consOn() ? '<div id="f-mvrW">' + field(lab('f-mvr', 'Reparto (se è materiale di consumo)'), inp('f-mvr', '', 'list="f-mvrl" placeholder="Cantiere" autocomplete="off"') + '<datalist id="f-mvrl">' + consReparti().map(function (r) { return '<option value="' + esc(r) + '">'; }).join('') + '</datalist>') + '</div>' : '') + '</div>' +
+      '<div id="f-mvbW"' + (tipo !== 'scarico' ? ' hidden' : '') + '>' + field(lab('f-barca', 'Per quale barca (facoltativo)'), '<select id="f-barca"><option value="">Nessuna, uso di cantiere</option>' + boats.map(function (b) { return '<option value="' + esc(b.id) + '">' + esc(boatLabel(b)) + '</option>'; }).join('') + '</select>', 'Se scegli la barca, il pezzo entra nel suo storico ricambi.') + (consOn() ? '<div id="f-mvrW">' + field(lab('f-mvr', 'Reparto (se è materiale di consumo)'), inp('f-mvr', '', 'list="f-mvrl" placeholder="' + esc(consReparti()[0]) + '" autocomplete="off"') + '<datalist id="f-mvrl">' + consReparti().map(function (r) { return '<option value="' + esc(r) + '">'; }).join('') + '</datalist>') + '</div>' : '') + '</div>' +
       '<button type="button" class="btn sec" data-act="mv-next" style="width:100%;margin-top:6px">' + I.camera + 'Salva e inquadra il prossimo</button>' +
       '<button type="button" class="link" data-act="mv-open" data-id="' + esc(m.id) + '" style="margin-top:12px">Apri la scheda dell’articolo</button>';
     openSheet({ title: m.nome, body: body, submitLabel: 'Salva', onSubmit: function (f) { return movSave(f, m); } });
@@ -15253,7 +15385,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     var data = { articoloId: m.id, qta: tipo === 'scarico' ? -q : q, tipo: tipo, data: todayISO(), utente: S.myId || '', creato: now, creatoDa: S.myId || '' };
     if (b) { data.barcaId = b.id; if (num(b.oreMotore) != null) data.oreMotore = num(b.oreMotore); }
     if (depOn()) { var dp = val(f, 'f-mvd'); if (dp && dp !== depMain()) data.dep = dp; V.movDep = dp; }
-    if (consOn() && tipo === 'scarico' && !b) data.reparto = val(f, 'f-mvr') || 'Cantiere';
+    if (consOn() && tipo === 'scarico' && !b) data.reparto = val(f, 'f-mvr') || consReparti()[0];
     if (tipo === 'sposta') {
       var da = val(f, 'f-mvd') || depMain(), a2 = val(f, 'f-mva') || depMain();
       if (da === a2) { formErr('Scegli due depositi diversi.'); return false; }
@@ -15697,7 +15829,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
   function aiPrompt(k) {
     var SX = settore();
     if (k === 'comp') return 'Nella foto c’è la targhetta (o l’etichetta) ' + (SX === 'officina' ? 'di un veicolo, di un motore o di un componente' : SX === 'impianti' ? 'di una caldaia, di un condizionatore, di un quadro o di un altro apparecchio' : 'di un motore, di un apparecchio di bordo o di una barca') + '. Leggi i dati scritti. ' +
-      'Rispondi SOLO con un JSON: {"tipo": cosa è in italiano tra ' + COMP_TIPI.join(', ') + ' o "", "marca": marca, "modello": modello, "matricola": numero di serie o matricola (S/N, Serial, N°), "anno": anno a 4 cifre se scritto, "misura": potenza o portata con unità (es. "300 cv", "8 kW") se scritta}. Non inventare: se non leggi un dato metti "".';
+      'Rispondi SOLO con un JSON: {"tipo": cosa è in italiano tra ' + compTipi().join(', ') + ' o "", "marca": marca, "modello": modello, "matricola": numero di serie o matricola (S/N, Serial, N°), "anno": anno a 4 cifre se scritto, "misura": potenza o portata con unità (es. "300 cv", "8 kW") se scritta}. Non inventare: se non leggi un dato metti "".';
     if (k === 'scad' || k === 'scadC') return 'Nella foto c’è un’etichetta, un cartellino, un certificato o un documento con una scadenza (' + (SX === 'officina' ? 'revisione, tagliando, bollo, assicurazione, cambio gomme, estintore, verifica periodica' : SX === 'impianti' ? 'manutenzione della caldaia, controllo fumi, revisione dell’impianto, estintore, contratto di assistenza, verifica periodica' : 'estintore, razzi, zattera, giubbotti, cassetta di pronto soccorso, assicurazione, revisione, tagliando, verifica periodica') + '). Oggi è il ' + todayISO() + '. ' +
       'Rispondi SOLO con un JSON: {"tipo": cosa scade, breve in italiano (es. "Revisione estintore"), "data": data di scadenza come AAAA-MM-GG (se c’è solo mese e anno usa l’ultimo giorno del mese; se c’è solo l’ultima revisione e la periodicità è scritta, calcola la prossima), ' +
       '"ricorrenzaMesi": ogni quanti mesi si ripete, solo se scritto, "modello": marca e modello dell’articolo se scritti (es. ' + (SX === 'officina' ? '"Fiat Panda 1.2", "Michelin Alpin 6"' : SX === 'impianti' ? '"Vaillant ecoTEC plus", "Daikin Perfera"' : '"Yamaha F150", "Eurovinil Ocean 6 posti"') + '), "dettagli": matricola o altri dati utili in poche parole}. Non inventare: se non leggi la data metti "".';
@@ -16085,11 +16217,22 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     var ta = $('#copy-ta'); if (ta) { ta.focus(); ta.select(); }
   }
 
-  async function markLavDone(l) {
+  function markLavDone(l) { // Officina: prima si chiedono i km del veicolo (servono alle scadenze a chilometri)
+    var b = boatById(l.barcaId);
+    if (settore() !== 'officina' || !b) return markLavDoneCore(l);
+    return new Promise(function (res) {
+      openSheet({
+        title: 'Lavorazione fatta', submitLabel: 'Segna come fatta',
+        body: '<p class="context">' + esc(l.titolo || 'Lavorazione') + ' · ' + esc(boatLabel(b)) + '</p>' + field(lab('f-kmQ', 'Chilometri adesso'), inp('f-kmQ', b.km, 'type="text" inputmode="numeric" placeholder="i km sul contachilometri"'), 'Se non li sai, lasciali come sono.'),
+        onSubmit: async function (f) { var km = kmNum(val(f, 'f-kmQ')); if (km != null) { await bumpKm(b.id, km); l = Object.assign({}, l, { km: km }); await w(function () { return S.db.collection('lavori').doc(l.id).update({ km: km }); }); } res(await markLavDoneCore(l)); return true; }
+      });
+    });
+  }
+  async function markLavDoneCore(l) {
     var r = S.db.collection('lavori').doc(l.id);
     var u = { stato: 'fatto', modificato: new Date().toISOString() }; if (!l.data) u.data = todayISO(); // senza data prende il giorno in cui è fatta
     if (await w(function () { return r.update(u); })) {
-      await syncProg(Object.assign({}, l, u)); var sR = await slFatto(l, u.data || l.data || todayISO(), num(l.oreMotore));
+      await syncProg(Object.assign({}, l, u)); var sR = await slFatto(l, u.data || l.data || todayISO(), num(l.oreMotore), kmNum(l.km));
       undoToast('Lavorazione segnata come fatta' + (sR ? ': la scadenza riparte' : ''), async function () { // Annulla: solo se nessuno l'ha toccata dopo di noi
         var cur = S.lavori.find(function (x) { return x.id === l.id; });
         if (!cur || cur.stato !== 'fatto' || cur.modificato !== u.modificato) { var e1 = new Error('lavorazione cambiata'); e1.avviso = 'La lavorazione è cambiata: non annullo niente.'; throw e1; }
@@ -16551,7 +16694,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
       case 'ore': var b2 = boatById(id); if (b2) oreSheet(b2); break;
       case 'copy': copyText(t.getAttribute('data-text'), t); break;
       case 'close-sheet': closeSheet(); break;
-      case 'ask-del': t.hidden = true; $('#del-confirm').hidden = false; break;
+      case 'ask-del': t.hidden = true; $('#del-confirm').hidden = false; try { $('#del-confirm').scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { } break;
       case 'cancel-del': $('#del-confirm').hidden = true; $('#ask-del').hidden = false; break;
       case 'do-del': if (SHEET.onDelete) { t.disabled = true; SHEET.onDelete(); } break;
       case 'ex-ask': V.exConfirm = true; render(); break;

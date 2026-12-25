@@ -1,5 +1,16 @@
 [
   {
+    "id": "2026-12-25-correzioni",
+    "titolo": "Dicembre 2026: tante piccole correzioni, scadenze a km e scheda Componenti",
+    "righe": [
+      "«Richiedi il lavoro» del cliente ora arriva davvero all'azienda, e «Elimina» si capisce meglio.",
+      "Officina: le scadenze si possono mettere a chilometri (a ore per le macchine agricole), l'app chiede i km quando segni un lavoro «fatto» e avvisa quando ne mancano pochi (la soglia si cambia in Altro › Notifiche).",
+      "Officina e Impianti: nuova scheda «Componenti» (Officina) e «Apparecchi» (Impianti) nella pagina del veicolo o del cliente.",
+      "Impianti: nuova scadenza «Prova luci di emergenza». Parole, marche e reparti ora sono diversi per ogni mestiere.",
+      "«Copia dei dati» e «Account» sono solo per l'amministratore, e non si vedono sul tablet condiviso."
+    ]
+  },
+  {
     "id": "2026-12-24-categoria",
     "titolo": "Dicembre 2026: la categoria del lavoro si sceglie da sola anche in Officina e Impianti",
     "righe": [
