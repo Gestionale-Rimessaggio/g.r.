@@ -1869,7 +1869,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
 
 
   /* ---------- Componenti ---------- */
-  function dateBlock(iso, level, oreFallback) {
+  function dateBlock(iso, level, oreFallback, kmFallback) {
     var cls = 'dblock' + (level ? ' ' + level : ''), t = isoToUTC(iso);
     if (t != null) {
       var d = new Date(t), y = d.getUTCFullYear();
@@ -1877,6 +1877,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
       return '<span class="' + cls + '"><b>' + d.getUTCDate() + '</b><small>' + MESI[d.getUTCMonth()] + yy + '</small></span>';
     }
     if (num(oreFallback) != null) return '<span class="' + cls + '"><b class="sm">' + fmtNum(oreFallback) + '</b><small>ore</small></span>';
+    if (kmNum(kmFallback) != null) return '<span class="' + cls + '"><b class="sm">' + fmtNum(kmNum(kmFallback)) + '</b><small>km</small></span>';
     return '<span class="' + cls + '"><b>–</b></span>';
   }
   function scadRow(x, showBoat, showOwner, noteHtml, strip) {
@@ -1892,7 +1893,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     var status = done ? '<span class="status ok">Fatta il ' + esc(fmtDate(s.fattaIl)) + '</span>' : (i.text ? '<span class="status ' + lvl + '">' + esc(i.text + (strip && s.data ? ' · ' + fmtDate(s.data) : '')) + '</span>' : '');
     var btn = (!done && S.canWrite) ? '<button type="button" class="chk q" data-act="done-scad" data-id="' + esc(s.id) + '" aria-label="Fatto">' + I.check + 'Fatto</button>' : '';
     return '<div class="row' + (strip ? ' rs' : '') + '"><button type="button" class="hit" data-act="edit-scad" data-id="' + esc(s.id) + '">' +
-      (strip ? '<i class="bar4 ' + (lvl || '') + '"></i>' : dateBlock(done ? s.fattaIl : s.data, lvl, s.oreScadenza)) +
+      (strip ? '<i class="bar4 ' + (lvl || '') + '"></i>' : dateBlock(done ? s.fattaIl : s.data, lvl, s.oreScadenza, s.kmScadenza)) +
       '<span class="main"><span class="title">' + esc(s.tipo || 'Scadenza') + '</span>' +
       (sub.length ? '<span class="sub">' + sub.join(' · ') + '</span>' : '') + (noteHtml ? '<span class="sub nq">' + noteHtml + '</span>' : '') + status + '</span></button>' + btn + '</div>';
   }
@@ -8867,10 +8868,10 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
       var s = S.scadenze[i]; if (s.fatta || s._del || slOpenLav(s.id)) continue;
       var inf = scadInfo(s), b = inf.boat; if (!b) continue;
       var es = !s.data && inf.oreLeft != null ? slStima(b, inf.oreLeft) : null;
-      var vicino = (s.data && daysUntil(s.data) <= 30) || (inf.oreLeft != null && inf.oreLeft <= 20) || (es && es.gg <= 30); if (!vicino) continue;
+      var vicino = (s.data && daysUntil(s.data) <= 30) || (inf.oreLeft != null && inf.oreLeft <= 20) || (inf.kmLeft != null && inf.kmLeft <= SOGLIA_KM) || (es && es.gg <= 30); if (!vicino) continue;
       if (s.lavFatto && s.lavFatto === (s.data || '') + '|' + (s.oreScadenza || '')) continue; // già fatto per questa scadenza
       var tit = (s.tipo || 'Scadenza') + (s.modello ? ' · ' + s.modello : ''), now = new Date().toISOString(), r = S.db.collection('lavori').doc();
-      var d = { barcaId: s.barcaId, titolo: tit, stato: 'da_fare', data: '', categoria: catFor(s.tipo), descr: 'Creata dalla scadenza' + (s.data ? ' del ' + fmtDate(s.data) : s.oreScadenza ? ' a ' + fmtOre(s.oreScadenza) : '') + '.', entro: s.data || (es ? es.data : ''), creato: now, modificato: now, scadId: s.id, daScadenza: true };
+      var d = { barcaId: s.barcaId, titolo: tit, stato: 'da_fare', data: '', categoria: catFor(s.tipo), descr: 'Creata dalla scadenza' + (s.data ? ' del ' + fmtDate(s.data) : s.oreScadenza ? ' a ' + fmtOre(s.oreScadenza) : s.kmScadenza ? ' a ' + fmtNum(kmNum(s.kmScadenza)) + ' km' : '') + '.', entro: s.data || (es ? es.data : ''), creato: now, modificato: now, scadId: s.id, daScadenza: true };
       if (await w(function () { return r.set(d); })) nuove++;
     }
     if (nuove) toast(nuove === 1 ? 'Una scadenza vicina è diventata una lavorazione da fare' : nuove + ' scadenze vicine sono diventate lavorazioni da fare');
@@ -13488,7 +13489,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
       'Dalla Lista della spesa del magazzino, «Segna ordinato» mette in arrivo tutti gli articoli di quel fornitore.',
       'In fondo: quanti giorni ci mette davvero ogni fornitore e quante consegne arrivano dopo il giorno promesso.'] },
     controllodati: { t: 'Controllo dei dati', p: 'Le cose lasciate incomplete, da sistemare a fine mese.', li: [
-      'Barche senza misure o senza proprietario, mansioni senza barca o con il tempo da segnare, lavori chiusi senza ore, scadenze a ore su barche senza ore motore, posti al porto senza contratto.',
+      'Barche senza misure o senza proprietario, mansioni senza barca o con il tempo da segnare, lavori chiusi senza ore, scadenze a ore su barche senza ore motore, scadenze a km su veicoli senza chilometri, posti al porto senza contratto.',
       'Tocca una riga per aprire la barca o il lavoro e completarlo.',
       'Negli ultimi giorni del mese l’avviso compare anche in Home.'] },
     vernice: { t: 'Vernice per le carene', p: 'Quanta antivegetativa serve e quanta ordinarne.', li: [
@@ -13512,7 +13513,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
       'Avvii un servizio su una barca; chi ci lavora segna il suo tempo, poi lo completi.',
       'Dopo qualche servizio il tempo stimato si aggiorna da solo con la media dei tempi veri.'] },
     scadenze: { t: 'Scadenze', p: 'Tagliandi, antivegetativa, assicurazioni, contratti e dotazioni di sicurezza delle barche.', li: [
-      'Una scadenza può essere a data, a ore motore o tutte e due, e può ripetersi.',
+      'Una scadenza può essere a data, a ore motore (a chilometri, in Officina) o tutte e due, e può ripetersi.',
       'In alto scegli come vederle: «Per data» (scadute, entro 30 giorni, più avanti), «Per cliente» o «Per articolo» (tagliando, estintori, zattera…). Dall’elenco sotto prendi un solo cliente o articolo, oppure lascia «Tutti» per vederle raggruppate.',
       'La barra «Cerca nelle note» in alto trova le scadenze, aperte e completate, che hanno quel testo nelle note (es. «Sn»): maiuscole e minuscole contano uguale. Svuotala per tornare all’elenco.',
       'Quando la segni fatta passa da sola alla prossima; puoi registrarla anche tra i lavori fatti.',
