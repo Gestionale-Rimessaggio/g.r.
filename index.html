@@ -11590,7 +11590,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     ['scadcantiere', 'Scadenze del cantiere', 'mezzi, attrezzature, sicurezza'], ['magazzino', 'Magazzino', 'ricambi e scorte'], ['rifiuti', 'Rifiuti', 'deposito, ritiri e registro'],
     ['misure', 'Misure e unità', 'convertitore, unità e filetti'], ['clienti', 'Clienti da sentire', 'barche ferme, contratti e scadenze dimenticate (solo amministratore)'],
     ['controllo', 'Controllo dei mezzi', 'prima dell’uso: gomme, freni, perdite; i mezzi che non vanno restano fermi (spento di base)'],
-    ['tablet', 'Tablet condiviso con PIN', 'un tablet in officina per tutti: nome, PIN di 4 cifre, si richiude dopo 5 minuti (spento di base)'],
+    ['tablet', 'Tablet condiviso con PIN', 'un tablet condiviso per tutti: nome, PIN di 4 cifre, si richiude dopo 5 minuti (spento di base)'],
     ['deposito', 'Roba del cliente in deposito', 'tender, cuscini, tendalini con foto e riconsegna; il cliente li vede nel portale (spento di base)'],
     ['postogiusto', 'Trova il posto giusto', 'propone i posti liberi dove la barca entra; nel posto si scrive la barca più grande che ci sta (spento di base)'],
     ['qrbarca', 'Etichetta QR sulla barca', 'nella scheda della barca: stampa l’etichetta col QR che apre la sua scheda (spento di base)'],
@@ -12820,7 +12820,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
   /* menù completo a sinistra, solo su computer e tablet (sul telefono resta nascosto) */
   var SIDE_GRUPPI = [['Officina', ['scheda', 'lavori', 'programma', 'telefonate', 'notecolleghi', 'calendario', 'assenze', 'reperibilita', 'misure']], ['Barche e clienti', ['barche', 'mappa', 'vari', 'scadenze', 'batterie', 'preventivi', 'richiestecl']],
     ['Cantiere', ['operazioni', 'controllo', 'giro', 'scadcantiere', 'emergenze', 'magazzino', 'arrivi', 'chiavi', 'fuoriuso', 'vernice', 'ditte', 'rubrica', 'rifiuti']], ['Amministrazione', ['pannello', 'riepiloghi', 'controllodati', 'ore', 'notifiche', 'categorie', 'aspetto', 'backup', 'segnala']]];
-  var SIDE_NOMI = { officina: { Officina: 'Lavoro', 'Barche e clienti': 'Veicoli e clienti', Cantiere: 'Officina' }, impianti: { Officina: 'Lavoro', 'Barche e clienti': 'Clienti', Cantiere: 'Azienda' } };
+  var SIDE_NOMI = { nautica: { Officina: 'Lavoro' }, officina: { Officina: 'Lavoro', 'Barche e clienti': 'Veicoli e clienti', Cantiere: 'Officina' }, impianti: { Officina: 'Lavoro', 'Barche e clienti': 'Clienti', Cantiere: 'Azienda' } };
   function sideNome(g) { var m = SIDE_NOMI[settore()]; return (m && m[g]) || g; }
   // ordine del menù: ogni amministratore può riordinare gruppi e voci con la matita in alto (si salva con i riquadri, in impostazioni/layout_<uid>)
   function sideGruppi() {
@@ -13020,13 +13020,14 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
      L'account segnato «tablet» in Utenti e permessi apre «Chi lavora adesso?»: ognuno tocca il suo nome e scrive il suo PIN.
      Poi l'app lavora a nome suo (scheda, cronometro, lavori) con i permessi da dipendente; «Ho finito» o 5 minuti senza tocchi la richiudono. */
   var TAB_MIN = 5, TAB = { as: null, sel: null, pin: '', err: '', sbagli: 0, ferma: 0, t: null, base: null };
+  function tabNome() { return settore() === 'officina' ? 'Tablet officina' : 'Tablet condiviso'; }
   function tabOn() { return S.status === 'ready' && sezOn('tablet') && !!(window.__NM_FB && __NM_FB.tablet && __NM_FB.tablet.si()); }
   function tabBar() {
     return '<div class="tb-bar"><span class="av av-i">' + esc((nameOf(TAB.as) || '?').charAt(0).toUpperCase()) + '</span><span class="t"><b>Stai lavorando come ' + esc(nameOf(TAB.as)) + '</b><small>Tablet condiviso · si richiude da solo dopo ' + TAB_MIN + ' minuti senza tocchi</small></span>' +
       '<button type="button" class="btn" data-act="tb-fine">Ho finito</button></div>';
   }
   function tabHtml() {
-    var h = '<div class="tb-sub" style="margin:0;text-align:left;font-weight:600">' + esc(((S.aspetto && !S.aspetto._del && S.aspetto.nome) || 'Tablet officina') + ' · Tablet officina') + '</div>';
+    var h = '<div class="tb-sub" style="margin:0;text-align:left;font-weight:600">' + esc(((S.aspetto && !S.aspetto._del && S.aspetto.nome) || tabNome()) + ' · ' + tabNome()) + '</div>';
     if (!TAB.sel) {
       var ps = __NM_FB.tablet.persone().sort(function (a, b) { return a.nome.localeCompare(b.nome, 'it'); });
       h += '<h1>Chi lavora adesso?</h1><p class="tb-sub">Tocca il tuo nome e scrivi il tuo PIN</p>';
@@ -13459,7 +13460,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
       'A|«Tutte le foto in un file» prepara un file .zip con le foto divise per barca (oltre 150 MB in più parti): tocca «Salva» su ogni parte.',
       'A|Una volta a settimana l’app toglie da sola le voci cancellate da più di 60 giorni, che non si possono più recuperare dal cestino: non cambia niente di quello che vedete.'] },
     inventario: { rif: 'magazzino' },
-    account: { t: 'Account e permessi', p: 'Ognuno entra con la sua email e password; l’unico account condiviso può essere quello del tablet dell’officina, se acceso.', li: [
+    account: { t: 'Account e permessi', p: 'Ognuno entra con la sua email e password; l’unico account condiviso può essere quello del tablet condiviso, se acceso.', li: [
       '«Il mio account» (in fondo ad Altro) serve per cambiare la password o uscire.',
       'Ogni azienda ha un suo codice di 8 lettere e numeri (per esempio K7P4-M2QX). Per far entrare un collega o un cliente mandagli il link dell’app e il codice: alla registrazione sceglie «Entro nella mia azienda», scrive il codice, poi aspetta di essere approvato.',
       'A|Il codice lo trovi in Altro › Utenti e permessi, con i tasti «Copia» e «Cambia codice». Se finisce in mani sbagliate cambialo: il vecchio non vale più per le nuove registrazioni, chi è già dentro resta dentro.',
@@ -13510,7 +13511,16 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
   var GUIDA_IMP = [['con le barche disegnate con le loro misure', 'con i vostri mezzi disegnati con le loro misure'], ['Trascina una barca dove si trova davvero', 'Trascina un mezzo dove si trova davvero'],
     ['L’app segnala barche sovrapposte', 'L’app segnala mezzi sovrapposti'], ['Puoi mettere anche mezzi e carrelli', null], ['«barca di prova»', null], ['L’elenco «Da posizionare»', null],
     ['puoi già sistemare le barche', 'puoi già sistemare i mezzi'], ['nasconde o mostra la planimetria sotto le barche', 'nasconde o mostra la planimetria sotto i mezzi'], ['l’elenco delle barche già sistemate', null]];
+  // frasi della guida che parlano di un solo settore: ognuno legge le sue (la voce non scritta resta com'è)
+  var GUIDA_SETT = [
+    ['fatte nel mese), i lavori fatti negli ultimi 6 mesi con la riga tratteggiata della media e, in Officina, i veicoli per stato, in Impianti i clienti divisi in tre (con lavori aperti, con scadenze vicine, gli altri).',
+      { nautica: 'fatte nel mese) e i lavori fatti negli ultimi 6 mesi con la riga tratteggiata della media.', officina: 'fatte nel mese), i lavori fatti negli ultimi 6 mesi con la riga tratteggiata della media e i veicoli per stato.', impianti: 'fatte nel mese), i lavori fatti negli ultimi 6 mesi con la riga tratteggiata della media e i clienti divisi in tre (con lavori aperti, con scadenze vicine, gli altri).' }],
+    ['In Officina, in Scadenze in arrivo ci sono anche le revisioni dei prossimi 6 mesi e i veicoli per tipo; in Impianti i clienti con lavori aperti e i clienti per tipo.',
+      { nautica: null, officina: 'In Scadenze in arrivo ci sono anche le revisioni dei prossimi 6 mesi e i veicoli per tipo.', impianti: 'In Scadenze in arrivo ci sono anche i clienti con lavori aperti e i clienti per tipo.' }],
+    ['diviso in Officina, Barche e clienti, Cantiere e Amministrazione', { nautica: 'diviso in Lavoro, Barche e clienti, Cantiere e Amministrazione' }]
+  ];
   function guidaSett(s) {
+    if (s != null) for (var gs = 0; gs < GUIDA_SETT.length; gs++) if (s.indexOf(GUIDA_SETT[gs][0]) >= 0) { var rs = GUIDA_SETT[gs][1][settore()]; if (rs === null) return null; if (rs !== undefined) s = s.split(GUIDA_SETT[gs][0]).join(rs); }
     if (s == null || naut()) return s;
     if (GUIDA_VIA.some(function (x) { return s.indexOf(x) >= 0; })) return null;
     if (s.indexOf('nasconde o mostra la planimetria sotto') >= 0) s += ' Con «Capannone», sopra la mappa, tocchi due angoli opposti del capannone: da lì ogni ' + (settore() === 'impianti' ? 'mezzo' : 'veicolo') + ' dice se è nel capannone o nel piazzale.';
