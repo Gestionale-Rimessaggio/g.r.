@@ -1175,6 +1175,7 @@ body { margin: 0; background: var(--body-bg) fixed var(--bg); }
 .cpy-alt a { color: var(--muted); text-decoration: none; }
 .toast.undo { display: flex; align-items: center; gap: 14px; pointer-events: auto; padding: 8px 8px 8px 16px; }
 .toast.undo button { flex: none; font: inherit; font-weight: 700; color: var(--accent); background: none; border: 0; padding: 6px 10px; border-radius: 999px; cursor: pointer; }
+.toast[hidden] { display: none; } /* senza questa riga «.toast.undo» (display:flex) batteva «hidden» e l'avviso con «Annulla» restava a schermo */
 .cal .day.chiuso { background-image: repeating-linear-gradient(135deg, transparent 0 6px, var(--late-bg) 6px 9px); }
 .cw-col.chiuso { background-image: repeating-linear-gradient(135deg, transparent 0 6px, var(--late-bg) 6px 9px); }
 .ch-r { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px 2px; margin-bottom: 10px; }
@@ -8598,7 +8599,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
       var f = UNDO.fn; UNDO.fn = null; t.hidden = true; if (!f) return;
       try { await f(); toast('Annullato: è tornato com’era'); } catch (e) { toast(e && e.avviso ? e.avviso : 'Non sono riuscito ad annullare', true); }
     };
-    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.hidden = true; UNDO.fn = null; }, 10000);
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.hidden = true; UNDO.fn = null; }, 8000);
   }
 
   // 1.28 Effetto sulla barca: ogni lavorazione aperta dice cosa comporta (nessun effetto, funziona con un limite, non può uscire, ferma)
