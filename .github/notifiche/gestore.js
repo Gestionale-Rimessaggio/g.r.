@@ -70,7 +70,7 @@ async function consumi(admin, root, oggi) {
     var ferma = uIl && Date.now() - Date.parse(uIl) > INATTIVA_GG * 864e5;
     if (ferma && !x.avvisoInattiva) { await A.ref.update({ avvisoInattiva: oggi }); await avvisa(admin, root, { tipo: 'inattiva', azienda: A.id, nome: r.nome, titolo: r.nome + ': nessun accesso da ' + INATTIVA_GG + ' giorni', testo: 'L’ultimo accesso è del ' + String(uIl).slice(0, 10) + '. Forse non usano più il gestionale.' }); }
     else if (!ferma && x.avvisoInattiva) await A.ref.update({ avvisoInattiva: admin.firestore.FieldValue.delete() });
-    } catch (e) { console.log('Consumi: azienda ' + String(A.id).slice(0, 30) + ' saltata (' + (e && e.code ? e.code : 'errore') + ').'); }
+    } catch (e) { console.log('Consumi: azienda ' + String(A.id).slice(0, 30) + ' saltata (' + (e && e.code ? e.code : 'errore') + ').'); process.exitCode = 1; }
   }
   out.tot.fotoMb = Math.round(out.tot.fotoMb * 10) / 10;
   out.firestore = await monitoring(admin, da, a);
@@ -139,7 +139,7 @@ async function main() {
     var A = az.docs[i], x = A.data(), nome = testo(x.nome) || A.id;
     try { // un'azienda con dati storti non ferma il giro delle altre
     if (x.stato === 'in_attesa' && !x.avvisatoGestore) {
-      try { await A.ref.update({ avvisatoGestore: new Date().toISOString() }); } catch (e) { console.log('Richiesta non segnata come avvisata (' + (e && e.code ? e.code : 'errore') + ').'); }
+      try { await A.ref.update({ avvisatoGestore: new Date().toISOString() }); } catch (e) { process.exitCode = 1; console.log('Richiesta non segnata come avvisata (' + (e && e.code ? e.code : 'errore') + ').'); }
       nuove.push({ tipo: 'richiesta', azienda: A.id, nome: nome, titolo: 'Nuova azienda da approvare: ' + nome, testo: (x.adminNome || '') + ' · ' + (x.email || '') + (x.telefono ? ' · tel. ' + x.telefono : '') });
     }
     await abbonamento(admin, root, A, oggi);
@@ -148,7 +148,7 @@ async function main() {
       s.forEach(function (d) { if (testo(d.data().cosa).indexOf('⚠') === 0) n++; });
       if (n >= ERRORI_SOGLIA) { await A.ref.update({ avvisoErrori: oggi }); await avvisa(admin, root, { tipo: 'errori', azienda: A.id, nome: nome, titolo: nome + ': ' + n + ' errori nelle ultime 24 ore', testo: 'Apri il report dell’azienda nel Pannello del gestore per vedere quali.' }); }
     }
-    } catch (e) { console.log('Giro orario: azienda ' + String(A.id).slice(0, 30) + ' saltata (' + (e && e.code ? e.code : 'errore') + ').'); }
+    } catch (e) { console.log('Giro orario: azienda ' + String(A.id).slice(0, 30) + ' saltata (' + (e && e.code ? e.code : 'errore') + ').'); process.exitCode = 1; }
   }
   // tante richieste insieme (anche registrazioni a raffica): un avviso solo, con i nomi, invece di uno per richiesta
   if (nuove.length > RICHIESTE_UNA_A_UNA) {
