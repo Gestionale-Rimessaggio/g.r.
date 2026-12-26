@@ -9,6 +9,8 @@
     'checkBarca', 'checklist', 'opModelli', 'operazioni', 'mezzi', 'attrezzatura', 'deposito', 'programma', 'cariche', 'posti', 'richieste', 'rifiuti', 'ritiri', 'scadCantiere', 'preventivi', 'assenze', 'assenti', 'kit', 'inventari', 'giri', 'cronometri', 'ditte', 'pin', 'controlliMezzi', 'richiesteCliente', 'verbali', 'componenti', 'barattoli', 'noteColleghi', 'telefonate', 'prese'];
   var RUOLI = { base: 'Dipendente', editor: 'Dipendente', admin: 'Amministratore', cliente: 'Cliente' }; // «editor» era «Può cancellare»: ora vale come Dipendente
   var FULL_EVERY = 7 * 864e5;            // una rilettura completa a settimana per sicurezza
+  function imgOk(u) { return typeof u === 'string' && /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(u); } // solo foto vere incorporate, mai un indirizzo scelto da altri
+  window.NM_IMG_OK = imgOk;
   var GIF0 = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 
   /* ---------- piccoli aiuti ---------- */
@@ -489,8 +491,8 @@
   function loadPhoto(id) {
     if (PH[id] || PH_LOADING[id] || PH_MISS[id]) return; PH_LOADING[id] = true;
     IDB.get('foto', id).then(function (u) {
-      if (u) return u;
-      return AC('foto').doc(id).get().then(function (d) { var x = d.exists ? d.data() : null; if (x && x.data && !x._del) { IDB.put('foto', id, x.data); return x.data; } return null; });
+      if (imgOk(u)) return u;
+      return AC('foto').doc(id).get().then(function (d) { var x = d.exists ? d.data() : null; if (x && imgOk(x.data) && !x._del) { IDB.put('foto', id, x.data); return x.data; } return null; });
     }).then(function (u) { delete PH_LOADING[id]; if (u) { PH[id] = u; patchImgs(id, u); } else PH_MISS[id] = true; }, function () { delete PH_LOADING[id]; PH_MISS[id] = true; });
   }
   var ASSETS = {
@@ -791,11 +793,24 @@
     var o = overlay('<h2>Account cancellato</h2><p>Il tuo account è stato cancellato da un amministratore della tua azienda. Se pensi che sia un errore, parla con lui.</p><button class="lnk" id="nm-out">Esci</button>');
     $('#nm-out', o).onclick = logout;
   }
+  function togliPush() { // uscendo, questo telefono non riceve più gli avvisi dell'azienda
+    return (async function () {
+      try {
+        var t1 = localStorage.getItem('nm-push-token') || '', t2 = localStorage.getItem('gr-gestore-token') || '', tt = [t1, t2].filter(Boolean);
+        if (!tt.length || !ME) return;
+        var rid = function (r) { return r.get().then(function (d) { var a = d.exists && Array.isArray(d.data().tokens) ? d.data().tokens : null; return a && a.some(function (x) { return tt.indexOf(x) >= 0; }) ? r.update({ tokens: a.filter(function (x) { return tt.indexOf(x) < 0; }), modificato: nowISO() }) : null; }); };
+        try { await rid(AC('notifiche').doc(ME.uid)); } catch (e) { }
+        try { await rid(fs.collection('creatori').doc(ME.uid)); } catch (e) { }
+        try { if (window.firebase && firebase.messaging) await firebase.messaging().deleteToken(); } catch (e) { }
+        localStorage.removeItem('nm-push-token'); localStorage.removeItem('gr-gestore-token');
+      } catch (e) { }
+    })();
+  }
   function logout() {
     var ask = $('#nmfb') ? true : confirm('Vuoi uscire? Su questo telefono verranno tolti i dati salvati per lavorare senza campo.');
     if (!ask) return;
     try { sessionStorage.removeItem('nm-assist'); } catch (e) { }
-    Promise.resolve(IDB.clear()).then(function () { return auth.signOut(); }).then(function () {
+    Promise.race([togliPush(), new Promise(function (r) { setTimeout(r, 3000); })]).then(function () { return IDB.clear(); }).then(function () { return auth.signOut(); }).then(function () {
       try { fs.terminate().then(function () { return fs.clearPersistence(); }).finally(function () { location.reload(); }); } catch (e) { location.reload(); }
     });
   }
@@ -1095,7 +1110,7 @@
     else if (k === 'pw') auth.sendPasswordResetEmail(ME.email).then(function () { toast('Ti ho mandato l’email per cambiare la password.'); }, function (er) { toast(authErr(er)); });
     else if (k === 'ok') {
       var u0 = UT[id] || {}, f0 = { stato: 'attivo' };
-      if (u0.stato === 'in_attesa' && u0.tipo === 'cliente') { f0.ruolo = 'cliente'; f0.barche = []; } // le barche le collega l'amministratore
+      if (u0.tipo === 'cliente' && u0.ruolo !== 'cliente') { f0.ruolo = 'cliente'; if (!Array.isArray(u0.barche)) f0.barche = []; } // le barche le collega l'amministratore
       setUser(id, f0).then(function () { toast(f0.ruolo === 'cliente' ? 'Fatto: ora collega le sue barche qui sotto.' : 'Fatto: ' + (u0.nome || '') + ' può entrare.'); });
     }
     else if (k === 'unb') { var ub = (UT[id].barche || []).filter(function (b) { return b !== t.getAttribute('data-b'); }); setUser(id, { barche: ub }); }
@@ -1478,7 +1493,7 @@
     var h = '<div class="grp">' + (aperte.length ? aperte.slice(0, 20).map(function (x) {
       return '<div class="u"><div class="nm">' + esc(x.tipo === 'idea' ? '💡 Idea' : '⚠ Problema') + ' · ' + esc(x.nomeAzienda || '') + '<span class="pill">' + esc(crQuando(x.creato)) + '</span></div>' +
         '<div class="em" style="white-space:pre-wrap">' + esc(x.testo || '') + '</div><div class="em">' + esc([x.nome, x.pagina ? 'pagina ' + x.pagina : '', x.versione ? 'versione ' + x.versione : '', x.dispositivo].filter(Boolean).join(' · ')) + '</div>' +
-        (x.foto ? '<img alt="Foto allegata" src="' + esc(x.foto) + '" style="max-width:100%;max-height:220px;border-radius:10px;margin-top:6px">' : '') +
+        (imgOk(x.foto) ? '<img alt="Foto allegata" src="' + esc(x.foto) + '" style="max-width:100%;max-height:220px;border-radius:10px;margin-top:6px">' : '') +
         (x.risposta ? '<div class="em">La tua risposta: ' + esc(x.risposta) + '</div>' : '') +
         (SG.risp === x.id ? '<textarea id="cr-sg-r" rows="3" maxlength="1000" style="' + TA + '" placeholder="La risposta che vede chi l’ha mandata">' + esc(x.risposta || '') + '</textarea><div class="acts"><button class="b pri" data-cr="sg-risp-ok" data-id="' + esc(x.id) + '">Invia la risposta</button><button class="b" data-cr="sg-risp-no">Annulla</button></div>'
           : '<div class="acts"><button class="b" data-cr="sg-risp" data-id="' + esc(x.id) + '">Rispondi</button><button class="b" data-cr="sg-ok" data-id="' + esc(x.id) + '">Risolta</button>' + (x.tipo === 'idea' && !x.idea ? '<button class="b" data-cr="sg-voti" data-id="' + esc(x.id) + '">Metti ai voti</button>' : '') + '</div>') + '</div>';

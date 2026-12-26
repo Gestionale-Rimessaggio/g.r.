@@ -82,7 +82,7 @@ async function main() {
   var spazi = [];
   for (var a = 0; a < az.docs.length; a++) {
     console.log('— azienda ' + (a + 1)); // i log di GitHub sono pubblici: niente nomi
-    try { await unaAzienda(admin, root, az.docs[a], spazi); } catch (e) { console.error(e); process.exitCode = 1; }
+    try { await unaAzienda(admin, root, az.docs[a], spazi); } catch (e) { console.error('Azienda ' + (a + 1) + ' non riuscita (' + (e && e.code ? e.code : 'errore') + ').'); process.exitCode = 1; }
   }
   if (process.env.PROVA !== '1') { try { await gestore.consumi(admin, root, oraRoma(new Date()).oggi); } catch (e) { console.error('Consumi non contati:', e); } }
   if (!spazi.length) return; // misurato oggi già prima, o prova
@@ -127,6 +127,7 @@ async function unaAzienda(admin, root, azDoc, spazi) {
   if (asp.exists && !asp.data()._del && asp.data().nome) NOME = String(asp.data().nome).slice(0, 60);
   var cfgRef = db.collection('impostazioni').doc('notifiche'), cfgDoc = await cfgRef.get(), cfgRaw = cfgDoc.exists && !cfgDoc.data()._del ? cfgDoc.data() : {};
   var cfg = Object.assign({}, DEF, cfgRaw), now = oraRoma(new Date());
+    if (!/^\d{2}:\d{2}$/.test(String(cfg.ora))) cfg.ora = DEF.ora; // un'ora scritta male (o con altro dentro) non si usa e non si stampa
   if (!prova && cfgRaw.spazioIl !== now.oggi) await spazio();
   if (!prova) {
     if (cfgRaw.ultimoInvio === now.oggi) { console.log('Già mandato oggi.'); return; }

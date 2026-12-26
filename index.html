@@ -47,6 +47,7 @@ window.NM_MARCA = (function () {
   try { SETT = localStorage.getItem('nm-settore') || ''; } catch (e) { }
   function emblema() { return EMBL[SETT] || BARCA; }
   function xml(t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]; }); }
+  function firmaOk(u) { return typeof u === 'string' && /^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(u); } // la firma è sempre un PNG disegnato col dito
   function svgUrl(s) { return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s); }
   function logoNeutro(nome) {
     var t = String(nome).toUpperCase(), fs = Math.max(22, Math.min(52, 520 / (t.length * .68)));
@@ -5931,6 +5932,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
   var LIB_SRI = {};
   var FB_MSG_URL = 'https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js?i=1';
   LIB_SRI[FB_MSG_URL] = 'sha384-HY9kcCUNf5iP55Q7dt4qtyKGMq0L6BbtAwNb4LYA6MXDWUL8DRlsj1xhtwKBZ2BL';
+  LIB_SRI[PDFJS_URL] = 'sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e';
   LIB_SRI[THREE_URL] = 'sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu';
   var QR_URL = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';
   LIB_SRI[QR_URL] = 'sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k';
@@ -5938,7 +5940,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
   LIB_SRI['https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js'] = 'sha384-BzBxP10ZE72aitqj5UMmUsbKFliP/DZqA8Wq+BNNhlIJDGoEd1tpkMYXOg9+n6sB';
   LIB_SRI['https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js'] = 'sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH';
   LIB_SRI['https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css'] = 'sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H';
-  function loadScript(src) { return new Promise(function (res, rej) { var s = document.createElement('script'); if (LIB_SRI[src]) { s.integrity = LIB_SRI[src]; s.crossOrigin = 'anonymous'; } s.src = src; s.onload = res; s.onerror = function () { rej(new Error('script')); }; (document.head || document.body).appendChild(s); }); }
+  function loadScript(src) { return new Promise(function (res, rej) { if (!LIB_SRI[src]) { rej(new Error('script senza impronta')); return; } var s = document.createElement('script'); s.integrity = LIB_SRI[src]; s.crossOrigin = 'anonymous'; s.src = src; s.onload = res; s.onerror = function () { rej(new Error('script')); }; (document.head || document.body).appendChild(s); }); }
   function getThree() {
     if (!threeP) {
       threeP = (window.THREE ? Promise.resolve() : loadScript(THREE_URL)).then(function () { return window.THREE.OrbitControls ? null : loadScript(ORBIT_URL); }).then(function () { return window.THREE; });
@@ -14457,7 +14459,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
       field(lab('f-vba', OFV ? 'Altro nel veicolo' : 'Altro a bordo'), inp('f-vba', v.bordoAltro, 'placeholder="' + (OFV ? 'es. catene da neve, portapacchi' : 'es. canna da pesca, radio portatile') + '"' + (puo ? '' : ' disabled'))) +
       field(lab('f-vbn', v.tipo === 'uscita' ? 'Danni o differenze rispetto all’ingresso' : 'Danni o graffi già presenti'), '<textarea id="f-vbn" placeholder="' + (OFV ? 'es. graffio sulla portiera posteriore destra, specchietto incrinato' : 'es. graffio a dritta a poppa, parabordo rotto') + '"' + (puo ? '' : ' disabled') + '>' + esc(v.danni || '') + '</textarea>') +
       field(lab('f-vbx', 'Note'), '<textarea id="f-vbx"' + (puo ? '' : ' disabled') + '>' + esc(v.note || '') + '</textarea>') +
-      (window.GT && puo ? '<div class="lbl">Firma del cliente (facoltativa)</div><div id="vb-firma" style="margin-bottom:12px"></div>' : (v.firma ? '<div class="lbl">Firma del cliente</div><img alt="Firma del cliente" src="' + esc(v.firma) + '" style="background:#f4f7fa;border-radius:12px;width:100%;max-width:320px;margin-bottom:12px">' : '')) +
+      (window.GT && puo ? '<div class="lbl">Firma del cliente (facoltativa)</div><div id="vb-firma" style="margin-bottom:12px"></div>' : (firmaOk(v.firma) ? '<div class="lbl">Firma del cliente</div><img alt="Firma del cliente" src="' + esc(v.firma) + '" style="background:#f4f7fa;border-radius:12px;width:100%;max-width:320px;margin-bottom:12px">' : '')) +
       (puo ? photoBlock(v.foto).replace('Foto (facoltative)', OFV ? 'Foto: i quattro lati, gli interni, il cruscotto con i km e i danni' : 'Foto: i quattro lati, la coperta, il motore e i danni') : ((v.foto || []).length ? '<div class="lbl">Foto</div><div class="thumbs">' + v.foto.map(function (id) { return '<span class="thumb-w"><img class="thumb" alt="" src="' + esc(blobSrc(id)) + '" data-blob="' + esc(id) + '" data-act="photo" data-id="' + esc(id) + '"></span>'; }).join('') + '</div>' : '')) +
       (!isNew ? '<p class="cap" style="margin-top:8px">Fatto da ' + esc(nameOf(v.utente || v.creatoDa)) + ' il ' + esc(fmtDate(String(v.creato || '').slice(0, 10))) + '.</p><button type="button" class="btn sec self-start" data-act="vb-print" data-id="' + esc(v.id) + '">' + I.doc + 'Stampa o salva in PDF</button>' : '');
     var SIG = null;
@@ -14509,7 +14511,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
       '<h1>Verbale di ' + (v.tipo === 'uscita' ? (vbOf_() ? 'riconsegna' : 'uscita (varo)') : (vbOf_() ? 'accettazione' : 'presa in carico (alaggio)')) + '</h1><p>' + esc(NOME()) + ' · ' + esc(fmtDate(v.data)) + ' · fatto da ' + esc(nameOf(v.utente || v.creatoDa)) + '</p><table>' +
       r('Barca', [b.nome, b.modello, b.immatricolazione].filter(Boolean).join(' · ')) + r('Proprietario', [b.proprietario, b.telefono].filter(Boolean).join(' · ')) + r('Km', vbKmTxt(v)) + r('Ore', vbOreTxt(v)) + r('Carburante', vbCarbTxt(v)) + r('Chiavi consegnate', vbChiaviTxt(v)) +
       r(vbOf_() ? 'Nel veicolo' : 'A bordo', (v.bordo || []).concat(v.bordoAltro ? [v.bordoAltro] : []).join(', ') || '—') + r(v.tipo === 'uscita' ? 'Danni o differenze' : 'Danni già presenti', v.danni || 'nessuno') + r('Note', v.note) + '</table>' +
-      (v.firma ? '<p style="margin:0 0 1mm">Firma del cliente</p><img src="' + esc(v.firma) + '" alt="Firma del cliente" style="height:28mm;width:auto;border-bottom:1px solid #000;margin-bottom:5mm;break-inside:avoid">' : '') +
+      (firmaOk(v.firma) ? '<p style="margin:0 0 1mm">Firma del cliente</p><img src="' + esc(v.firma) + '" alt="Firma del cliente" style="height:28mm;width:auto;border-bottom:1px solid #000;margin-bottom:5mm;break-inside:avoid">' : '') +
       (ids.length ? '<div class="fg">' + ids.map(function (id) { var s = blobSrc(id); return vuota.test(s) || !/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(s) ? '' : '<img src="' + esc(s) + '" alt="">'; }).join('') + '</div>' : '') +
       '<p style="margin:6mm 0 0;text-align:right;font-size:8pt;color:#888">gestito con Kardan</p>' +
       '<script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script></body></html>'));

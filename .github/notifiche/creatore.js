@@ -12,6 +12,8 @@ const admin = require('firebase-admin');
   admin.initializeApp({ credential: admin.credential.cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)) });
   const u = await admin.auth().getUserByEmail(email).catch(() => null);
   if (!u) { console.error('Nessun account con questa email: prima registrati sul sito, poi rilancia.'); process.exit(1); }
+  // chi si registra non conferma l'email: prima di nominare, guarda quando è nato l'account e se l'email è confermata
+  console.log('Account trovato: creato il ' + String((u.metadata && u.metadata.creationTime) || 'data sconosciuta') + (u.emailVerified ? ', email confermata.' : ', email NON confermata: controlla che sia davvero la tua prima di continuare.'));
   const db = admin.firestore(), FV = admin.firestore.FieldValue, now = new Date().toISOString();
   if (togli) {
     await db.collection('creatori').doc(u.uid).delete();
