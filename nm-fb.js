@@ -1539,7 +1539,7 @@
       var rk = CR.vista.slice(4), a = CR.az[rk], R = CR.att[rk] || { loading: true, list: [] }, F = CR.filtro;
       var list = R.list.filter(function (x) { return F === 'tutto' || crTipo(x) === F; });
       var n = function (t) { return R.list.filter(function (x) { return crTipo(x) === t; }).length; };
-      h += '<div class="top"><button class="back" data-cr="scheda" data-id="' + rk + '">‹ ' + esc(a.nome || 'Azienda') + '</button><h3>Report</h3><span style="min-width:64px"></span></div>' +
+      h += '<div class="top"><button class="back" data-cr="scheda" data-id="' + esc(rk) + '">‹ ' + esc(a.nome || 'Azienda') + '</button><h3>Report</h3><span style="min-width:64px"></span></div>' +
         '<div class="chips">' + [['tutto', 'Tutto', R.list.length], ['accessi', 'Accessi', n('accessi')], ['azioni', 'Azioni', n('azioni')], ['errori', 'Errori', n('errori')], ['pagine', 'Pagine aperte', n('pagine')]].map(function (c) {
           return '<button class="b' + (F === c[0] ? ' pri' : '') + '" data-cr="filtro" data-id="' + c[0] + '">' + c[1] + ' ' + c[2] + '</button>'; }).join('') + '</div>' +
         (R.loading ? '<p class="note">Carico…</p>' : R.err ? '<p class="note">Non riesco a leggere il report (' + esc(R.err) + ').</p>' : !list.length ? '<p class="note">Niente da mostrare.</p>' :
