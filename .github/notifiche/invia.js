@@ -118,7 +118,7 @@ async function unaAzienda(admin, root, azDoc, spazi) {
         else console.log('Errore su un telefono:', x.error && x.error.code);
       });
       if (morti.length) await db.collection('notifiche').doc(n.id).update({ tokens: tokens.filter(function (t) { return morti.indexOf(t) < 0; }) });
-      } catch (e) { console.log('Persona saltata (' + (e && e.code ? e.code : 'errore') + ').'); }
+      } catch (e) { process.exitCode = 1; console.log('Persona saltata (' + (e && e.code ? e.code : 'errore') + ').'); }
     }
     console.log('Mandate ' + inviati + ' notifiche (' + tag + ') a ' + dest.length + ' persone.');
   }

@@ -94,7 +94,7 @@ async function unaAzienda(admin, root, azDoc, now, r) {
     // segnato anche se nessun telefono l'ha ricevuto: si riprova solo al prossimo avvio
     await db.collection('cronometri').doc(c.id).update({ avvisatoPer: c.inizio });
     inviati += ok;
-    } catch (e) { console.log('Cronometro saltato (' + (e && e.code ? e.code : 'errore') + ').'); }
+    } catch (e) { process.exitCode = 1; console.log('Cronometro saltato (' + (e && e.code ? e.code : 'errore') + ').'); }
   }
   console.log('Mandati ' + inviati + ' avvisi per ' + lista.length + ' cronometri dimenticati.');
 }

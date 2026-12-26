@@ -107,12 +107,12 @@ async function main() {
       console.log('Azienda ' + idFile(ref.id) + ': ' + r.tot + ' voci.');
       // l'app mostra la data dell'ultima copia automatica in Altro › Copia dei dati: se non si riesce a scriverla, la copia vale lo stesso
       try { await ref.collection('impostazioni').doc('backup').set({ auto: { ultima: now.toISOString(), voci: r.tot } }, { merge: true }); }
-      catch (e) { console.log('Data della copia non scritta per ' + idFile(ref.id) + '.'); }
+      catch (e) { process.exitCode = 1; console.log('Data della copia non scritta per ' + idFile(ref.id) + '.'); }
     } catch (e) { guasti.push(idFile(ref.id)); console.log('Azienda ' + idFile(ref.id) + ' non copiata: ' + (e && e.code ? e.code : 'errore')); }
   }
   var c = await comuni(db);
   scriviFile(dir + '/servizio-copia-' + giorno + '.json', { app: 'Gestionale cantiere', tipo: 'Copia del servizio', formato: 1, creata: now.toISOString(), voci: c.tot }, 'documenti', c.doc, 1);
-  if (guasti.length) console.log('Aziende non copiate: ' + guasti.length + '. Le altre sono state copiate.');
+  if (guasti.length) { console.log('Aziende non copiate: ' + guasti.length + '. Le altre sono state copiate.'); process.exitCode = 1; } // il lavoro finisce, ma resta rosso: è l'avviso per chi guarda GitHub
   console.log('Copia pronta: ' + refs.length + ' aziende, ' + totale + ' voci delle aziende, ' + c.tot + ' documenti comuni.');
 }
 
