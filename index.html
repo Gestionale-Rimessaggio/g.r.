@@ -1498,6 +1498,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
   function fmtDate(iso) { var t = isoToUTC(iso); if (t == null) return ''; var d = new Date(t); return d.getUTCDate() + ' ' + MESI[d.getUTCMonth()] + ' ' + d.getUTCFullYear(); }
   function fmtDayLong(iso) { var t = isoToUTC(iso); if (t == null) return ''; var d = new Date(t); return GIORNI[d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + MESI_L[d.getUTCMonth()]; }
   function monthLabel(key) { var p = key.split('-'); return MESI_L[+p[1] - 1] + ' ' + p[0]; }
+  function arrN(a) { return Array.isArray(a) ? a.length : 0; } // quante voci ha una lista; se il dato non è una lista, zero
   function num(n) { return (n == null || n === '' || !isFinite(n)) ? null : Number(n); }
   function fmtNum(n, dec) { return Number(n).toLocaleString('it-IT', { maximumFractionDigits: dec == null ? 0 : dec }); }
   function fmtOre(n) { return num(n) == null ? '' : fmtNum(n) + ' h'; }
@@ -1909,7 +1910,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     if (l.altreBarche && l.altreBarche.length) sub.push('Barche coinvolte: ' + esc(l.altreBarche.map(function (id) { var bb = boatById(id); return bb ? bb.nome : ''; }).filter(Boolean).join(', ')));
     if (num(l.oreMotore) != null) sub.push(esc(fmtOre(l.oreMotore)) + ' motore');
     if (l.ricambi && l.ricambi.length) sub.push('Ricambi: ' + esc(fmtRic(l.ricambi)));
-    if (l.foto && l.foto.length) sub.push(l.foto.length + ' foto');
+    if (Array.isArray(l.foto) && l.foto.length) sub.push(l.foto.length + ' foto');
     if (!isEntry && l.fuori && l.fuori.ditta) sub.push((lfAperto(l) ? 'Fuori: ' : 'Ditta: ') + esc(l.fuori.ditta) + (l.fuori.rientrato && l.stato !== 'fatto' ? ' (rientrato)' : ''));
     var lfS = lfAperto(l) ? lfWhen(l) : null, att = !isEntry && attOf(l);
     if (att) { pc = 'soon'; lfS = { lv: attGiorni(att) >= 7 ? 'soon' : 'muted', t: attTxt(att) }; }
@@ -2206,7 +2207,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     telHome(push); effHome(push); fuHome(push); chvHome(push); chHome(push);
     var pend = myPendingDays();
     if (pend.length) push('conferme', featCard('soon', I.check, pend.length === 1 ? 'Conferma la tua giornata' : 'Hai ' + pend.length + ' giornate da confermare',
-      cap(fmtDayLong(pend[0])) + (pend.length > 1 ? ' e altre' : ''), '', '<button type="button" class="btn" data-act="go-scheda" data-d="' + pend[0] + '">Vai alla scheda lavoro</button>'));
+      cap(fmtDayLong(pend[0])) + (pend.length > 1 ? ' e altre' : ''), '', '<button type="button" class="btn" data-act="go-scheda" data-d="' + esc(pend[0]) + '">Vai alla scheda lavoro</button>'));
     variOpen().filter(function (v) { return v.data <= t1; }).slice(0, 4).forEach(function (v) {
       var b = boatById(v.barcaId), lv = v.data < t0 ? 'late' : 'vio';
       push('vari', featCard(lv, I.updown, (TIPI_V[v.tipo] || 'Movimento') + ' · ' + (b ? b.nome : 'Barca eliminata'), b ? [b.modello, b.posto].filter(Boolean).join(' · ') : '',
@@ -2617,7 +2618,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
   function cpCerca(b) { return cpList().map(function (c) { return cpTxt(c, cpVal(b, c)); }).filter(Boolean).join(' '); }
   function cpInputs(b, g) {
     return cpList(g).map(function (c) {
-      var id = 'f-cp-' + c.id, v = cpVal(b, c), sc = (c.scelte || []).slice();
+      var id = 'f-cp-' + esc(c.id), v = cpVal(b, c), sc = (c.scelte || []).slice();
       if (c.tipo === 'si') return field(lab(id, c.nome), '<select id="' + id + '">' + opts([['', '—'], ['si', 'Sì'], ['no', 'No']], v === true ? 'si' : v === false ? 'no' : '') + '</select>');
       if (c.tipo === 'scelta') { if (v !== '' && sc.indexOf(String(v)) < 0) sc.push(String(v)); return field(lab(id, c.nome), '<select id="' + id + '">' + opts([['', '—']].concat(sc), v) + '</select>'); }
       if (c.tipo === 'data') return field(lab(id, c.nome), inp(id, v, 'type="date"'));
@@ -3838,7 +3839,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
       return '<div class="feat-status t-soon">' + esc(nameOf(x.l.utente) + ', ' + schGiorno(x.l.data) + ': «' + tt + '» · ' + x.why) + '</div>';
     }).join('') + (c.length > 5 ? '<div class="feat-status">e altri ' + (c.length - 5) + '</div>' : '');
     return featCard('soon', I.cal, c.length === 1 ? 'Un permesso da controllare' : c.length + ' permessi da controllare', 'Permessi scritti nelle schede lavoro', righe,
-      '<button type="button" class="btn" data-act="go-scheda" data-d="' + c[0].l.data + '">Vai alla scheda</button><button type="button" class="btn sec" data-act="perm-visti">Visti</button>');
+      '<button type="button" class="btn" data-act="go-scheda" data-d="' + esc(c[0].l.data) + '">Vai alla scheda</button><button type="button" class="btn sec" data-act="perm-visti">Visti</button>');
   }
   async function permVisti() {
     var c = permDaControllare(); if (!c.length) return;
@@ -3894,7 +3895,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     if (!adm || (c.every(function (x) { return x.u === S.myId; }))) {
       var righe = c.slice(0, 5).map(function (x) { return '<div class="feat-status t-late">' + esc(cap(schGiorno(x.d)) + ': ' + fmtH(x.ore) + ' su ' + fmtNum(x.min, 2)) + '</div>'; }).join('') + (c.length > 5 ? '<div class="feat-status">e altri ' + (c.length - 5) + ' giorni</div>' : '');
       return featCard('late', I.alarm, c.length === 1 ? 'Completa la tua scheda lavoro' : 'Hai ' + c.length + ' schede lavoro da completare', 'Ci vogliono almeno ' + SCH_MIN + ' ore al giorno', righe,
-        '<button type="button" class="btn" data-act="go-scheda" data-d="' + c[0].d + '">Vai alla scheda lavoro</button>');
+        '<button type="button" class="btn" data-act="go-scheda" data-d="' + esc(c[0].d) + '">Vai alla scheda lavoro</button>');
     }
     var per = {}, ord = []; c.forEach(function (x) { if (!per[x.u]) { per[x.u] = []; ord.push(x.u); } per[x.u].push(x); });
     ord.sort(byPerson);
@@ -4177,7 +4178,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     if (l.opId) sub.push('Servizio');
     if (l.categoria && l.categoria !== 'Altro') sub.push(l.categoria);
     if (l.ricambi && l.ricambi.length) sub.push('Ricambi: ' + fmtRic(l.ricambi));
-    if (l.foto && l.foto.length) sub.push(l.foto.length + ' foto');
+    if (Array.isArray(l.foto) && l.foto.length) sub.push(l.foto.length + ' foto');
     var flags = (schPerm(l) ? '<span class="pill">Permesso · non conta come ore lavorate</span> ' : '') + (l.daSegnare ? '<span class="pill soon">Tempo da segnare' + (stimaStr(l.stimaMin, l.stimaMax) ? ' · stimato ' + esc(stimaStr(l.stimaMin, l.stimaMax)) : '') + '</span> ' : '') +
       (l.modDopoConferma ? '<span class="pill soon">Modificata dopo la conferma</span> ' : '') + (l.aggiuntaDopoConferma ? '<span class="pill soon">Aggiunta dopo la conferma</span>' : '');
     var inner = '<span class="dblock hrs"><b>' + (l.daSegnare ? '—' : fmtNum(num(l.oreLavoro) || 0, 2)) + '</b><small>ore</small></span><span class="main"><span class="title">' + esc(l.titolo || 'Mansione') + '</span><span class="sub">' + sub.map(esc).join(' · ') + '</span>' +
@@ -4209,7 +4210,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
       if (S.canWrite) {
         acts += '<button type="button" class="btn" data-act="new-entry">' + I.plus + 'Mansione</button>';
         if (!crMine() && day === today) acts += '<button type="button" class="btn sec" data-act="cr-start">' + I.hours + 'Cronometro</button>';
-        if (my.length && !conf && !future) acts += '<button type="button" class="btn sec" data-act="conf-day" data-d="' + day + '">' + I.check + 'Conferma giornata</button>';
+        if (my.length && !conf && !future) acts += '<button type="button" class="btn sec" data-act="conf-day" data-d="' + esc(day) + '">' + I.check + 'Conferma giornata</button>';
       }
       var state = conf ? '<span class="pill ok">Giornata confermata</span>' + (changed(myAll) ? ' <span class="pill soon">con modifiche</span>' : '')
         : (my.length && !future ? '<span class="pill soon">Da confermare</span>' : '');
@@ -4860,7 +4861,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
         '<button type="button" class="btn" data-act="giro-open" data-id="' + esc(gd.g.id) + '">Continua il giro</button>');
     }
     var n = giroATerra().length, nc = giroCoperte(); if (!n || !S.canWrite) return '';
-    var d = ' data-d="' + gd.day + '" data-kn="' + Math.round(gd.kn) + '"';
+    var d = ' data-d="' + esc(gd.day) + '" data-kn="' + Math.round(gd.kn) + '"';
     return featCard('late', I.wind, (gd.day === todayISO() ? 'Oggi' : 'Ieri') + ' raffiche fino a ' + fmtNum(gd.kn, 0) + ' nodi',
       'Fai il giro ' + (n === 1 ? 'della barca a terra' : 'delle ' + n + ' barche a terra') + ': teli, cavalletti, cinghie, acqua nel pozzetto.' + (nc ? ' Salto ' + (nc === 1 ? 'quella nel capannone' : 'le ' + nc + ' nel capannone') + '.' : ''), '',
       '<button type="button" class="btn" data-act="giro-start"' + d + '>Inizia il giro</button><button type="button" class="btn sec" data-act="giro-salta"' + d + '>Non serve</button>');
@@ -6539,7 +6540,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
       title: percTitolo(), menu: true,
       body: '<p class="context">' + esc(b.nome || 'Barca') + (tr ? ': ' + fmtNum(tr.H, 2) + ' m di altezza e ' + fmtNum(tr.W, 2) + ' m di larghezza' + (sel ? ' su ' + esc(sel.nome || 'carrello') : '') : '') + '.</p>' +
         '<div id="rt-map" class="rt-map"><div class="rt-wait">Carico la mappa…</div></div>' +
-        '<p class="cap" style="margin:2px 2px 0">' + (s.da && s.a && s.modo === 'indirizzi' ? esc(s.da.nome || s.da.testo) + ' → ' + esc(s.a.nome || s.a.testo) + ' · ' : '') + fmtKm(num(s.m) || rtLen(rtPts(s.linea))) + (s.min ? ' · circa ' + s.min + ' min in auto' : '') + '</p>' +
+        '<p class="cap" style="margin:2px 2px 0">' + (s.da && s.a && s.modo === 'indirizzi' ? esc(s.da.nome || s.da.testo) + ' → ' + esc(s.a.nome || s.a.testo) + ' · ' : '') + fmtKm(num(s.m) || rtLen(rtPts(s.linea))) + (num(s.min) ? ' · circa ' + num(s.min) + ' min in auto' : '') + '</p>' +
         (s.ind && s.ind.length ? '<details class="rt-det"><summary>Indicazioni (' + s.ind.length + ')</summary><ol>' + s.ind.map(function (x) { return '<li>' + esc(x.t) + (x.m ? ' <span class="cap">' + fmtKm(x.m) + '</span>' : '') + '</li>'; }).join('') + '</ol></details>' : '') +
         (lst ? '<div class="group" style="margin-top:10px">' + lst + '</div>' : '') +
         (S.canWrite ? '<button type="button" class="link" data-act="perc-edit" style="margin-top:8px">Cambia la strada o i passaggi</button>' : ''),
@@ -10464,7 +10465,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
         function units() {
           var t = rifTipo(ts.value) || t0, cur = first ? u0 : (us.value === 'kg' ? 'kg' : t.unita);
           var list = t.unita === 'kg' ? ['kg'] : [t.unita, 'kg'];
-          us.innerHTML = list.map(function (u) { return '<option value="' + u + '"' + (u === cur ? ' selected' : '') + '>' + rifUn(u, 2) + '</option>'; }).join('');
+          us.innerHTML = list.map(function (u) { return '<option value="' + esc(u) + '"' + (u === cur ? ' selected' : '') + '>' + esc(rifUn(u, 2)) + '</option>'; }).join('');
           var info = [t.cont, rifDittaNome(t.ditta)]; if (t.es) info.push('es. ' + t.es);
           $('#f-rtInfo').textContent = 'Va in: ' + info.join(' · '); first = false; kg();
         }
@@ -10706,7 +10707,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     var sub = [x.nome ? x.tipo : '', [x.marca, x.modello].filter(Boolean).join(' '), x.misure, [x.colore, x.tessuto].filter(Boolean).join(', ')].filter(Boolean);
     var st = x.stato === 'buono' ? '<span class="pill ok">Buono</span>' : x.stato === 'sistemare' ? '<span class="pill soon">Da sistemare</span>' : x.stato === 'sostituire' ? '<span class="pill late">Da sostituire</span>' : '';
     return '<button type="button" class="row" data-act="edit-attr" data-id="' + esc(x.id) + '"><span class="main"><span class="title">' + esc(attrLabel(x)) + '</span>' + (sub.length ? '<span class="sub">' + esc(sub.join(' · ')) + '</span>' : '') + '</span>' +
-      '<span class="side">' + st + ((x.foto || []).length ? '<span class="cap">' + x.foto.length + ' foto</span>' : '') + '</span></button>';
+      '<span class="side">' + st + ((Array.isArray(x.foto) && x.foto.length) ? '<span class="cap">' + x.foto.length + ' foto</span>' : '') + '</span></button>';
   }
   /* ---------- Roba del cliente in deposito: tender, fuoribordo, cuscini, tendalini… Cosa, dove è riposta, foto.
      Alla riconsegna si spunta ciò che torna al cliente. Il cliente la vede nel portale (cosa, quanti, foto: non dove né le note). ---------- */
@@ -10718,7 +10719,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
   function compRow(x) {
     var g = x.garanzia && x.garanzia >= todayISO(), sub = [x.matricola ? 'Matr. ' + x.matricola : '', x.anno ? 'anno ' + x.anno : '', x.montatoDa ? 'montato da ' + x.montatoDa + (x.montatoIl ? ' il ' + fmtDate(x.montatoIl) : '') : ''].filter(Boolean);
     return '<button type="button" class="row" data-act="edit-comp" data-id="' + esc(x.id) + '"><span class="main"><span class="title">' + esc([x.tipo, x.modello].filter(Boolean).join(' · ') || 'Componente') + '</span>' + (sub.length ? '<span class="sub">' + esc(sub.join(' · ')) + '</span>' : '') + '</span>' +
-      '<span class="side">' + (g ? '<span class="pill ok">Garanzia fino al ' + esc(fmtDate(x.garanzia)) + '</span>' : '') + ((x.foto || []).length ? '<span class="cap">' + x.foto.length + ' foto</span>' : '') + '</span></button>';
+      '<span class="side">' + (g ? '<span class="pill ok">Garanzia fino al ' + esc(fmtDate(x.garanzia)) + '</span>' : '') + ((Array.isArray(x.foto) && x.foto.length) ? '<span class="cap">' + x.foto.length + ' foto</span>' : '') + '</span></button>';
   }
   function compSheet(x, boatId) {
     var isNew = !x; x = x || { barcaId: boatId || '' };
@@ -10759,7 +10760,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
   function depoRow(x) {
     var rest = x.stato === 'restituito', sub = [rest ? 'Restituita il ' + fmtDate(x.restituito) : x.dove ? 'Dove: ' + x.dove : 'Dove: non segnato', x.note].filter(Boolean);
     return '<button type="button" class="row" data-act="edit-depo" data-id="' + esc(x.id) + '"' + (rest ? ' style="opacity:.65"' : '') + '><span class="main"><span class="title">' + esc(x.cosa || 'Senza nome') + (num(x.quanti) > 1 ? ' ×' + fmtNum(x.quanti) : '') + '</span><span class="sub">' + esc(sub.join(' · ')) + '</span></span>' +
-      '<span class="side">' + (rest ? '<span class="pill">Restituita</span>' : '<span class="pill teal">In deposito</span>') + ((x.foto || []).length ? '<span class="cap">' + x.foto.length + ' foto</span>' : '') + '</span></button>';
+      '<span class="side">' + (rest ? '<span class="pill">Restituita</span>' : '<span class="pill teal">In deposito</span>') + ((Array.isArray(x.foto) && x.foto.length) ? '<span class="cap">' + x.foto.length + ' foto</span>' : '') + '</span></button>';
   }
   function depoSheet(x, boatId) {
     var isNew = !x; x = x || { barcaId: boatId || '', stato: 'deposito' };
@@ -10982,7 +10983,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     if (!mods.length) h += emptyCard(I.list, 'Nessun gruppo di servizi', 'Crea i gruppi dei servizi che fate spesso: trasporti, alaggi, movimentazioni, vari, lavaggi.', ['new-opmod', 'Crea gruppo']);
     mods.forEach(function (m) {
       h += '<div class="group" style="margin-bottom:10px"><div class="row"><span class="ic-circle">' + I.list + '</span><span class="main"><span class="title">' + esc(m.nome) + (m.bozza ? ' <span class="pill soon">Bozza</span>' : '') + '</span>' +
-        '<span class="sub">' + ((m.fisse || []).length ? (m.fisse || []).length + ' voci fisse · ' : '') + (m.varianti || []).length + ((m.varianti || []).length === 1 ? ' variante' : ' varianti') + '</span></span>' +
+        '<span class="sub">' + (arrN(m.fisse) ? arrN(m.fisse) + ' voci fisse · ' : '') + arrN(m.varianti) + (arrN(m.varianti) === 1 ? ' variante' : ' varianti') + '</span></span>' +
         (S.canWrite ? '<button type="button" class="chk" data-act="edit-opmod" data-id="' + esc(m.id) + '">' + I.pencil + 'Modifica</button>' : '') + '</div>';
       (m.varianti || []).forEach(function (v) {
         var st = opStats(m.id, v.nome), vs = varStima(m.id, v.nome);
@@ -11048,7 +11049,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
       return (m.varianti || []).map(function (v, i) {
         var st = opStats(m.id, v.nome), vs = svcStima(m.id, v.nome, bid);
         return '<label class="vopt"><input type="radio" name="f-var" value="' + esc(v.nome) + '"' + ((sel ? v.nome === sel : i === 0) ? ' checked' : '') + '><span class="main"><span class="title">' + esc(v.nome) + '</span><span class="vstat">Stimato <b>' + esc(vs.txt || 'da impostare') + '</b>' +
-          (stimaFonteTxt(vs.fonte) ? ' (' + stimaFonteTxt(vs.fonte) + ')' : st ? ' · reale medio <b>' + fmtDur(st.avg) + '</b>' : '') + ' · ' + ((m.fisse || []).length + (v.voci || []).length) + ' voci</span></span></label>';
+          (stimaFonteTxt(vs.fonte) ? ' (' + stimaFonteTxt(vs.fonte) + ')' : st ? ' · reale medio <b>' + fmtDur(st.avg) + '</b>' : '') + ' · ' + (arrN(m.fisse) + arrN(v.voci)) + ' voci</span></span></label>';
       }).join('');
     }
     var body = field(lab('f-barca', 'Barca'), boatSelect(boatId || '')) +
@@ -12013,7 +12014,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     }
     h += secH('Cosa ricevo') + '<div class="group"><label class="row check" style="padding:12px 14px"><input type="checkbox" data-nt="scadenze"' + (!me || me.scadenze !== false ? ' checked' : '') + (c.chi === 'admin' && !S.isOwner ? ' disabled' : '') + '> Scadenze' + (c.cantiere ? ' delle barche e del cantiere' : ' delle barche') + '</label>' +
       '<label class="row check" style="padding:12px 14px"><input type="checkbox" data-nt="cronometro"' + (!me || me.cronometro !== false ? ' checked' : '') + '> Il mio cronometro dimenticato acceso (oltre ' + CR_DIMENTICATO + ' ore)</label>' +
-      (S.isOwner ? '<label class="row check" style="padding:12px 14px"><input type="checkbox" data-nt="spazio"' + (!me || me.spazio !== false ? ' checked' : '') + '> <span>Spazio quasi pieno (foto all’80% e al 95% dello spazio dell’azienda' + (c.spazioQuota ? ', ' + c.spazioQuota + ' MB' : '') + ')</span></label>' : '') + '</div>';
+      (S.isOwner ? '<label class="row check" style="padding:12px 14px"><input type="checkbox" data-nt="spazio"' + (!me || me.spazio !== false ? ' checked' : '') + '> <span>Spazio quasi pieno (foto all’80% e al 95% dello spazio dell’azienda' + (num(c.spazioQuota) ? ', ' + num(c.spazioQuota) + ' MB' : '') + ')</span></label>' : '') + '</div>';
     if (c.chi === 'admin' && !S.isOwner) h += '<p class="cap" style="margin:8px 4px 0">Per ora le scadenze arrivano solo agli amministratori.</p>';
     h += '<p class="cap" style="margin:8px 4px 0">Gli altri avvisi (vari del giorno, programma, magazzino, meteo) arriveranno qui quando li decidete.</p>';
     if (S.isOwner) {
@@ -12526,7 +12527,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
         days.length + (days.length === 1 ? ' giorno' : ' giorni') + (p.pm ? ' · ' + fmtH(p.pm) + ' di permesso' : '') + (pend ? ' · <span class="t-soon">' + pend + ' da confermare</span>' : ' · tutti confermati') + '</span></span><span class="side"><span class="big" style="font-size:1.25rem">' + fmtNum(p.tot, 2) + ' <small>h</small></span></span></button>';
       if (open) days.forEach(function (d) {
         var cf = isConfirmed(uid, d);
-        h += '<button type="button" class="row" data-act="go-scheda" data-d="' + d + '" style="padding-left:58px">' + '<span class="main"><span class="title" style="font-weight:500;text-transform:capitalize">' + esc(fmtDayLong(d)) + '</span></span>' +
+        h += '<button type="button" class="row" data-act="go-scheda" data-d="' + esc(d) + '" style="padding-left:58px">' + '<span class="main"><span class="title" style="font-weight:500;text-transform:capitalize">' + esc(fmtDayLong(d)) + '</span></span>' +
           '<span class="side" style="flex-direction:row;align-items:center;gap:8px">' + (cf ? '<span class="pill ok">Confermata</span>' : '<span class="pill soon">Da confermare</span>') + '<span class="amount">' + fmtH(p.days[d]) + (p.perm[d] ? ' <small class="t-soon">+ ' + fmtNum(p.perm[d], 2) + ' perm.</small>' : '') + '</span></span></button>';
       });
     });
@@ -12771,7 +12772,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     var h = '<div class="chips" role="group" aria-label="Periodo">' + [['mese', 'Questo mese'], ['3mesi', 'Ultimi 3 mesi'], ['anno', 'Quest’anno'], ['tutto', 'Tutto']].map(function (o) {
       return '<button type="button" data-act="res-range" data-r="' + o[0] + '" aria-pressed="' + (V.resRange === o[0]) + '">' + o[1] + '</button>';
     }).join('') + '</div>';
-    h += '<div class="doc"><img class="doc-logo" alt="' + esc(NOME()) + '" src="' + NM_MARCA.logo() + '"><div class="eyebrow">Resoconto lavori</div><h3>' + esc(b.nome || 'Barca') + '</h3><div class="sub">' + esc([b.modello, b.posto ? 'posto ' + b.posto : ''].filter(Boolean).join(' · ')) + '</div>' +
+    h += '<div class="doc"><img class="doc-logo" alt="' + esc(NOME()) + '" src="' + esc(NM_MARCA.logo()) + '"><div class="eyebrow">Resoconto lavori</div><h3>' + esc(b.nome || 'Barca') + '</h3><div class="sub">' + esc([b.modello, b.posto ? 'posto ' + b.posto : ''].filter(Boolean).join(' · ')) + '</div>' +
       (b.proprietario ? '<div class="sub">Cliente: ' + esc(b.proprietario) + '</div>' : '') + '<div class="sub" style="margin-top:6px">' + esc(resPeriod(d.from)) + '</div>';
     if (!d.list.length) return h + '<p class="cap" style="margin-top:16px">Nessun lavoro fatto in questo periodo.</p></div>';
     h += '<div class="tots"><div><b>' + fmtNum(d.ore, 2) + ' h</b><span>Ore di manodopera</span></div><div><b>' + d.list.length + '</b><span>' + (d.list.length === 1 ? 'Lavoro eseguito' : 'Lavori eseguiti') + '</span></div>' +
@@ -12810,7 +12811,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
       if (num(l.oreLavoro) != null) sub.push(fmtH(l.oreLavoro));
       if (l.categoria && l.categoria !== 'Altro') sub.push(l.categoria);
       if (l.ricambi && l.ricambi.length) sub.push('Ricambi: ' + fmtRic(l.ricambi));
-      if (l.foto && l.foto.length) sub.push(l.foto.length + ' foto');
+      if (Array.isArray(l.foto) && l.foto.length) sub.push(l.foto.length + ' foto');
       add('lav', l.data || l.modificato, l.titolo || 'Lavoro', sub.join(' · '), 'edit-lav', l.id, I.wrench);
     });
     Object.keys(mans).forEach(function (d) {
@@ -14024,7 +14025,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
   }
   function kitSelect() {
     var ks = (S.kit || []).slice().sort(byName);
-    return ks.length ? '<select class="rc-kit" aria-label="Aggiungi un kit"><option value="">＋ Aggiungi un kit…</option>' + ks.map(function (k) { return '<option value="' + esc(k.id) + '">' + esc(k.nome) + ' (' + (k.righe || []).length + ' pezzi)</option>'; }).join('') + '</select>' : '';
+    return ks.length ? '<select class="rc-kit" aria-label="Aggiungi un kit"><option value="">＋ Aggiungi un kit…</option>' + ks.map(function (k) { return '<option value="' + esc(k.id) + '">' + esc(k.nome) + ' (' + arrN(k.righe) + ' pezzi)</option>'; }).join('') + '</select>' : '';
   }
   function kitListSheet() {
     var ks = (S.kit || []).slice().sort(byName);

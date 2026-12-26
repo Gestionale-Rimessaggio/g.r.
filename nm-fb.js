@@ -197,7 +197,7 @@
     var o = $('#nmfb'); if (!o) { o = document.createElement('div'); o.id = 'nmfb'; document.body.appendChild(o); }
     o.className = html === '<div class="spin"></div>' ? 'load' : ''; // caricamento: logo al centro dello schermo come nella schermata d'avvio, rotellina sotto
     var firma = o.className !== 'load' && window.NM_MARCA && NM_MARCA.kardan && !NM_MARCA.kardan() ? '<div class="kfirma">con <img src="kardan/scritta-chiara.svg" alt="Kardan"></div>' : ''; // il nome dell'azienda in alto, Kardan firma in piccolo
-    o.innerHTML = '<div class="box">' + (logoSrc() ? '<img class="logo" alt="' + esc(nomeAz()) + '" src="' + logoSrc() + '">' : '<h2>' + esc(nomeAz()) + '</h2>') + html + firma + '</div>';
+    o.innerHTML = '<div class="box">' + (logoSrc() ? '<img class="logo" alt="' + esc(nomeAz()) + '" src="' + esc(logoSrc()) + '">' : '<h2>' + esc(nomeAz()) + '</h2>') + html + firma + '</div>';
     return o;
   }
   function hideOverlay() { var o = $('#nmfb'); if (o) o.remove(); }
@@ -1050,20 +1050,20 @@
       var bname = function (bid) { return B[bid] ? (B[bid].nome || 'Barca') : 'Barca eliminata'; };
       var row = function (id) {
         var u = UT[id], self = id === ME.uid, a = '', isCl = u.ruolo === 'cliente';
-        if (u.stato === 'in_attesa') a = '<button class="b pri" data-nm="ok" data-id="' + id + '">' + (u.tipo === 'cliente' ? 'Approva come cliente' : 'Approva') + '</button><button class="b red" data-nm="no" data-id="' + id + '">Rifiuta</button>';
+        if (u.stato === 'in_attesa') a = '<button class="b pri" data-nm="ok" data-id="' + esc(id) + '">' + (u.tipo === 'cliente' ? 'Approva come cliente' : 'Approva') + '</button><button class="b red" data-nm="no" data-id="' + esc(id) + '">Rifiuta</button>';
         else if (u.stato === 'attivo') a = self ? '<span class="note" style="margin:0">Sei tu</span>' :
-          '<select data-nm="ruolo" data-id="' + id + '">' + ['base', 'admin', 'cliente'].map(function (r) { return '<option value="' + r + '"' + ((u.ruolo === 'editor' ? 'base' : u.ruolo) === r ? ' selected' : '') + '>' + RUOLI[r] + '</option>'; }).join('') + '</select>' +
-          '<button class="b red" data-nm="block" data-id="' + id + '">Sospendi</button>' +
-          (tabStr() && !isCl ? '<button class="b' + (u.tablet ? ' pri' : '') + '" data-nm="tab" data-id="' + id + '">' + (u.tablet ? 'È il tablet condiviso' : 'Usa come tablet condiviso') + '</button>' +
-            (u.tablet ? '' : '<button class="b" data-nm="pin-a" data-id="' + id + '">' + (pinDi(id) ? 'Cambia PIN tablet' : 'Metti PIN tablet') + '</button>') : '');
-        else a = '<button class="b" data-nm="ok" data-id="' + id + '">Riattiva</button>' + (self ? '' : '<button class="b red" data-nm="del" data-id="' + id + '">Cancella account</button>');
-        if (u.stato === 'attivo' && !isCl && !u.tablet) a += '<button class="b' + (schOn(id) ? ' pri' : '') + '" data-nm="sch" data-id="' + id + '">' + (schOn(id) ? '✓ Ore controllate' : 'Ore non controllate') + '</button>';
+          '<select data-nm="ruolo" data-id="' + esc(id) + '">' + ['base', 'admin', 'cliente'].map(function (r) { return '<option value="' + r + '"' + ((u.ruolo === 'editor' ? 'base' : u.ruolo) === r ? ' selected' : '') + '>' + RUOLI[r] + '</option>'; }).join('') + '</select>' +
+          '<button class="b red" data-nm="block" data-id="' + esc(id) + '">Sospendi</button>' +
+          (tabStr() && !isCl ? '<button class="b' + (u.tablet ? ' pri' : '') + '" data-nm="tab" data-id="' + esc(id) + '">' + (u.tablet ? 'È il tablet condiviso' : 'Usa come tablet condiviso') + '</button>' +
+            (u.tablet ? '' : '<button class="b" data-nm="pin-a" data-id="' + esc(id) + '">' + (pinDi(id) ? 'Cambia PIN tablet' : 'Metti PIN tablet') + '</button>') : '');
+        else a = '<button class="b" data-nm="ok" data-id="' + esc(id) + '">Riattiva</button>' + (self ? '' : '<button class="b red" data-nm="del" data-id="' + esc(id) + '">Cancella account</button>');
+        if (u.stato === 'attivo' && !isCl && !u.tablet) a += '<button class="b' + (schOn(id) ? ' pri' : '') + '" data-nm="sch" data-id="' + esc(id) + '">' + (schOn(id) ? '✓ Ore controllate' : 'Ore non controllate') + '</button>';
         if (isCl && u.stato === 'attivo') {
           var mine = u.barche || [], others = Object.keys(B).filter(function (b) { return mine.indexOf(b) < 0; }).sort(function (x, y) { return bname(x).localeCompare(bname(y), 'it'); });
-          a += '<div class="chips">' + (mine.length ? mine.map(function (b) { return '<span class="chip">' + esc(bname(b)) + '<button data-nm="unb" data-id="' + id + '" data-b="' + esc(b) + '" aria-label="Togli">×</button></span>'; }).join('') : '<span class="note" style="margin:0">Nessuna barca collegata</span>') + '</div>' +
-            '<select data-nm="addb" data-id="' + id + '"><option value="">+ Collega una sua barca…</option>' + others.map(function (b) { return '<option value="' + esc(b) + '">' + esc(bname(b) + (B[b].modello ? ' · ' + B[b].modello : '')) + '</option>'; }).join('') + '</select>';
+          a += '<div class="chips">' + (mine.length ? mine.map(function (b) { return '<span class="chip">' + esc(bname(b)) + '<button data-nm="unb" data-id="' + esc(id) + '" data-b="' + esc(b) + '" aria-label="Togli">×</button></span>'; }).join('') : '<span class="note" style="margin:0">Nessuna barca collegata</span>') + '</div>' +
+            '<select data-nm="addb" data-id="' + esc(id) + '"><option value="">+ Collega una sua barca…</option>' + others.map(function (b) { return '<option value="' + esc(b) + '">' + esc(bname(b) + (B[b].modello ? ' · ' + B[b].modello : '')) + '</option>'; }).join('') + '</select>';
         }
-        if (olds.length && u.stato !== 'bloccato' && !isCl && u.tipo !== 'cliente') a += '<select data-nm="link" data-id="' + id + '"><option value="">Collega ai dati vecchi…</option>' + olds.map(function (o) { return '<option value="' + esc(o.id) + '">È ' + esc(o.nome) + '</option>'; }).join('') + '</select>';
+        if (olds.length && u.stato !== 'bloccato' && !isCl && u.tipo !== 'cliente') a += '<select data-nm="link" data-id="' + esc(id) + '"><option value="">Collega ai dati vecchi…</option>' + olds.map(function (o) { return '<option value="' + esc(o.id) + '">È ' + esc(o.nome) + '</option>'; }).join('') + '</select>';
         return '<div class="u"><div class="nm">' + esc(u.nome || '(senza nome)') + (u.stato === 'attivo' ? '<span class="pill">' + esc(RUOLI[u.ruolo] || u.ruolo) + '</span>' : u.stato === 'in_attesa' ? '<span class="pill">' + (u.tipo === 'cliente' ? 'Cliente' : 'Lavora al cantiere') + '</span>' : '') + '</div><div class="em">' + esc(u.email || '') + '</div><div class="acts">' + a + '</div></div>';
       };
       var sec = function (t, list) { return list.length ? '<h4>' + t + ' (' + list.length + ')</h4><div class="grp">' + list.map(row).join('') + '</div>' : ''; };
@@ -1405,11 +1405,11 @@
   function crFzAz(k, A) {
     crFzLoad(); var f = A.funzioni || {}, dec = Object.keys(f).filter(function (x) { return f[x]; });
     if (CR.fzApri !== k) return '<h4>Funzioni</h4><div class="grp"><div class="u"><div class="em">' + (dec.length ? esc(dec.map(function (x) { return fzNome(x) + ': ' + (FZ_T.filter(function (o) { return o[0] === f[x]; })[0] || ['', f[x]])[1].toLowerCase(); }).join(' · ')) : 'Tutte come sceglie l’azienda in Aspetto dell’app') + '</div>' +
-      '<div class="acts"><button class="b" data-cr="fz-apri" data-id="' + k + '">Scegli le funzioni</button></div></div></div>';
+      '<div class="acts"><button class="b" data-cr="fz-apri" data-id="' + esc(k) + '">Scegli le funzioni</button></div></div></div>';
     return '<h4>Funzioni</h4><div class="grp">' + fzSez().map(function (x) {
       var v = f[x[0]] || '', ante = crFzAnte().indexOf(x[0]) >= 0;
       return '<div class="u" style="display:flex;gap:10px;align-items:center;justify-content:space-between"><div class="nm" style="min-width:0">' + esc(x[1]) + (ante ? '<span class="pill">novità</span>' : '') + '</div>' +
-        '<select data-crf="' + x[0] + '" data-id="' + k + '" style="' + FZ_SEL + '">' + FZ_T.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === v ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></div>';
+        '<select data-crf="' + x[0] + '" data-id="' + esc(k) + '" style="' + FZ_SEL + '">' + FZ_T.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === v ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></div>';
     }).join('') + '<div class="u"><div class="acts"><button class="b pri" data-cr="fz-chiudi">Fatto</button></div></div></div>' +
       '<p class="note">«Come sceglie l’azienda»: la accende o spegne l’amministratore. «Sempre accesa»: non si può spegnere. «Non disponibile»: sparisce del tutto. «In anteprima»: una novità che dai prima a quest’azienda (le altre non la vedono finché non la togli dalle novità). Ogni scelta vale subito.</p>';
   }
@@ -1539,7 +1539,7 @@
       var rk = CR.vista.slice(4), a = CR.az[rk], R = CR.att[rk] || { loading: true, list: [] }, F = CR.filtro;
       var list = R.list.filter(function (x) { return F === 'tutto' || crTipo(x) === F; });
       var n = function (t) { return R.list.filter(function (x) { return crTipo(x) === t; }).length; };
-      h += '<div class="top"><button class="back" data-cr="scheda" data-id="' + rk + '">‹ ' + esc(a.nome || 'Azienda') + '</button><h3>Report</h3><span style="min-width:64px"></span></div>' +
+      h += '<div class="top"><button class="back" data-cr="scheda" data-id="' + esc(rk) + '">‹ ' + esc(a.nome || 'Azienda') + '</button><h3>Report</h3><span style="min-width:64px"></span></div>' +
         '<div class="chips">' + [['tutto', 'Tutto', R.list.length], ['accessi', 'Accessi', n('accessi')], ['azioni', 'Azioni', n('azioni')], ['errori', 'Errori', n('errori')], ['pagine', 'Pagine aperte', n('pagine')]].map(function (c) {
           return '<button class="b' + (F === c[0] ? ' pri' : '') + '" data-cr="filtro" data-id="' + c[0] + '">' + c[1] + ' ' + c[2] + '</button>'; }).join('') + '</div>' +
         (R.loading ? '<p class="note">Carico…</p>' : R.err ? '<p class="note">Non riesco a leggere il report (' + esc(R.err) + ').</p>' : !list.length ? '<p class="note">Niente da mostrare.</p>' :
@@ -1554,20 +1554,20 @@
         '<br>Ultimo accesso: ' + esc(last ? (last.nome || '') + ', ' + crQuando(last.il) : 'nessuno') + (e7 ? ' · <span style="color:#ff8a80">' + e7 + (e7 === 1 ? ' errore' : ' errori') + ' in 7 giorni</span>' : '') + '</div>' +
         '<div class="acts">' + (A.telefono ? '<a class="b" style="text-decoration:none;color:inherit;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:9px 12px" href="tel:' + esc(String(A.telefono).replace(/[^\d+]/g, '')) + '">Chiama</a>' : '') +
         (A.email ? '<a class="b" style="text-decoration:none;color:inherit;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:9px 12px" href="mailto:' + esc(A.email) + '">Email</a>' : '') +
-        '<button class="b pri" data-cr="rep" data-id="' + k + '">Report</button><button class="b" data-cr="pagato" data-id="' + k + '">Segna pagato</button>' + (!A.abbonata ? '<button class="b" data-cr="prova" data-id="' + k + '">Giorni di prova</button>' : '') + '<button class="b" data-cr="quota" data-id="' + k + '">Quota spazio</button><button class="b" data-cr="aimax" data-id="' + k + '">Limite AI</button>' +
-        (A.assistenza ? '<button class="b" data-cr="entra" data-id="' + k + '">Entra per assistenza</button>' : '') +
-        '<button class="b" data-cr="scarica" data-id="' + k + '"' + (CR.scarico ? ' disabled' : '') + '>Scarica i dati</button><button class="b red" data-cr="sosp" data-id="' + k + '">Sospendi</button></div>' +
+        '<button class="b pri" data-cr="rep" data-id="' + esc(k) + '">Report</button><button class="b" data-cr="pagato" data-id="' + esc(k) + '">Segna pagato</button>' + (!A.abbonata ? '<button class="b" data-cr="prova" data-id="' + esc(k) + '">Giorni di prova</button>' : '') + '<button class="b" data-cr="quota" data-id="' + esc(k) + '">Quota spazio</button><button class="b" data-cr="aimax" data-id="' + esc(k) + '">Limite AI</button>' +
+        (A.assistenza ? '<button class="b" data-cr="entra" data-id="' + esc(k) + '">Entra per assistenza</button>' : '') +
+        '<button class="b" data-cr="scarica" data-id="' + esc(k) + '"' + (CR.scarico ? ' disabled' : '') + '>Scarica i dati</button><button class="b red" data-cr="sosp" data-id="' + esc(k) + '">Sospendi</button></div>' +
         (CR.scarico ? '<div class="em" style="margin-top:8px">' + esc(CR.scarico) + '</div>' : '') + '</div></div>' +
         '<h4>Persone (' + crPersone(k).length + ')</h4><div class="grp">' + (crPersone(k).length ? crPersone(k).sort(function (x, y) { return String(CR.ut[x].nome || '').localeCompare(String(CR.ut[y].nome || ''), 'it'); }).map(function (u) {
           var p = CR.ut[u]; return '<div class="u"><div class="nm">' + esc(p.nome || '(senza nome)') + '<span class="pill">' + esc(RUOLI[p.ruolo] || p.ruolo || '') + '</span>' + (p.tablet ? '<span class="pill">tablet</span>' : '') + '</div><div class="em">Ultimo accesso: ' + esc(ult[u] ? crQuando(ult[u]) : 'non nelle ultime 300 righe') + '</div></div>';
         }).join('') : '<div class="u"><div class="em">Nessuno.</div></div>') + '</div>' +
         '<h4>Settore</h4><div class="grp"><div class="u" style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div class="nm">' + esc(settOk(A.settore) ? settNome(A.settore) : 'Non ancora scelto (resta Nautica)') + (A.settore === 'impianti' ? '<span class="pill">clienti: ' + (A.clienti === 'mansione' ? 'solo nella mansione' : 'con la scheda') + '</span>' : '') + '</div>' +
-        '<select data-crs="settore" data-id="' + k + '" style="' + FZ_SEL + '">' + (settOk(A.settore) ? '' : '<option value="" selected>Scegli…</option>') + SETT_L.map(function (x) { return '<option value="' + x[0] + '"' + (A.settore === x[0] ? ' selected' : '') + '>' + esc(x[1]) + '</option>'; }).join('') + '</select>' +
-        (A.settore === 'impianti' ? '<select data-crs="clienti" data-id="' + k + '" style="' + FZ_SEL + '"><option value="scheda"' + (A.clienti !== 'mansione' ? ' selected' : '') + '>Clienti con la scheda</option><option value="mansione"' + (A.clienti === 'mansione' ? ' selected' : '') + '>Clienti solo nella mansione</option></select>' : '') +
+        '<select data-crs="settore" data-id="' + esc(k) + '" style="' + FZ_SEL + '">' + (settOk(A.settore) ? '' : '<option value="" selected>Scegli…</option>') + SETT_L.map(function (x) { return '<option value="' + x[0] + '"' + (A.settore === x[0] ? ' selected' : '') + '>' + esc(x[1]) + '</option>'; }).join('') + '</select>' +
+        (A.settore === 'impianti' ? '<select data-crs="clienti" data-id="' + esc(k) + '" style="' + FZ_SEL + '"><option value="scheda"' + (A.clienti !== 'mansione' ? ' selected' : '') + '>Clienti con la scheda</option><option value="mansione"' + (A.clienti === 'mansione' ? ' selected' : '') + '>Clienti solo nella mansione</option></select>' : '') +
         '</div></div><p class="note">Lo sceglie l’azienda quando si registra (le aziende già iscritte al primo accesso dell’amministratore). Qui lo correggi: cambia subito parole, scheda e funzioni proposte, i dati restano.</p>' +
         crFzAz(k, A) +
         '<h4>Nota privata</h4><div class="grp"><div class="u"><textarea id="cr-nota" rows="3" maxlength="1000" style="width:100%;box-sizing:border-box;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#f4f5f7;padding:10px;font:inherit" placeholder="Solo per te: accordi, prezzo, cose da ricordare">' + esc(nota == null ? '' : nota) + '</textarea>' +
-        '<div class="acts"><button class="b pri" data-cr="nota" data-id="' + k + '">Salva nota</button></div></div></div>' +
+        '<div class="acts"><button class="b pri" data-cr="nota" data-id="' + esc(k) + '">Salva nota</button></div></div></div>' +
         '<p class="note">«Scarica i dati» funziona solo se l’azienda ha acceso «Permetti assistenza». Il file contiene persone e tutte le raccolte; le foto solo se le scegli.</p>';
       if (nota === undefined) { CR.note[k] = null; fs.collection('servizio').doc('note').collection('aziende').doc(k).get().then(function (d) { CR.note[k] = d.exists ? d.data().testo || '' : ''; crRender(); }, function () { CR.note[k] = ''; }); }
     } else {
@@ -1577,15 +1577,15 @@
         var a = CR.az[kk], st = a.stato, acts = '', info = '';
         if (st === 'in_attesa') {
           info = esc((a.adminNome || '') + ' · ' + (a.email || '') + ' · tel. ' + (a.telefono || '—')) + '<br>Richiesta del ' + esc(crQuando(a.creato));
-          acts = '<button class="b pri" data-cr="ok" data-id="' + kk + '">Approva</button><button class="b red" data-cr="no" data-id="' + kk + '">Rifiuta</button>';
+          acts = '<button class="b pri" data-cr="ok" data-id="' + esc(kk) + '">Approva</button><button class="b red" data-cr="no" data-id="' + esc(kk) + '">Rifiuta</button>';
         } else if (st === 'attiva') {
           var last = crUltimo(kk), e7 = crErr7(kk), R = CR.att[kk], np = crPersone(kk).length, na = crPersone(kk, 'in_attesa').length;
           info = crAbb(a) + '<br>' + esc(np + (np === 1 ? ' persona' : ' persone') + (na ? ' (+' + na + ' in attesa)' : '')) + ' · ' + crSpazio(a) + '<br>' +
             esc('Ultimo accesso: ' + (R && R.loading ? '…' : last ? crQuando(last.il) : 'nessuno')) + (e7 ? ' · <span style="color:#ff8a80">' + e7 + (e7 === 1 ? ' errore' : ' errori') + ' in 7 giorni</span>' : '');
-          acts = '<button class="b pri" data-cr="scheda" data-id="' + kk + '">Apri</button><button class="b" data-cr="rep" data-id="' + kk + '">Report</button>';
+          acts = '<button class="b pri" data-cr="scheda" data-id="' + esc(kk) + '">Apri</button><button class="b" data-cr="rep" data-id="' + esc(kk) + '">Report</button>';
         } else {
           info = esc((a.adminNome || '') + ' · ' + (a.email || ''));
-          acts = '<button class="b" data-cr="riatt" data-id="' + kk + '">' + (st === 'rifiutata' ? 'Approva' : 'Riattiva') + '</button>';
+          acts = '<button class="b" data-cr="riatt" data-id="' + esc(kk) + '">' + (st === 'rifiutata' ? 'Approva' : 'Riattiva') + '</button>';
         }
         return '<div class="u"><div class="nm">' + esc(a.nome || 'Azienda') + (st === 'attiva' && a.assistenza ? '<span class="pill">assistenza</span>' : '') + '</div><div class="em">' + info + '</div><div class="acts">' + acts + '</div></div>';
       };
@@ -1914,15 +1914,15 @@
     var tabs = CR_TABS.filter(function (t) { return t[0] === 'sc' ? c.scadOn && (scC || scL.length) : t[0] === 'de' ? c.deOn : t[0] === 'fo' ? foto : t[0] === 'mo' || t[0] === 'at' ? setCl() === 'nautica' : true; });
     var cur = CL.st[id]; if (!tabs.some(function (t) { return t[0] === cur; })) cur = 'cr';
     var h = '<div class="crt" role="tablist">' + tabs.map(function (t) { return '<button role="tab" data-cl="st" data-id="' + esc(id) + '" data-t="' + t[0] + '" aria-selected="' + (t[0] === cur) + '">' + t[1] + '</button>'; }).join('') + '</div>';
-    var nf = function (n) { return n == null ? '–' : String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
+    var nf = function (n) { return n == null ? '–' : esc(String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.')); };
     var tiles = (c.motori || []).map(function (m) { return [m.n, m.m, m.o]; }).concat((c.gen || []).map(function (g) { return ['Generatore', g.m, g.o]; }));
     var cOre = tiles.length ? '<div class="crm">' + tiles.map(function (t) { return '<div><span class="h">' + esc(t[0]) + (t[1] ? '<br>' + esc(t[1]) : '') + '</span><b>' + nf(t[2]) + '</b><small>ore</small></div>'; }).join('') + '</div>' +
       (c.oreAgg ? '<div class="upd" style="margin-top:6px">Ore lette il ' + esc(dataLunga(c.oreAgg)) + '</div>' : '') : '';
     var cVaro = '';
     if (c.varo) { var dv = Math.round((Date.parse(c.varo) - Date.parse(new Date().toISOString().slice(0, 10))) / 864e5); cVaro = '<div class="crv"><div><small>Varo</small><b>' + esc(dataLunga(c.varo)) + '</b></div><div class="n"><b>' + (dv < 0 ? '–' : dv) + '</b><small>' + (dv === 1 ? 'giorno' : 'giorni') + '</small></div></div>'; }
-    var cStato = c.stato ? '<h5>' + pt('Stato della barca', 'Stato della barca', 'Stato degli impianti') + '</h5><div class="crs"><div class="r" style="border-color:' + crPct(c.stato.tot) + '"><b>' + c.stato.tot + '</b><small>su 100</small></div><div class="l">' +
-      c.stato.voci.map(function (v) { return '<div><span>' + esc(v.t) + '</span><span>' + v.p + '%</span></div><i class="bar"><i style="width:' + v.p + '%;background:' + crPct(v.p) + '"></i></i>'; }).join('') + '</div></div>' : '';
-    var cTag = (c.tagliandi || []).length ? '<h5>' + pt('Prossimi tagliandi', 'Prossimi tagliandi', 'Prossime manutenzioni') + '</h5>' + c.tagliandi.map(function (t) { return '<div class="crg"><div><span>' + esc(t.t) + (t.m ? ' <small>(' + esc(t.m) + ')</small>' : '') + '</span><span style="color:' + crCol(t.lv) + '">' + esc(t.txt) + '</span></div><i class="bar"><i style="width:' + t.u + '%;background:' + crCol(t.lv) + '"></i></i></div>'; }).join('') : '';
+    var cStato = c.stato ? '<h5>' + pt('Stato della barca', 'Stato della barca', 'Stato degli impianti') + '</h5><div class="crs"><div class="r" style="border-color:' + crPct(c.stato.tot) + '"><b>' + esc(c.stato.tot) + '</b><small>su 100</small></div><div class="l">' +
+      c.stato.voci.map(function (v) { return '<div><span>' + esc(v.t) + '</span><span>' + esc(v.p) + '%</span></div><i class="bar"><i style="width:' + esc(v.p) + '%;background:' + crPct(v.p) + '"></i></i>'; }).join('') + '</div></div>' : '';
+    var cTag = (c.tagliandi || []).length ? '<h5>' + pt('Prossimi tagliandi', 'Prossimi tagliandi', 'Prossime manutenzioni') + '</h5>' + c.tagliandi.map(function (t) { return '<div class="crg"><div><span>' + esc(t.t) + (t.m ? ' <small>(' + esc(t.m) + ')</small>' : '') + '</span><span style="color:' + crCol(t.lv) + '">' + esc(t.txt) + '</span></div><i class="bar"><i style="width:' + esc(t.u) + '%;background:' + crCol(t.lv) + '"></i></i></div>'; }).join('') : '';
     var cMot = '<h5>Motori e generatore</h5>' + (tiles.length ? (c.motori || []).map(function (m) { return '<div class="lv"><span style="flex:1">' + esc(m.n) + '<br><small>' + esc([m.m, m.cv != null ? m.cv + ' cv' : ''].filter(Boolean).join(' · ')) + '</small></span><b>' + nf(m.o) + ' h</b></div>'; }).join('') +
       (c.gen || []).map(function (g) { return '<div class="lv"><span style="flex:1">Generatore<br><small>' + esc(g.m) + '</small></span><b>' + nf(g.o) + ' h</b></div>'; }).join('') : '<p style="margin:4px 0 0">Nessun motore segnato.</p>');
     var cSto = '';
@@ -1936,7 +1936,7 @@
     var ST = { buono: ['Buono', 'acqua'], sistemare: ['Da sistemare', 'lav'], sostituire: ['Da sostituire', 'no'] };
     var cAttr = (c.attr || []).length ? '<h5>Attrezzatura di bordo</h5>' + c.attr.map(function (a) { var s = ST[a.st]; return '<div class="lv" style="align-items:center"><span style="flex:1">' + esc(a.t) + (a.s ? '<br><small>' + esc(a.s) + '</small>' : '') + '</span>' + (s ? '<span class="st ' + s[1] + '">' + s[0] + '</span>' : '') + '</div>'; }).join('') : '';
     var cComp = (c.comp || []).length ? '<h5>Componenti a bordo</h5>' + c.comp.map(function (a) { return '<div class="lv"><span style="flex:1">' + esc(a.t) + (a.s || a.g ? '<br><small>' + esc([a.s, a.g ? 'garanzia fino al ' + dataLunga(a.g) : ''].filter(Boolean).join(' · ')) + '</small>' : '') + '</span></div>'; }).join('') : '';
-    var cBatt = c.batt ? '<h5>Batterie</h5><div class="lv" style="align-items:center"><span style="flex:1">' + c.batt.n + (c.batt.n === 1 ? ' batteria' : ' batterie') + '<br><small>' + (c.batt.d == null ? 'carica non ancora segnata' : 'caricate ' + (c.batt.d === 0 ? 'oggi' : c.batt.d === 1 ? 'ieri' : c.batt.d + ' giorni fa')) + '</small></span>' + (c.batt.late ? '<span class="st lav">Da caricare</span>' : '<span class="st acqua">Cariche</span>') + '</div>' : '';
+    var cBatt = c.batt ? '<h5>Batterie</h5><div class="lv" style="align-items:center"><span style="flex:1">' + esc(c.batt.n) + (c.batt.n === 1 ? ' batteria' : ' batterie') + '<br><small>' + (c.batt.d == null ? 'carica non ancora segnata' : 'caricate ' + (c.batt.d === 0 ? 'oggi' : c.batt.d === 1 ? 'ieri' : esc(c.batt.d) + ' giorni fa')) + '</small></span>' + (c.batt.late ? '<span class="st lav">Da caricare</span>' : '<span class="st acqua">Cariche</span>') + '</div>' : '';
     var cScL = scL.length ? '<h5>' + (scC ? 'Più avanti' : pt('Scadenze della tua barca', 'Scadenze della tua barca', 'Le tue scadenze')) + '</h5>' + scL.map(function (s) { return '<div class="lv"><span style="flex:1">' + esc(s.t) + (s.m ? ' <small>(' + esc(s.m) + ')</small>' : '') + '<br><small style="color:' + crCol(s.lv) + '">' + esc(s.txt) + '</small></span></div>'; }).join('') : '';
     var cFoto = (c.foto || []).length ? '<h5>' + pt('Foto della barca', 'Foto della barca', 'Foto dei lavori') + '</h5><div class="dfo crf">' + c.foto.map(img).join('') + '</div>' : '';
     var cVb = (c.verbali || []).length ? '<h5>Verbali di ingresso e uscita</h5>' + c.verbali.map(function (v) { return '<div class="lv" style="flex-wrap:wrap"><span class="d">' + esc(dataCorta(v.d)) + '</span><span style="flex:1">' + (v.t === 'uscita' ? pt('Uscita (varo)', 'Riconsegna', 'Uscita') : pt('Ingresso (alaggio)', 'Accettazione', 'Ingresso')) + (setCl() === 'officina' ? (v.k ? ' · ' + esc(v.k) + ' km' : '') : v.o ? ' · ' + esc(v.o) + ' ore motore' : '') + '</span>' + ((v.foto || []).length ? '<span class="dfo" style="width:100%">' + v.foto.map(img).join('') + '</span>' : '') + '</div>'; }).join('') : '';
