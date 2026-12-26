@@ -40,12 +40,22 @@ jobs:
         working-directory: .github/notifiche
         run: npm ci --no-audit --no-fund
       - name: Leggi i dati
+        id: leggi
+        continue-on-error: true # se un'azienda è saltata la copia delle altre si salva lo stesso; il lavoro poi resta rosso
         working-directory: .github/notifiche
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
         run: |
           mkdir -p "$RUNNER_TEMP/copia"
           node copia.js "$RUNNER_TEMP/copia"
+      - name: Controlla che la lettura sia arrivata in fondo
+        if: steps.leggi.outcome == 'failure'
+        run: |
+          # il file del servizio si scrive per ultimo: se manca, la lettura si è interrotta a metà e non si salva una copia incompleta
+          if ! ls "$RUNNER_TEMP"/copia/servizio-copia-*.json > /dev/null 2>&1; then
+            echo "::error::La lettura si è interrotta a metà: copia non salvata."
+            exit 1
+          fi
       - name: Chiudi con la password
         env:
           COPIA_PASSWORD: ${{ secrets.COPIA_PASSWORD }}
@@ -63,3 +73,8 @@ jobs:
           retention-days: 56
           if-no-files-found: error
           compression-level: 0
+      - name: Segnala le aziende saltate
+        if: steps.leggi.outcome == 'failure'
+        run: |
+          echo "::error::Qualche azienda non è stata copiata (o la data della copia non è stata scritta): le altre sono nel file salvato. Guarda il passo «Leggi i dati»."
+          exit 1

@@ -9,6 +9,8 @@ var oraRoma = require('./invia').oraRoma;
 var ORE = 9, DALLE = '07:00', ALLE = '22:30';
 var STAFF = ['base', 'editor', 'admin'];
 
+// i telefoni di una persona: solo testi, pochi (un dato storto scritto da un dipendente non deve fermare gli altri)
+function elencoToken(v) { return Array.isArray(v) ? v.filter(function (t) { return typeof t === 'string' && t.length > 0 && t.length < 4096; }).slice(0, 10) : []; }
 function num(v) { var n = typeof v === 'number' ? v : parseFloat(v); return isFinite(n) ? n : null; }
 function msAcceso(c, now) { var b = c.pausaDa ? Date.parse(c.pausaDa) : now; return Math.max(0, b - Date.parse(c.inizio) - (num(c.pausaMs) || 0)); }
 function dimenticato(c, now) {
@@ -34,12 +36,12 @@ async function prove(admin, db) {
   var s = await db.collection('notifiche').get(), fatte = 0;
   for (var i = 0; i < s.docs.length; i++) {
     var d = s.docs[i], n = d.data(); if (!provaDaFare(n)) continue;
-    var tokens = (n.tokens || []).slice(), ok = 0, morti = [];
+    var tokens = elencoToken(n.tokens), ok = 0, morti = [];
     if (tokens.length) {
       var res = await admin.messaging().sendEachForMulticast({ tokens: tokens, data: { title: 'Notifica di prova', body: 'Arriva come gli avvisi veri: le notifiche funzionano su questo telefono.', url: './', tag: 'nm-prova-vera' }, webpush: { headers: { Urgency: 'high', TTL: '3600' } } });
       res.responses.forEach(function (x, k) {
         if (x.success) ok++;
-        else if (/registration-token-not-registered|invalid-registration-token|invalid-argument/.test((x.error && x.error.code) || '')) morti.push(tokens[k]);
+        else if (/registration-token-not-registered|invalid-registration-token/.test((x.error && x.error.code) || '')) morti.push(tokens[k]);
       });
     }
     var up = { provaFatta: new Date().toISOString(), provaEsito: ok ? 'arrivata a ' + ok + (ok === 1 ? ' dispositivo' : ' dispositivi') : 'nessun dispositivo l’ha ricevuta: spegni e riattiva le notifiche' };
@@ -58,13 +60,13 @@ async function main() {
   // più aziende: ognuna ha i suoi dati in aziende/{id}/…
   var root = admin.firestore(), az = await root.collection('aziende').where('stato', '==', 'attiva').get();
   for (var a = 0; a < az.docs.length; a++) {
-    try { await unaAzienda(admin, root, az.docs[a], now, r); } catch (e) { console.error(e); process.exitCode = 1; }
+    try { await unaAzienda(admin, root, az.docs[a], now, r); } catch (e) { console.error('Azienda non riuscita (' + (e && e.code ? e.code : 'errore') + ').'); process.exitCode = 1; }
   }
 }
 
 async function unaAzienda(admin, root, azDoc, now, r) {
   var db = azDoc.ref;
-  async function tutti(c) { if (c === 'utenti') { var su = await root.collection('utenti').where('azienda', '==', azDoc.id).get(), ou = []; su.forEach(function (d) { ou.push(Object.assign({ id: d.id }, d.data())); }); return ou; } var s = await db.collection(c).get(), out = []; s.forEach(function (d) { var x = d.data(); if (!x._del) out.push(Object.assign({ id: d.id }, x)); }); return out; }
+  async function tutti(c) { if (c === 'utenti') { var su = await root.collection('utenti').where('azienda', '==', azDoc.id).get(), ou = []; su.forEach(function (d) { ou.push(Object.assign({}, d.data(), { id: d.id })); }); return ou; } var s = await db.collection(c).get(), out = []; s.forEach(function (d) { var x = d.data(); if (!x._del) out.push(Object.assign({}, x, { id: d.id })); }); return out; }
 
   await prove(admin, db);
   var cfgDoc = await db.collection('impostazioni').doc('notifiche').get(), cfg = cfgDoc.exists ? cfgDoc.data() : {};
@@ -78,19 +80,21 @@ async function unaAzienda(admin, root, azDoc, now, r) {
   var inviati = 0;
   for (var i = 0; i < lista.length; i++) {
     var c = lista[i], uid = c.utente || c.id, u = utenti[uid], n = iscr[uid];
-    if (!u || u.stato !== 'attivo' || STAFF.indexOf(u.ruolo) < 0 || !n || n.cronometro === false || !(n.tokens || []).length) { console.log('Cronometro di ' + uid + ': nessun telefono da avvisare.'); continue; }
+    try { // un cronometro o un dato storto non ferma gli altri
+    if (!u || u.stato !== 'attivo' || STAFF.indexOf(u.ruolo) < 0 || !n || n.cronometro === false || !elencoToken(n.tokens).length) { console.log('Cronometro: nessun telefono da avvisare.'); continue; }
     var b = null; if (c.barcaId) { var bd = await db.collection('barche').doc(c.barcaId).get(); if (bd.exists) b = bd.data(); }
-    var msg = messaggio(c, b, now), tokens = n.tokens.slice(), morti = [], ok = 0;
+    var msg = messaggio(c, b, now), tokens = elencoToken(n.tokens), morti = [], ok = 0;
     var res = await admin.messaging().sendEachForMulticast({ tokens: tokens, data: { title: msg.title, body: msg.body, url: './', tag: 'nm-crono' }, webpush: { headers: { Urgency: 'high', TTL: '7200' } } });
     res.responses.forEach(function (x, k) {
       if (x.success) ok++;
-      else if (/registration-token-not-registered|invalid-registration-token|invalid-argument/.test((x.error && x.error.code) || '')) morti.push(tokens[k]);
+      else if (/registration-token-not-registered|invalid-registration-token/.test((x.error && x.error.code) || '')) morti.push(tokens[k]);
       else console.log('Errore su un telefono:', x.error && x.error.code);
     });
     if (morti.length) await db.collection('notifiche').doc(n.id).update({ tokens: tokens.filter(function (t) { return morti.indexOf(t) < 0; }) });
     // segnato anche se nessun telefono l'ha ricevuto: si riprova solo al prossimo avvio
     await db.collection('cronometri').doc(c.id).update({ avvisatoPer: c.inizio });
     inviati += ok;
+    } catch (e) { process.exitCode = 1; console.log('Cronometro saltato (' + (e && e.code ? e.code : 'errore') + ').'); }
   }
   console.log('Mandati ' + inviati + ' avvisi per ' + lista.length + ' cronometri dimenticati.');
 }
