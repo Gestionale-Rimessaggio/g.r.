@@ -26,6 +26,10 @@ async function alGitHub(titolo, testo) {
   console.log('Segnalazione su GitHub:', titolo, r.status);
 }
 
+// dati scritti dalle aziende: si leggono solo se sono del tipo giusto (un dato storto non deve fermare il lavoro per tutte)
+function testo(v) { return typeof v === 'string' ? v : ''; }
+function elencoToken(v) { return Array.isArray(v) ? v.filter(function (t) { return typeof t === 'string' && t.length > 0 && t.length < 4096; }).slice(0, 10) : []; }
+
 var TIPI_AVVISO = { abbonamento: 'Prova o abbonamento in scadenza', richiesta: 'Nuova azienda da approvare', errori: 'Errori ripetuti in un’azienda', inattiva: 'Un’azienda non entra da 30 giorni', spazio: 'Spazio quasi pieno' };
 
 // un avviso al gestore: nel pannello sempre, sul telefono se iscritto, altrimenti su GitHub
@@ -54,17 +58,19 @@ async function consumi(admin, root, oggi) {
   var az = await root.collection('aziende').get();
   for (var i = 0; i < az.docs.length; i++) {
     var A = az.docs[i], x = A.data(); if (x.stato !== 'attiva') continue;
+    try {
     var kb = 0; (await A.ref.collection('fotoInfo').get()).forEach(function (d) { kb += d.data().kb || 0; });
     var docs = 0; for (var c = 0; c < COLLS.length; c++) { try { docs += (await A.ref.collection(COLLS[c]).count().get()).data().count; } catch (e) { } }
     var att = await A.ref.collection('attivita').where('il', '>=', da).where('il', '<', a).get(), chi = {}, acc = 0, err = 0;
-    att.forEach(function (d) { var y = d.data(), t = String(y.cosa || ''); if (/^è entrato/.test(t)) { acc++; chi[y.uid] = 1; } if (t.indexOf('⚠') === 0) err++; });
+    att.forEach(function (d) { var y = d.data(), t = testo(y.cosa); if (/^è entrato/.test(t)) { acc++; chi[y.uid] = 1; } if (t.indexOf('⚠') === 0) err++; });
     var r = { nome: x.nome || A.id, fotoMb: Math.round(kb / 1024 * 10) / 10, docs: docs, accessi: acc, persone: Object.keys(chi).length, errori: err };
     out.aziende[A.id] = r; ['fotoMb', 'docs', 'accessi', 'persone', 'errori'].forEach(function (k) { out.tot[k] += r[k]; });
     // senza accessi da 30 giorni: un avviso, una volta sola finché qualcuno non rientra
-    var ultimo = await A.ref.collection('attivita').orderBy('il', 'desc').limit(1).get(), uIl = ultimo.empty ? (x.approvata || x.creato || '') : ultimo.docs[0].data().il;
+    var ultimo = await A.ref.collection('attivita').orderBy('il', 'desc').limit(1).get(), uIl = testo(ultimo.empty ? (x.approvata || x.creato || '') : ultimo.docs[0].data().il);
     var ferma = uIl && Date.now() - Date.parse(uIl) > INATTIVA_GG * 864e5;
     if (ferma && !x.avvisoInattiva) { await A.ref.update({ avvisoInattiva: oggi }); await avvisa(admin, root, { tipo: 'inattiva', azienda: A.id, nome: r.nome, titolo: r.nome + ': nessun accesso da ' + INATTIVA_GG + ' giorni', testo: 'L’ultimo accesso è del ' + String(uIl).slice(0, 10) + '. Forse non usano più il gestionale.' }); }
     else if (!ferma && x.avvisoInattiva) await A.ref.update({ avvisoInattiva: admin.firestore.FieldValue.delete() });
+    } catch (e) { console.log('Consumi: azienda ' + String(A.id).slice(0, 30) + ' saltata (' + (e && e.code ? e.code : 'errore') + ').'); }
   }
   out.tot.fotoMb = Math.round(out.tot.fotoMb * 10) / 10;
   out.firestore = await monitoring(admin, da, a);
@@ -110,7 +116,8 @@ async function abbonamento(admin, root, A, oggi) {
     ut.forEach(function (u) { var y = u.data(); if (y.stato === 'attivo' && y.ruolo === 'admin') adm[u.id] = 1; });
     var no = await A.ref.collection('notifiche').get(), n = 0;
     for (var i = 0; i < no.docs.length; i++) {
-      var z = no.docs[i].data(), tokens = (z.tokens || []).slice(); if (z._del || !adm[z.utente || no.docs[i].id] || !tokens.length) continue;
+      var z = no.docs[i].data(); if (z._del || !adm[testo(z.utente) || no.docs[i].id]) continue;
+      var tokens = elencoToken(z.tokens); if (!tokens.length) continue;
       var res = await admin.messaging().sendEachForMulticast({ tokens: tokens, data: { title: nome + ' · ' + cosa.toLowerCase() + ' finisce il ' + dataIt(x.scade), body: 'Dopo, l’app si blocca finché non rinnovi; i dati restano salvati. Per continuare contatta il gestore del servizio.', url: './', tag: 'gr-abbonamento' }, webpush: { headers: { Urgency: 'high', TTL: '86400' } } });
       res.responses.forEach(function (r) { if (r.success) n++; });
     }
@@ -129,17 +136,19 @@ async function main() {
   admin.initializeApp({ credential: admin.credential.cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)) });
   var root = admin.firestore(), az = await root.collection('aziende').get(), oggi = oraRoma(new Date()).oggi, nuove = [];
   for (var i = 0; i < az.docs.length; i++) {
-    var A = az.docs[i], x = A.data(), nome = x.nome || A.id;
+    var A = az.docs[i], x = A.data(), nome = testo(x.nome) || A.id;
+    try { // un'azienda con dati storti non ferma il giro delle altre
     if (x.stato === 'in_attesa' && !x.avvisatoGestore) {
-      await A.ref.update({ avvisatoGestore: new Date().toISOString() });
+      try { await A.ref.update({ avvisatoGestore: new Date().toISOString() }); } catch (e) { console.log('Richiesta non segnata come avvisata (' + (e && e.code ? e.code : 'errore') + ').'); }
       nuove.push({ tipo: 'richiesta', azienda: A.id, nome: nome, titolo: 'Nuova azienda da approvare: ' + nome, testo: (x.adminNome || '') + ' · ' + (x.email || '') + (x.telefono ? ' · tel. ' + x.telefono : '') });
     }
     await abbonamento(admin, root, A, oggi);
     if (x.stato === 'attiva' && x.avvisoErrori !== oggi) {
-      var s = await A.ref.collection('attivita').where('il', '>=', new Date(Date.now() - 864e5).toISOString()).get(), n = 0;
-      s.forEach(function (d) { if (String(d.data().cosa || '').indexOf('⚠') === 0) n++; });
+      var s = await A.ref.collection('attivita').where('il', '>=', new Date(Date.now() - 864e5).toISOString()).where('il', '<=', new Date(Date.now() + 36e5).toISOString()).limit(500).get(), n = 0;
+      s.forEach(function (d) { if (testo(d.data().cosa).indexOf('⚠') === 0) n++; });
       if (n >= ERRORI_SOGLIA) { await A.ref.update({ avvisoErrori: oggi }); await avvisa(admin, root, { tipo: 'errori', azienda: A.id, nome: nome, titolo: nome + ': ' + n + ' errori nelle ultime 24 ore', testo: 'Apri il report dell’azienda nel Pannello del gestore per vedere quali.' }); }
     }
+    } catch (e) { console.log('Giro orario: azienda ' + String(A.id).slice(0, 30) + ' saltata (' + (e && e.code ? e.code : 'errore') + ').'); }
   }
   // tante richieste insieme (anche registrazioni a raffica): un avviso solo, con i nomi, invece di uno per richiesta
   if (nuove.length > RICHIESTE_UNA_A_UNA) {

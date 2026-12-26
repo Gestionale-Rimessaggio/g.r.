@@ -7,6 +7,7 @@
 'use strict';
 
 var fs = require('fs');
+var crypto = require('crypto');
 var SENZA = ['foto']; // pesanti e già fuori dalla copia dell'app
 
 function semplice(v) {
@@ -58,6 +59,31 @@ async function comuni(db) {
   return { doc: out, tot: tot };
 }
 
+// nome da usare nel file per l'identificativo di un'azienda: com'è se è normale, altrimenti ripulito, accorciato e con una sigla
+function idFile(id) {
+  id = String(id);
+  if (/^[A-Za-z0-9_-]{1,60}$/.test(id)) return id;
+  return (id.replace(/[^A-Za-z0-9_-]+/g, '_').slice(0, 40) || 'id') + '-' + crypto.createHash('sha1').update(id).digest('hex').slice(0, 8);
+}
+
+// scrive un oggetto a pezzi (un documento alla volta) invece che in un'unica stringa enorme: un dato fuori misura non ferma la copia
+function scriviJson(fd, v, livelli) {
+  if (livelli <= 0 || v === null || typeof v !== 'object' || Array.isArray(v)) {
+    var t; try { t = JSON.stringify(v); } catch (e) { t = JSON.stringify({ _errore: 'dato troppo grande per la copia' }); }
+    fs.writeSync(fd, t === undefined ? 'null' : t); return;
+  }
+  var ks = Object.keys(v); fs.writeSync(fd, '{');
+  ks.forEach(function (k, i) { fs.writeSync(fd, (i ? ',\n' : '\n') + JSON.stringify(k) + ': '); scriviJson(fd, v[k], livelli - 1); });
+  fs.writeSync(fd, '}');
+}
+function scriviFile(percorso, testa, campo, valore, livelli) {
+  var fd = fs.openSync(percorso, 'w');
+  try {
+    var t = JSON.stringify(testa, null, 1); t = t.slice(0, t.lastIndexOf('}')).replace(/\s+$/, '');
+    fs.writeSync(fd, t + ',\n ' + JSON.stringify(campo) + ': '); scriviJson(fd, valore, livelli); fs.writeSync(fd, '\n}\n');
+  } finally { fs.closeSync(fd); }
+}
+
 function pulito(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9-]+/g, '') || 'azienda'; }
 
 async function main() {
@@ -68,21 +94,27 @@ async function main() {
   var db = admin.firestore(), now = new Date(), giorno = now.toISOString().slice(0, 10), totale = 0;
   // anche le aziende che esistono solo come cartella (senza documento)
   var refs = await db.collection('aziende').listDocuments();
+  var guasti = [];
   for (var i = 0; i < refs.length; i++) {
-    var ref = refs[i], info = await ref.get(), nome = info.exists ? (info.data().nome || '') : '';
-    var r = await azienda(ref);
-    if (!r.tot && !info.exists) continue;
-    var file = { app: 'Gestionale cantiere', tipo: 'Copia dei dati', formato: 1, creata: now.toISOString(), creataDa: 'Copia automatica', azienda: { id: ref.id, nome: nome }, voci: r.tot, conteggi: r.conteggi, collezioni: r.coll };
-    fs.writeFileSync(dir + '/' + pulito(nome) + '-' + ref.id + '-copia-' + giorno + '.json', JSON.stringify(file, null, 1));
-    // l'app mostra la data dell'ultima copia automatica in Altro › Copia dei dati
-    await ref.collection('impostazioni').doc('backup').set({ auto: { ultima: now.toISOString(), voci: r.tot } }, { merge: true });
-    totale += r.tot;
-    console.log('Azienda ' + ref.id + ': ' + r.tot + ' voci.');
+    var ref = refs[i];
+    try { // un'azienda con dati strani non ferma la copia delle altre
+      var info = await ref.get(), nome = info.exists && typeof info.data().nome === 'string' ? info.data().nome : '';
+      var r = await azienda(ref);
+      if (!r.tot && !info.exists) continue;
+      var testa = { app: 'Gestionale cantiere', tipo: 'Copia dei dati', formato: 1, creata: now.toISOString(), creataDa: 'Copia automatica', azienda: { id: ref.id, nome: nome }, voci: r.tot, conteggi: r.conteggi };
+      scriviFile(dir + '/' + pulito(nome).slice(0, 60) + '-' + idFile(ref.id) + '-copia-' + giorno + '.json', testa, 'collezioni', r.coll, 2);
+      totale += r.tot;
+      console.log('Azienda ' + idFile(ref.id) + ': ' + r.tot + ' voci.');
+      // l'app mostra la data dell'ultima copia automatica in Altro › Copia dei dati: se non si riesce a scriverla, la copia vale lo stesso
+      try { await ref.collection('impostazioni').doc('backup').set({ auto: { ultima: now.toISOString(), voci: r.tot } }, { merge: true }); }
+      catch (e) { console.log('Data della copia non scritta per ' + idFile(ref.id) + '.'); }
+    } catch (e) { guasti.push(idFile(ref.id)); console.log('Azienda ' + idFile(ref.id) + ' non copiata: ' + (e && e.code ? e.code : 'errore')); }
   }
   var c = await comuni(db);
-  fs.writeFileSync(dir + '/servizio-copia-' + giorno + '.json', JSON.stringify({ app: 'Gestionale cantiere', tipo: 'Copia del servizio', formato: 1, creata: now.toISOString(), voci: c.tot, documenti: c.doc }, null, 1));
+  scriviFile(dir + '/servizio-copia-' + giorno + '.json', { app: 'Gestionale cantiere', tipo: 'Copia del servizio', formato: 1, creata: now.toISOString(), voci: c.tot }, 'documenti', c.doc, 1);
+  if (guasti.length) console.log('Aziende non copiate: ' + guasti.length + '. Le altre sono state copiate.');
   console.log('Copia pronta: ' + refs.length + ' aziende, ' + totale + ' voci delle aziende, ' + c.tot + ' documenti comuni.');
 }
 
-module.exports = { semplice: semplice, pulito: pulito };
+module.exports = { semplice: semplice, pulito: pulito, idFile: idFile, scriviFile: scriviFile };
 if (require.main === module) main().catch(function (e) { console.error(e && e.message ? e.message : e); process.exit(1); });
