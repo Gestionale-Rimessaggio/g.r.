@@ -97,23 +97,28 @@ async function main() {
 
 }
 
+// i telefoni di una persona: solo testi, pochi (un dato storto scritto da un dipendente non deve fermare gli altri)
+function elencoToken(v) { return Array.isArray(v) ? v.filter(function (t) { return typeof t === 'string' && t.length > 0 && t.length < 4096; }).slice(0, 10) : []; }
+
 async function unaAzienda(admin, root, azDoc, spazi) {
   var db = azDoc.ref, prova = process.env.PROVA === '1', NOME = String(azDoc.data().nome || NOME0).slice(0, 60);
   function messaggio(voci) { var m = messaggio0(voci); m.title = m.title.replace(NOME0, NOME); return m; }
-  async function tutti(c) { if (c === 'utenti') { var su = await root.collection('utenti').where('azienda', '==', azDoc.id).get(), ou = []; su.forEach(function (d) { ou.push(Object.assign({ id: d.id }, d.data())); }); return ou; } var s = await db.collection(c).get(), out = []; s.forEach(function (d) { var x = d.data(); if (!x._del) out.push(Object.assign({ id: d.id }, x)); }); return out; }
+  async function tutti(c) { if (c === 'utenti') { var su = await root.collection('utenti').where('azienda', '==', azDoc.id).get(), ou = []; su.forEach(function (d) { ou.push(Object.assign({}, d.data(), { id: d.id })); }); return ou; } var s = await db.collection(c).get(), out = []; s.forEach(function (d) { var x = d.data(); if (!x._del) out.push(Object.assign({}, x, { id: d.id })); }); return out; }
 
   async function manda(dest, msg, tag) {
     var inviati = 0;
     for (var i = 0; i < dest.length; i++) {
-      var n = dest[i], tokens = n.tokens.slice();
-      var res = await admin.messaging().sendEachForMulticast({ tokens: tokens, data: { title: msg.title, body: msg.body, url: './', tag: tag }, webpush: { headers: { Urgency: 'high', TTL: '43200' } } });
+      var n = dest[i], tokens = elencoToken(n.tokens); if (!tokens.length) continue;
+      try { // un telefono o un dato storto non ferma gli altri destinatari
+      var res = await admin.messaging().sendEachForMulticast({ tokens: tokens, data: { title: String(msg.title).slice(0, 200), body: String(msg.body).slice(0, 1500), url: './', tag: tag }, webpush: { headers: { Urgency: 'high', TTL: '43200' } } });
       var morti = [];
       res.responses.forEach(function (x, k) {
         if (x.success) inviati++;
-        else if (/registration-token-not-registered|invalid-registration-token|invalid-argument/.test((x.error && x.error.code) || '')) morti.push(tokens[k]);
+        else if (/registration-token-not-registered|invalid-registration-token/.test((x.error && x.error.code) || '')) morti.push(tokens[k]);
         else console.log('Errore su un telefono:', x.error && x.error.code);
       });
       if (morti.length) await db.collection('notifiche').doc(n.id).update({ tokens: tokens.filter(function (t) { return morti.indexOf(t) < 0; }) });
+      } catch (e) { process.exitCode = 1; console.log('Persona saltata (' + (e && e.code ? e.code : 'errore') + ').'); }
     }
     console.log('Mandate ' + inviati + ' notifiche (' + tag + ') a ' + dest.length + ' persone.');
   }
@@ -132,7 +137,7 @@ async function unaAzienda(admin, root, azDoc, spazi) {
   var utenti = {}; (await tutti('utenti')).forEach(function (u) { utenti[u.id] = u; });
   var iscritti = (await tutti('notifiche')).filter(function (n) {
     var u = utenti[n.utente || n.id];
-    return u && u.stato === 'attivo' && STAFF.indexOf(u.ruolo) >= 0 && (n.tokens || []).length;
+    return u && u.stato === 'attivo' && STAFF.indexOf(u.ruolo) >= 0 && elencoToken(n.tokens).length;
   });
   var solo = String(process.env.SOLO_EMAIL || '').trim().toLowerCase();
   if (solo) iscritti = iscritti.filter(function (n) { return String((utenti[n.utente || n.id] || {}).email || '').toLowerCase() === solo; });
@@ -147,7 +152,7 @@ async function unaAzienda(admin, root, azDoc, spazi) {
     spazi.push({ az: azDoc.id, nome: NOME, mb: mb, mbPrima: A.spazioMb || 0, quota: quota, pct: pct, liv: liv, prima: prima });
     if (liv <= prima) return;
     var ut = {}; (await tutti('utenti')).forEach(function (u) { ut[u.id] = u; });
-    var dest = (await tutti('notifiche')).filter(function (n) { var u = ut[n.utente || n.id]; return u && u.stato === 'attivo' && u.ruolo === 'admin' && n.spazio !== false && (n.tokens || []).length; });
+    var dest = (await tutti('notifiche')).filter(function (n) { var u = ut[n.utente || n.id]; return u && u.stato === 'attivo' && u.ruolo === 'admin' && n.spazio !== false && elencoToken(n.tokens).length; });
     await manda(dest, { title: NOME + ' · spazio ' + (liv >= 95 ? 'quasi finito' : 'quasi pieno') + ' (' + Math.round(pct) + '%)', body: 'Le foto occupano ' + Math.round(mb) + ' MB su ' + quota + ' MB dell’azienda. In Altro › Copia dei dati puoi togliere le foto non più usate.' }, 'nm-spazio');
   }
   if (prova) {
