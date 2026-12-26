@@ -48,6 +48,14 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/copia"
           node copia.js "$RUNNER_TEMP/copia"
+      - name: Controlla che la lettura sia arrivata in fondo
+        if: steps.leggi.outcome == 'failure'
+        run: |
+          # il file del servizio si scrive per ultimo: se manca, la lettura si è interrotta a metà e non si salva una copia incompleta
+          if ! ls "$RUNNER_TEMP"/copia/servizio-copia-*.json > /dev/null 2>&1; then
+            echo "::error::La lettura si è interrotta a metà: copia non salvata."
+            exit 1
+          fi
       - name: Chiudi con la password
         env:
           COPIA_PASSWORD: ${{ secrets.COPIA_PASSWORD }}
