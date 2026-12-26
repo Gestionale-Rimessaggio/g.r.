@@ -1110,7 +1110,7 @@
     else if (k === 'pw') auth.sendPasswordResetEmail(ME.email).then(function () { toast('Ti ho mandato l’email per cambiare la password.'); }, function (er) { toast(authErr(er)); });
     else if (k === 'ok') {
       var u0 = UT[id] || {}, f0 = { stato: 'attivo' };
-      if (u0.tipo === 'cliente' && u0.ruolo !== 'cliente') { f0.ruolo = 'cliente'; if (!Array.isArray(u0.barche)) f0.barche = []; } // le barche le collega l'amministratore
+      if (u0.tipo === 'cliente' && u0.ruolo !== 'cliente' && (u0.stato === 'in_attesa' || u0.stato === 'bloccato')) { f0.ruolo = 'cliente'; if (!Array.isArray(u0.barche)) f0.barche = []; } // le barche le collega l'amministratore
       setUser(id, f0).then(function () { toast(f0.ruolo === 'cliente' ? 'Fatto: ora collega le sue barche qui sotto.' : 'Fatto: ' + (u0.nome || '') + ' può entrare.'); });
     }
     else if (k === 'unb') { var ub = (UT[id].barche || []).filter(function (b) { return b !== t.getAttribute('data-b'); }); setUser(id, { barche: ub }); }
