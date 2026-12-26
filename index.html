@@ -9573,7 +9573,7 @@ input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
   });
   /* Richieste dei clienti dal portale (idea 4, Aspetto dell’app › sezioni): varo e problemi, con risposta */
   var RQC_ST = { inviata: ['Nuova', 'soon'], vista: ['Ricevuta', 'acc'], confermata: ['Confermata', 'ok'], no: ['Non possibile', 'late'] };
-  function rqcList() { return (S.rqc || []).filter(function (r) { return !r._del; }).sort(function (a, b) { return String(b.creato || '').localeCompare(String(a.creato || '')); }); }
+  function rqcList() { return (S.rqc || []).filter(function (r) { return !r._del; }).sort(function (a, b) { return (typeof b.creato === 'string' ? b.creato : '').localeCompare((typeof a.creato === 'string' ? a.creato : '')); }); }
   function rqcAperte() { return rqcList().filter(function (r) { return r.stato === 'inviata' || r.stato === 'vista'; }); }
   function rqcTitolo(r) { return r.tipo === 'varo' ? 'Varo il ' + fmtDate(r.data) : r.tipo === 'lavoro' ? 'Lavoro: ' + String(r.testo || 'scadenza') : 'Problema'; }
   function rqcOn() { return sezOn('richieste') || sezOn('scadcliente'); } // le richieste arrivano anche dalle scadenze ricordate al cliente (X63)

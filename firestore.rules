@@ -102,6 +102,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['nome', 'telefono', 'admin', 'adminNome', 'email', 'stato', 'creato', 'settore', 'clienti']) && settoreOk(request.resource.data)
         && request.resource.data.nome is string && request.resource.data.nome.size() > 0 && request.resource.data.nome.size() <= 60
         && corto(request.resource.data, 'adminNome', 60) && corto(request.resource.data, 'email', 254) && corto(request.resource.data, 'telefono', 30)
+        && corto(request.resource.data, 'creato', 40)
         && getAfter(profilo()).data.azienda == a;
       // il gestore approva, sospende o rifiuta, dà il codice e la quota; il permesso di assistenza e l'amministratore non li tocca
       allow update: if (creatore() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stato', 'codice', 'approvata', 'quotaMb', 'modificato', 'scade', 'scadeMs', 'abbonata', 'aiMax', 'funzioni', 'settore', 'clienti'])
@@ -144,7 +145,11 @@ service cloud.firestore {
           && request.resource.data.keys().hasOnly(['cliente', 'nome', 'barcaId', 'tipo', 'data', 'testo', 'foto', 'stato', 'creato', 'scadId'])
           && request.resource.data.get('scadId', '') is string && request.resource.data.get('scadId', '').size() <= 60
           && request.resource.data.get('testo', '') is string && request.resource.data.get('testo', '').size() <= 2000
-          && request.resource.data.get('foto', []) is list && request.resource.data.get('foto', []).size() <= 3;
+          && request.resource.data.get('foto', []) is list && request.resource.data.get('foto', []).size() <= 3
+          && (request.resource.data.get('foto', []).size() < 1 || (request.resource.data.foto[0] is string && request.resource.data.foto[0].size() <= 60))
+          && (request.resource.data.get('foto', []).size() < 2 || (request.resource.data.foto[1] is string && request.resource.data.foto[1].size() <= 60))
+          && (request.resource.data.get('foto', []).size() < 3 || (request.resource.data.foto[2] is string && request.resource.data.foto[2].size() <= 60))
+          && corto(request.resource.data, 'creato', 40) && corto(request.resource.data, 'nome', 80) && corto(request.resource.data, 'data', 40);
       }
 
       // Cestino: ogni cancellazione ne lascia qui una copia (per 60 giorni).
@@ -156,6 +161,8 @@ service cloud.firestore {
         allow create: if staffA(a) && request.resource.data.da == request.auth.uid
           && request.resource.data.coll is string && request.resource.data.coll in raccolteCantiere()
           && request.resource.data.docId is string
+          && exists(/databases/$(database)/documents/aziende/$(a)/$(request.resource.data.coll)/$(request.resource.data.docId))
+          && get(/databases/$(database)/documents/aziende/$(a)/$(request.resource.data.coll)/$(request.resource.data.docId)).data.get('_del', false) != true
           && getAfter(/databases/$(database)/documents/aziende/$(a)/$(request.resource.data.coll)/$(request.resource.data.docId)).data.get('_del', false) == true;
       }
 
@@ -178,6 +185,13 @@ service cloud.firestore {
       match /{coll}/{id} {
         function nuovo() { return request.resource.data; }
         function cancellato(d) { return d.get('_del', false) == true; }
+        // «_del» vale solo vero o falso: un altro valore non conta come cancellazione ma l'app lo leggerebbe come tale
+        function delOk(d) { return !('_del' in d) || d._del is bool; }
+        // le cose personali portano il nome di chi le possiede nel loro stesso identificativo
+        function idLegato(d) {
+          return cancellato(d) || (coll in ['pin', 'cronometri', 'notifiche'] ? id == d.get('utente', '')
+            : coll == 'conferme' ? id == d.get('utente', '') + '_' + d.get('data', '') : true);
+        }
         function mio(d) { return d.get('utente', '') == request.auth.uid || (tablet(a) && !(coll in ['pin', 'notifiche']) && d.get('utente', '') != ''); }
         // di chi è: vale per le cose personali, tutto il resto è di tutta l'azienda
         function proprio(d) {
@@ -201,8 +215,8 @@ service cloud.firestore {
         // la copia ridotta delle assenze: solo questi campi, mai motivo né note
         function assentiOk(d) { return coll != 'assenti' || cancellato(d) || (d.keys().hasOnly(['utente', 'tipo', 'dal', 'al', 'giorno', 'dalle', 'alle', 'stato', '_ts', '_del']) && d.get('stato', '') == 'approvata'); }
         function datiCantiere() { return !(coll in ['portale', 'cestino', 'attivita', 'aiUso']); }
-        // l'aspetto dell'app (nome dell'azienda, colori, loghi, luogo), le sezioni accese e il disegno del porto li cambia solo l'amministratore
-        function soloAdmin() { return coll == 'impostazioni' && id in ['aspetto', 'sezioni', 'porto', 'vernice', 'emergenze', 'reperibilita', 'campi', 'consumabili', 'chiusure', 'primipassi']; }
+        // l'aspetto dell'app (nome dell'azienda, colori, loghi, luogo), le sezioni accese, il disegno del porto e le regole per tutti (controllo ore, notifiche, AI, categorie, depositi, scheda barca) li cambia solo l'amministratore
+        function soloAdmin() { return coll == 'impostazioni' && id in ['aspetto', 'sezioni', 'porto', 'vernice', 'emergenze', 'reperibilita', 'campi', 'consumabili', 'chiusure', 'primipassi', 'schede', 'notifiche', 'ai', 'categorie', 'depositi', 'schedaBarca', 'exUtenti']; }
 
         // i PIN del tablet (impronte di 4 cifre, facili da ricavare): ognuno legge solo il suo; tutti solo amministratori, gestore in assistenza e tablet
         // ferie, permessi e malattia (con motivo e note): ognuno legge solo le sue, tutte solo gli amministratori e il gestore in assistenza.
@@ -210,12 +224,12 @@ service cloud.firestore {
         allow read: if (staffA(a) && datiCantiere() && (coll != 'pin' || adminA(a) || tablet(a) || resource.data.get('utente', '') == request.auth.uid)
             && (coll != 'assenze' || adminA(a) || resource.data.get('utente', '') == request.auth.uid))
           || (datiCantiere() && adminScaduto(a));
-        allow create: if datiCantiere() && (adminA(a) || (!soloAdmin() && staff(a) && !cancellato(nuovo()) && proprio(nuovo()) && ferieOk(nuovo()) && assentiOk(nuovo()) && autoreOk(nuovo())));
+        allow create: if datiCantiere() && (adminA(a) || (!soloAdmin() && staff(a) && !cancellato(nuovo()) && delOk(nuovo()) && idLegato(nuovo()) && proprio(nuovo()) && ferieOk(nuovo()) && assentiOk(nuovo()) && autoreOk(nuovo())));
         allow update: if datiCantiere() && (adminA(a) || (!soloAdmin() && staff(a) && (
-          cancellato(nuovo()) ? (cancellato(resource.data) || puoCancellare(resource.data))
-            : (proprio(resource.data) && proprio(nuovo()) && ferieOk(nuovo()) && assentiOk(nuovo())
+          delOk(nuovo()) && (cancellato(nuovo()) ? (cancellato(resource.data) || puoCancellare(resource.data))
+            : (proprio(resource.data) && proprio(nuovo()) && delOk(nuovo()) && idLegato(nuovo()) && ferieOk(nuovo()) && assentiOk(nuovo())
               && (cancellato(resource.data) ? autoreOk(nuovo()) : autoreUguale())
-              && (coll != 'assenze' || cancellato(resource.data) || resource.data.get('stato', '') == 'richiesta')))));
+              && (coll != 'assenze' || cancellato(resource.data) || resource.data.get('stato', '') == 'richiesta'))))));
         allow delete: if datiCantiere() && adminA(a);
       }
     }
@@ -236,6 +250,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['nome', 'email', 'tipo', 'creato', 'modificato', 'stato', 'ruolo', 'azienda', 'codice'])
         && request.resource.data.azienda is string
         && corto(request.resource.data, 'nome', 60) && corto(request.resource.data, 'email', 254)
+        && corto(request.resource.data, 'creato', 40) && corto(request.resource.data, 'modificato', 40) && corto(request.resource.data, 'tipo', 20) && corto(request.resource.data, 'codice', 60)
         && ((request.resource.data.ruolo == 'base'
               && exists(/databases/$(database)/documents/codici/$(request.resource.data.codice))
               && get(/databases/$(database)/documents/codici/$(request.resource.data.codice)).data.azienda == request.resource.data.azienda)

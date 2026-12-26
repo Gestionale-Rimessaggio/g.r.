@@ -1232,7 +1232,7 @@
     });
   }
   function crTipo(x) { var c = String(x.cosa || ''); return c.indexOf('⚠') === 0 ? 'errori' : /^è entrato/.test(c) ? 'accessi' : /^apre /.test(c) ? 'pagine' : 'azioni'; }
-  function crQuando(iso) { var d = new Date(iso); return isNaN(d) ? '—' : d.toLocaleString('it-IT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }
+  function crQuando(iso) { var d = new Date(typeof iso === 'string' ? iso : ''); return isNaN(d) ? '—' : d.toLocaleString('it-IT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }
   function crUltimo(k) { var R = CR.att[k]; return R && R.list ? R.list.filter(function (x) { return crTipo(x) === 'accessi'; })[0] || null : null; }
   function crErr7(k) { var R = CR.att[k]; return R && R.list ? R.list.filter(function (x) { return crTipo(x) === 'errori' && Date.now() - Date.parse(x.il) < 7 * 864e5; }).length : 0; }
   function crPersone(k, st) { return Object.keys(CR.ut).filter(function (u) { return CR.ut[u].azienda === k && CR.ut[u].stato === (st || 'attivo'); }); }
@@ -1533,7 +1533,7 @@
     var o = $('#nmcr'); if (!o) { hideOverlay(); o = document.createElement('div'); o.id = 'nmcr'; document.body.appendChild(o); }
     var ae = document.activeElement, fid = ae && o.contains(ae) && ae.id ? ae.id : '', sel = fid && ae.selectionStart != null ? [ae.selectionStart, ae.selectionEnd] : null, keep = {};
     ['cr-msg', 'cr-nota', 'cr-sg-r', 'cr-nov-t', 'cr-nov-r', 'cr-pk-c', 'cr-pk-s', 'cr-pk-k', 'cr-pk-r'].forEach(function (id) { var el = document.getElementById(id); if (el) keep[id] = el.value; });
-    var ids = Object.keys(CR.az).sort(function (a, b) { return String(CR.az[b].creato || '').localeCompare(String(CR.az[a].creato || '')); });
+    var ids = Object.keys(CR.az).sort(function (a, b) { return (typeof CR.az[b].creato === 'string' ? CR.az[b].creato : '').localeCompare((typeof CR.az[a].creato === 'string' ? CR.az[a].creato : '')); });
     var h = '<div class="in">';
     if (CR.vista && CR.vista.indexOf('rep:') === 0 && CR.az[CR.vista.slice(4)]) {
       var rk = CR.vista.slice(4), a = CR.az[rk], R = CR.att[rk] || { loading: true, list: [] }, F = CR.filtro;
@@ -1823,7 +1823,7 @@
     });
     // le proprie richieste al cantiere (idea 4): le regole fanno leggere solo quelle con cliente = me
     CL.unsubs.push(AC('richiesteCliente').where('cliente', '==', ME.uid).onSnapshot(function (q) {
-      CL.req = q.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); }).filter(function (r) { return !r._del; }).sort(function (a, b) { return String(b.creato || '').localeCompare(String(a.creato || '')); });
+      CL.req = q.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); }).filter(function (r) { return !r._del; }).sort(function (a, b) { return (typeof b.creato === 'string' ? b.creato : '').localeCompare((typeof a.creato === 'string' ? a.creato : '')); });
       renderCliente();
     }, function () { CL.req = []; }));
     renderCliente();
