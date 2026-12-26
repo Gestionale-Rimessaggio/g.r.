@@ -60,7 +60,7 @@ async function main() {
   // più aziende: ognuna ha i suoi dati in aziende/{id}/…
   var root = admin.firestore(), az = await root.collection('aziende').where('stato', '==', 'attiva').get();
   for (var a = 0; a < az.docs.length; a++) {
-    try { await unaAzienda(admin, root, az.docs[a], now, r); } catch (e) { console.error(e); process.exitCode = 1; }
+    try { await unaAzienda(admin, root, az.docs[a], now, r); } catch (e) { console.error('Azienda non riuscita (' + (e && e.code ? e.code : 'errore') + ').'); process.exitCode = 1; }
   }
 }
 
@@ -81,7 +81,7 @@ async function unaAzienda(admin, root, azDoc, now, r) {
   for (var i = 0; i < lista.length; i++) {
     var c = lista[i], uid = c.utente || c.id, u = utenti[uid], n = iscr[uid];
     try { // un cronometro o un dato storto non ferma gli altri
-    if (!u || u.stato !== 'attivo' || STAFF.indexOf(u.ruolo) < 0 || !n || n.cronometro === false || !elencoToken(n.tokens).length) { console.log('Cronometro di ' + uid + ': nessun telefono da avvisare.'); continue; }
+    if (!u || u.stato !== 'attivo' || STAFF.indexOf(u.ruolo) < 0 || !n || n.cronometro === false || !elencoToken(n.tokens).length) { console.log('Cronometro: nessun telefono da avvisare.'); continue; }
     var b = null; if (c.barcaId) { var bd = await db.collection('barche').doc(c.barcaId).get(); if (bd.exists) b = bd.data(); }
     var msg = messaggio(c, b, now), tokens = elencoToken(n.tokens), morti = [], ok = 0;
     var res = await admin.messaging().sendEachForMulticast({ tokens: tokens, data: { title: msg.title, body: msg.body, url: './', tag: 'nm-crono' }, webpush: { headers: { Urgency: 'high', TTL: '7200' } } });
