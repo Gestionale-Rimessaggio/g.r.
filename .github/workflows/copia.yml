@@ -40,6 +40,8 @@ jobs:
         working-directory: .github/notifiche
         run: npm ci --no-audit --no-fund
       - name: Leggi i dati
+        id: leggi
+        continue-on-error: true # se un'azienda è saltata la copia delle altre si salva lo stesso; il lavoro poi resta rosso
         working-directory: .github/notifiche
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
@@ -63,3 +65,8 @@ jobs:
           retention-days: 56
           if-no-files-found: error
           compression-level: 0
+      - name: Segnala le aziende saltate
+        if: steps.leggi.outcome == 'failure'
+        run: |
+          echo "::error::Qualche azienda non è stata copiata (o la data della copia non è stata scritta): le altre sono nel file salvato. Guarda il passo «Leggi i dati»."
+          exit 1
